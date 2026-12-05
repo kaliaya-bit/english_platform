@@ -1,17 +1,17 @@
-import os
 import json
-from fastapi import FastAPI, UploadFile, File, Form
+import os
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 import psycopg
 from psycopg.rows import dict_row
-from dotenv import load_dotenv
+from pydantic import BaseModel
 
-from backend.ai_service import evaluate_text_answer, evaluate_media_answer
+from backend.ai_service import evaluate_media_answer, evaluate_text_answer
 
 load_dotenv()
 
-app = FastAPI(title="English Kids AI API")
+app = FastAPI(title="Primaire IA - API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,6 +25,8 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def get_db_connection():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured yet.")
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 
@@ -33,6 +35,10 @@ class TextExerciseRequest(BaseModel):
     lesson_id: int
     question: str
     user_answer: str
+    language: str = "fr"
+    age: int = 10
+    mode: str = "normal"
+    used_hint: bool = False
 
 
 @app.get("/health")
@@ -60,7 +66,15 @@ def evaluate_text(payload: TextExerciseRequest):
     except Exception:
         weak_skills = []
 
-    ai_result = evaluate_text_answer(payload.question, payload.user_answer, weak_skills)
+    ai_result = evaluate_text_answer(
+        question=payload.question,
+        student_answer=payload.user_answer,
+        weak_skills=weak_skills,
+        language=payload.language,
+        age=payload.age,
+        mode=payload.mode,
+        used_hint=payload.used_hint,
+    )
 
     new_score = None
     try:
@@ -69,14 +83,15 @@ def evaluate_text(payload: TextExerciseRequest):
                 cur.execute(
                     """
                     INSERT INTO attempts (student_id, lesson_id, mode, user_input, is_correct, score_delta, feedback_json)
-                    VALUES (%s, %s, 'text', %s, %s, %s, %s::jsonb);
+                    VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb);
                     """,
                     (
                         payload.student_id,
                         payload.lesson_id,
+                        payload.mode,
                         payload.user_answer,
-                        ai_result["is_correct"],
-                        ai_result["score_delta"],
+                        bool(ai_result.get("is_correct", False)),
+                        int(ai_result.get("score_delta", 0)),
                         json.dumps(ai_result),
                     ),
                 )
@@ -87,13 +102,13 @@ def evaluate_text(payload: TextExerciseRequest):
                     WHERE id = %s
                     RETURNING xp_score;
                     """,
-                    (ai_result["score_delta"], payload.student_id),
+                    (int(ai_result.get("score_delta", 0)), payload.student_id),
                 )
                 row = cur.fetchone()
                 if row:
                     new_score = row["xp_score"]
 
-                if not ai_result["is_correct"]:
+                if not ai_result.get("is_correct", False) and ai_result.get("skill_tag"):
                     cur.execute(
                         """
                         INSERT INTO error_patterns (student_id, grammar_or_skill_tag, mistake_count)
@@ -115,9 +130,21 @@ async def evaluate_media(
     student_id: int = Form(...),
     lesson_id: int = Form(...),
     question: str = Form(...),
+    language: str = Form("fr"),
+    age: int = Form(10),
+    mode: str = Form("normal"),
+    used_hint: bool = Form(False),
     file: UploadFile = File(...),
 ):
     content = await file.read()
     mime_type = file.content_type or "application/octet-stream"
-    ai_result = evaluate_media_answer(question, content, mime_type)
+    ai_result = evaluate_media_answer(
+        question=question,
+        file_bytes=content,
+        mime_type=mime_type,
+        language=language,
+        age=age,
+        mode=mode,
+        used_hint=used_hint,
+    )
     return {"ai_feedback": ai_result, "filename": file.filename}
