@@ -1,5 +1,6 @@
 import json
 import os
+from uuid import UUID
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,9 +31,17 @@ def get_db_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 
+class StudentCreateRequest(BaseModel):
+    email: str
+    chosen_name: str
+    age: int = 9
+    gender: str = "girl"  # 'girl' -> palace, 'boy' -> stadium
+    interface_lang: str = "fr"
+
+
 class TextExerciseRequest(BaseModel):
-    student_id: int
-    lesson_id: int
+    student_id: UUID
+    activity_id: int | None = None
     question: str
     user_answer: str
     language: str = "fr"
@@ -52,6 +61,73 @@ def health():
         return {"status": "ok", "database": f"waiting_for_db ({e})"}
 
 
+@app.post("/students")
+def create_or_get_student(payload: StudentCreateRequest):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM students WHERE email = %s;", (payload.email,))
+            existing = cur.fetchone()
+            if existing:
+                return existing
+
+            cur.execute(
+                """
+                INSERT INTO students (
+                    email, auth_provider, email_verified, password_hash,
+                    interface_lang, chosen_name, age, gender, current_level_id
+                )
+                VALUES (%s, 'gmail_password', TRUE, 'demo_hash', %s, %s, %s, %s, 1)
+                RETURNING *;
+                """,
+                (
+                    payload.email,
+                    payload.interface_lang,
+                    payload.chosen_name,
+                    payload.age,
+                    payload.gender,
+                ),
+            )
+            student = cur.fetchone()
+        conn.commit()
+    return student
+
+
+@app.get("/levels")
+def get_levels():
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM levels ORDER BY display_order;")
+            return cur.fetchall()
+
+
+@app.get("/chapters")
+def get_chapters(level_id: int | None = None):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            if level_id:
+                cur.execute(
+                    "SELECT * FROM chapters WHERE level_id = %s ORDER BY chapter_order;",
+                    (level_id,),
+                )
+            else:
+                cur.execute("SELECT * FROM chapters ORDER BY level_id, chapter_order;")
+            return cur.fetchall()
+
+
+@app.get("/lessons")
+def get_lessons(chapter_id: int | None = None):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            if chapter_id:
+                cur.execute(
+                    "SELECT * FROM lessons WHERE chapter_id = %s ORDER BY lesson_order;",
+                    (chapter_id,),
+                )
+            else:
+                cur.execute("SELECT * FROM lessons ORDER BY chapter_id, lesson_order;")
+            return cur.fetchall()
+
+
 @app.post("/exercises/evaluate-text")
 def evaluate_text(payload: TextExerciseRequest):
     weak_skills = []
@@ -59,10 +135,15 @@ def evaluate_text(payload: TextExerciseRequest):
         with get_db_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT grammar_or_skill_tag FROM error_patterns WHERE student_id = %s ORDER BY mistake_count DESC LIMIT 3;",
-                    (payload.student_id,),
+                    """
+                    SELECT ai_feedback_json->>'skill_tag' AS tag
+                    FROM activity_attempts
+                    WHERE student_id = %s AND needs_remediation = TRUE AND ai_feedback_json ? 'skill_tag'
+                    ORDER BY created_at DESC LIMIT 3;
+                    """,
+                    (str(payload.student_id),),
                 )
-                weak_skills = [row["grammar_or_skill_tag"] for row in cur.fetchall()]
+                weak_skills = [r["tag"] for r in cur.fetchall() if r["tag"]]
     except Exception:
         weak_skills = []
 
@@ -76,59 +157,58 @@ def evaluate_text(payload: TextExerciseRequest):
         used_hint=payload.used_hint,
     )
 
-    new_score = None
+    is_correct = bool(ai_result.get("is_correct", False))
+    points_earned = max(0, int(ai_result.get("score_delta", 0)))
+    new_stats = None
+
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO attempts (student_id, lesson_id, mode, user_input, is_correct, score_delta, feedback_json)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb);
-                    """,
-                    (
-                        payload.student_id,
-                        payload.lesson_id,
-                        payload.mode,
-                        payload.user_answer,
-                        bool(ai_result.get("is_correct", False)),
-                        int(ai_result.get("score_delta", 0)),
-                        json.dumps(ai_result),
-                    ),
-                )
+                if payload.activity_id is not None:
+                    cur.execute(
+                        """
+                        INSERT INTO activity_attempts (
+                            student_id, activity_id, student_answer, is_correct,
+                            needs_remediation, hints_used, points_earned, ai_feedback_json
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb);
+                        """,
+                        (
+                            str(payload.student_id),
+                            payload.activity_id,
+                            payload.user_answer,
+                            is_correct,
+                            not is_correct,
+                            1 if payload.used_hint else 0,
+                            points_earned,
+                            json.dumps(ai_result),
+                        ),
+                    )
+
                 cur.execute(
                     """
                     UPDATE students
-                    SET xp_score = GREATEST(0, xp_score + %s)
+                    SET xp_points = GREATEST(0, xp_points + %s),
+                        leaves_count = leaves_count + CASE WHEN gender = 'girl' AND %s THEN 2 ELSE 0 END,
+                        balls_count = balls_count + CASE WHEN gender = 'boy' AND %s THEN 2 ELSE 0 END
                     WHERE id = %s
-                    RETURNING xp_score;
+                    RETURNING xp_points, leaves_count, balls_count, universe_type;
                     """,
-                    (int(ai_result.get("score_delta", 0)), payload.student_id),
+                    (points_earned, is_correct, is_correct, str(payload.student_id)),
                 )
                 row = cur.fetchone()
                 if row:
-                    new_score = row["xp_score"]
-
-                if not ai_result.get("is_correct", False) and ai_result.get("skill_tag"):
-                    cur.execute(
-                        """
-                        INSERT INTO error_patterns (student_id, grammar_or_skill_tag, mistake_count)
-                        VALUES (%s, %s, 1)
-                        ON CONFLICT (student_id, grammar_or_skill_tag)
-                        DO UPDATE SET mistake_count = error_patterns.mistake_count + 1, updated_at = CURRENT_TIMESTAMP;
-                        """,
-                        (payload.student_id, ai_result["skill_tag"]),
-                    )
+                    new_stats = row
             conn.commit()
     except Exception as db_err:
-        return {"ai_feedback": ai_result, "new_xp_score": new_score, "db_status": str(db_err)}
+        return {"ai_feedback": ai_result, "student_stats": new_stats, "db_status": str(db_err)}
 
-    return {"ai_feedback": ai_result, "new_xp_score": new_score}
+    return {"ai_feedback": ai_result, "student_stats": new_stats}
 
 
 @app.post("/exercises/evaluate-media")
 async def evaluate_media(
-    student_id: int = Form(...),
-    lesson_id: int = Form(...),
+    student_id: UUID = Form(...),
     question: str = Form(...),
     language: str = Form("fr"),
     age: int = Form(10),

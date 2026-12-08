@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Kids — L'Anglais Magique</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="lumina-universe">
+  <canvas id="celebration-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <!-- BARRE SUPÉRIEURE (HUD) -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-pill flag-pill">🇬🇧 English</div>
+      <div class="hud-pill xp-pill">⭐ <span id="hud-xp">0</span> XP</div>
+      <div class="hud-pill streak-pill">🔥 <span id="hud-streak">1</span></div>
+      <div class="hud-pill reward-pill"><span id="hud-reward-icon">🌸</span> <span id="hud-reward">0</span></div>
+    </div>
+    <div class="hud-right">
+      <button type="button" id="btn-music" class="hud-btn">🎵</button>
+      <button type="button" id="btn-profile" class="hud-btn profile-btn">
+        <span id="hud-comp-svg"></span>
+        <span id="hud-name">Lina</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-stage">
+    <!-- ÉTAPE 1 : CHOIX DE LANGUE (MONOLINGUE IMMÉDIAT) -->
+    <section id="view-lang" class="glass-card hero-box">
+      <div class="brand-logo">
+        <svg viewBox="0 0 120 120" width="92" height="92">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#f43f5e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="url(#logoGrad)"/>
+          <path d="M60 22 L69 48 L96 48 L74 64 L82 90 L60 74 L38 90 L46 64 L24 48 L51 48 Z" fill="#fef08a"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Lumina Kids</h1>
+      <p class="brand-tagline">Choisis ta langue • اختر لغتك • Choose your language</p>
+
+      <div class="lang-grid">
+        <button type="button" class="lang-tile" data-lang="fr">
+          <span class="lang-code">FR</span>
+          <strong>Français</strong>
+        </button>
+        <button type="button" class="lang-tile" data-lang="ar">
+          <span class="lang-code">AR</span>
+          <strong>العربية</strong>
+        </button>
+        <button type="button" class="lang-tile" data-lang="en">
+          <span class="lang-code">EN</span>
+          <strong>English</strong>
+        </button>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 2 : AUTHENTIFICATION (SE CONNECTER OU CRÉER UN COMPTE) -->
+    <section id="view-auth" class="glass-card hero-box hidden">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" data-t="tab_login">Se connecter</button>
+        <button type="button" class="auth-tab" id="tab-register" data-t="tab_register">Créer un compte</button>
+      </div>
+
+      <h2 id="auth-heading" data-t="login_title">Bon retour parmi nous !</h2>
+
+      <form id="auth-form" class="clean-form">
+        <div class="field-group">
+          <label id="lbl-identifier" data-t="identifier_label">Gmail ou nom d'utilisateur</label>
+          <input id="auth-identifier" name="email" type="text" autocomplete="username" required />
+        </div>
+        <div class="field-group">
+          <label data-t="password_label">Mot de passe</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="primary-cta" id="btn-auth-submit" data-t="btn_login">Se connecter</button>
+      </form>
+
+      <div class="separator"><span data-t="or_text">ou</span></div>
+
+      <button type="button" id="btn-google" class="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span data-t="btn_google">Continuer avec Google</span>
+      </button>
+    </section>
+
+    <!-- ÉTAPE 3 : PROFIL ENFANT & CHOIX DE L'ACCOMPAGNANT HD -->
+    <section id="view-onboarding" class="glass-card wide-box hidden">
+      <h2 data-t="profile_title">Personnalise ton aventure</h2>
+
+      <form id="onboarding-form" class="clean-form">
+        <div class="two-cols">
+          <div class="field-group">
+            <label data-t="name_label">Ton prénom</label>
+            <input id="ob-name" type="text" required />
+          </div>
+          <div class="field-group">
+            <label><span data-t="age_label">Ton âge</span> : <strong class="accent-val" id="ob-age-txt">9</strong></label>
+            <input id="ob-age" type="range" min="6" max="11" value="9" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label data-t="gender_label">Choisis ton univers</label>
+          <div class="two-cols">
+            <button type="button" class="universe-card selected" data-gender="girl">
+              <div class="u-badge">🏰</div>
+              <strong data-t="girl_world_name">Palais de Cristal (Fille)</strong>
+              <small data-t="girl_world_desc">Escalier royal, portes à clés d'or & fleurs magiques</small>
+            </button>
+            <button type="button" class="universe-card" data-gender="boy">
+              <div class="u-badge">🏟️</div>
+              <strong data-t="boy_world_name">Arène des Champions (Garçon)</strong>
+              <small data-t="boy_world_desc">Parcours de stades, tirs au but & ballons d'or</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label data-t="companion_label">Choisis ton accompagnant</label>
+          <div class="companions-row" id="companions-grid"></div>
+        </div>
+
+        <button type="submit" class="primary-cta" data-t="btn_start_test">Commencer le mini-test</button>
+      </form>
+    </section>
+
+    <!-- ÉTAPE 4 : TEST DE POSITIONNEMENT DISCRET (3 COMPÉTENCES) -->
+    <section id="view-placement" class="glass-card hero-box hidden">
+      <div class="companion-header">
+        <div class="comp-avatar-box" id="place-comp-svg"></div>
+        <div class="speech-card" id="place-greeting"></div>
+      </div>
+
+      <div class="progress-line"><div class="progress-bar" id="place-progress" style="width:33%"></div></div>
+
+      <div class="quiz-box">
+        <button type="button" class="audio-fab" id="btn-place-listen" title="Audio">🔊</button>
+        <div class="quiz-visual" id="place-art">🍎</div>
+        <h3 id="place-prompt">Apple</h3>
+      </div>
+
+      <div class="three-cols">
+        <button type="button" class="soft-btn orange" id="btn-place-learn" data-t="btn_learn">Apprendre</button>
+        <button type="button" class="soft-btn gray" id="btn-place-skip" data-t="btn_skip">Passer</button>
+        <button type="button" class="soft-btn green" id="btn-place-know" data-t="btn_know">Je connais</button>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 5 : MONDE INTERACTIF (ESCALIER DU PALAIS / ARÈNE + 3 CHAPITRES x 3 LEÇONS) -->
+    <section id="view-world" class="hidden">
+      <div class="world-container" id="world-container">
+        <div class="world-header">
+          <div class="companion-header compact">
+            <div class="comp-avatar-box small" id="world-comp-svg"></div>
+            <div class="speech-card" id="world-speech"></div>
+          </div>
+
+          <div class="key-holder" id="key-holder">
+            <span class="magic-token" id="magic-token">🗝️</span>
+            <span id="key-caption"></span>
+          </div>
+        </div>
+
+        <!-- Scène interactive Escalier / Terrain -->
+        <div id="interactive-architecture" class="architecture-map"></div>
+      </div>
+
+      <!-- Quote of the Day -->
+      <div id="quote-banner" class="quote-bar">
+        <span>✨ <strong data-t="quote_label">Citation du jour</strong> : “Every small step in English takes you far!”</span>
+        <button type="button" class="mini-pill" id="btn-open-quote">🔊</button>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 6 : LEÇON INTERACTIVE AVEC IA (3 LEÇONS PAR CHAPITRE) -->
+    <section id="view-lesson" class="glass-card wide-box hidden">
+      <div class="lesson-top-bar">
+        <button type="button" id="btn-close-lesson" class="icon-close">✕</button>
+        <div class="progress-line"><div class="progress-bar" id="lesson-progress" style="width:50%"></div></div>
+        <span class="lesson-badge" id="lesson-counter">1 / 2</span>
+      </div>
+
+      <div class="companion-header">
+        <div class="comp-avatar-box" id="lesson-comp-svg"></div>
+        <div class="speech-card">
+          <button type="button" class="audio-inline" id="btn-speak-question">🔊</button>
+          <span id="lesson-question-text"></span>
+        </div>
+      </div>
+
+      <div class="example-card">
+        <span class="ex-emoji" id="lesson-ex-emoji">👋</span>
+        <div class="ex-info">
+          <strong id="lesson-model-phrase">Hello, how are you?</strong>
+          <button type="button" class="audio-inline" id="btn-speak-model">🔊 <span data-t="listen_en">Écouter en anglais</span></button>
+        </div>
+      </div>
+
+      <textarea id="student-response" rows="2"></textarea>
+
+      <div class="tools-row">
+        <button type="button" id="btn-dictate" class="tool-btn">🎤 <span data-t="btn_speak">Parler</span></button>
+        <button type="button" id="btn-hint" class="tool-btn warn">💡 <span data-t="btn_hint">Indice (-2 pts)</span></button>
+        <button type="button" id="btn-skip-ex" class="tool-btn">⏭️ <span data-t="btn_skip">Passer</span></button>
+      </div>
+
+      <button type="button" id="btn-check-answer" class="primary-cta" data-t="btn_verify">Vérifier ma réponse</button>
+
+      <!-- Carte de correction IA -->
+      <div id="ai-drawer" class="ai-drawer hidden">
+        <div class="ai-drawer-head">
+          <span class="ai-status-icon" id="ai-icon">🎉</span>
+          <div class="ai-texts">
+            <h3 id="ai-title"></h3>
+            <p id="ai-msg"></p>
+          </div>
+          <button type="button" class="audio-fab" id="btn-speak-feedback">🔊</button>
+        </div>
+        <div class="ai-correction-line">
+          <strong data-t="correct_answer_label">Réponse correcte :</strong>
+          <span id="ai-corrected-en"></span>
+          <button type="button" class="audio-inline" id="btn-speak-correction">🔊</button>
+        </div>
+        <ul id="ai-steps-list" class="ai-steps"></ul>
+        <button type="button" id="btn-next-ex" class="primary-cta" data-t="btn_continue">Continuer</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALE PROFIL + GRAPHE HEBDOMADAIRE -->
+  <div id="modal-profile" class="modal-mask hidden">
+    <div class="glass-card modal-panel">
+      <div class="profile-columns">
+        <div class="chart-col">
+          <h3 data-t="weekly_chart_title">Progression de la semaine</h3>
+          <div class="chart-bars" id="weekly-chart"></div>
+        </div>
+        <div class="profile-col">
+          <div id="modal-comp-svg"></div>
+          <h3 id="modal-player-title"></h3>
+          <p id="modal-player-stats"></p>
+          <button type="button" id="btn-close-modal" class="primary-cta" data-t="btn_close">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CITATION DU JOUR -->
+  <div id="modal-quote" class="modal-mask hidden">
+    <div class="glass-card hero-box">
+      <div style="font-size:3.5rem">🌟✨</div>
+      <h2 data-t="quote_label">Citation du jour</h2>
+      <p class="quote-en-big">“Every small step in English takes you far!”</p>
+      <p id="quote-translated"></p>
+      <div class="two-cols">
+        <button type="button" id="btn-listen-quote" class="soft-btn orange" data-t="listen_en">Écouter en anglais</button>
+        <button type="button" id="btn-close-quote" class="soft-btn green" data-t="btn_close">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
