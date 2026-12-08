@@ -2,17 +2,21 @@ import json
 import os
 from uuid import UUID
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import psycopg
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
-from backend.ai_service import evaluate_media_answer, evaluate_text_answer
+from backend.ai_service import (
+    evaluate_text_answer,
+    synthesize_google_tts,
+    transcribe_and_align_speech,
+)
 
 load_dotenv()
 
-app = FastAPI(title="Primaire IA - API")
+app = FastAPI(title="Lumina Kids (Primaire IA) - API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,7 +31,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 def get_db_connection():
     if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is not configured yet.")
+        raise RuntimeError("DATABASE_URL is not configured.")
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 
@@ -35,17 +39,24 @@ class StudentCreateRequest(BaseModel):
     email: str
     chosen_name: str
     age: int = 9
-    gender: str = "girl"  # 'girl' -> palace, 'boy' -> stadium
+    gender: str = "girl"
     interface_lang: str = "fr"
 
 
+class TTSRequest(BaseModel):
+    text: str
+    lang: str = "en"
+    slow: bool = False
+
+
 class TextExerciseRequest(BaseModel):
-    student_id: UUID
+    student_id: str
     activity_id: int | None = None
     question: str
     user_answer: str
     language: str = "fr"
-    age: int = 10
+    age: int = 9
+    level_order: int = 1
     mode: str = "normal"
     used_hint: bool = False
 
@@ -58,7 +69,7 @@ def health():
                 cur.execute("SELECT 1;")
         return {"status": "ok", "database": "connected"}
     except Exception as e:
-        return {"status": "ok", "database": f"waiting_for_db ({e})"}
+        return {"status": "ok", "database": f"fallback_mode ({e})"}
 
 
 @app.post("/students")
@@ -76,7 +87,7 @@ def create_or_get_student(payload: StudentCreateRequest):
                     email, auth_provider, email_verified, password_hash,
                     interface_lang, chosen_name, age, gender, current_level_id
                 )
-                VALUES (%s, 'gmail_password', TRUE, 'demo_hash', %s, %s, %s, %s, 1)
+                VALUES (%s, 'gmail_password', TRUE, 'hashed_demo', %s, %s, %s, %s, 1)
                 RETURNING *;
                 """,
                 (
@@ -128,10 +139,21 @@ def get_lessons(chapter_id: int | None = None):
             return cur.fetchall()
 
 
+@app.post("/tts")
+def text_to_speech(payload: TTSRequest):
+    audio_bytes = synthesize_google_tts(
+        text=payload.text,
+        lang=payload.lang,
+        slow=payload.slow,
+    )
+    return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
 @app.post("/exercises/evaluate-text")
 def evaluate_text(payload: TextExerciseRequest):
     weak_skills = []
     try:
+        UUID(payload.student_id)
         with get_db_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
@@ -141,7 +163,7 @@ def evaluate_text(payload: TextExerciseRequest):
                     WHERE student_id = %s AND needs_remediation = TRUE AND ai_feedback_json ? 'skill_tag'
                     ORDER BY created_at DESC LIMIT 3;
                     """,
-                    (str(payload.student_id),),
+                    (payload.student_id,),
                 )
                 weak_skills = [r["tag"] for r in cur.fetchall() if r["tag"]]
     except Exception:
@@ -153,6 +175,7 @@ def evaluate_text(payload: TextExerciseRequest):
         weak_skills=weak_skills,
         language=payload.language,
         age=payload.age,
+        level_order=payload.level_order,
         mode=payload.mode,
         used_hint=payload.used_hint,
     )
@@ -162,6 +185,7 @@ def evaluate_text(payload: TextExerciseRequest):
     new_stats = None
 
     try:
+        UUID(payload.student_id)
         with get_db_connection() as conn:
             with conn.cursor() as cur:
                 if payload.activity_id is not None:
@@ -174,7 +198,7 @@ def evaluate_text(payload: TextExerciseRequest):
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb);
                         """,
                         (
-                            str(payload.student_id),
+                            payload.student_id,
                             payload.activity_id,
                             payload.user_answer,
                             is_correct,
@@ -194,37 +218,30 @@ def evaluate_text(payload: TextExerciseRequest):
                     WHERE id = %s
                     RETURNING xp_points, leaves_count, balls_count, universe_type;
                     """,
-                    (points_earned, is_correct, is_correct, str(payload.student_id)),
+                    (points_earned, is_correct, is_correct, payload.student_id),
                 )
-                row = cur.fetchone()
-                if row:
-                    new_stats = row
+                new_stats = cur.fetchone()
             conn.commit()
-    except Exception as db_err:
-        return {"ai_feedback": ai_result, "student_stats": new_stats, "db_status": str(db_err)}
+    except Exception:
+        pass
 
     return {"ai_feedback": ai_result, "student_stats": new_stats}
 
 
-@app.post("/exercises/evaluate-media")
-async def evaluate_media(
-    student_id: UUID = Form(...),
-    question: str = Form(...),
+@app.post("/exercises/evaluate-speaking")
+async def evaluate_speaking(
+    student_id: str = Form(...),
+    expected_sentence: str = Form(...),
     language: str = Form("fr"),
-    age: int = Form(10),
-    mode: str = Form("normal"),
-    used_hint: bool = Form(False),
+    age: int = Form(9),
     file: UploadFile = File(...),
 ):
     content = await file.read()
-    mime_type = file.content_type or "application/octet-stream"
-    ai_result = evaluate_media_answer(
-        question=question,
-        file_bytes=content,
-        mime_type=mime_type,
+    alignment_result = transcribe_and_align_speech(
+        audio_bytes=content,
+        filename=file.filename or "speaking.webm",
+        expected_sentence=expected_sentence,
         language=language,
         age=age,
-        mode=mode,
-        used_hint=used_hint,
     )
-    return {"ai_feedback": ai_result, "filename": file.filename}
+    return {"speaking_feedback": alignment_result}

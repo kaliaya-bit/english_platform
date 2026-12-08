@@ -1,31 +1,39 @@
 import base64
+import io
 import json
 import os
+import re
+from difflib import SequenceMatcher
 from dotenv import load_dotenv
+from gtts import gTTS
 from openai import OpenAI
 
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-MODEL_ID = "gpt-4o-mini"
+LLM_MODEL = "gpt-4o-mini"
+TRANSCRIBE_MODEL = "gpt-4o-transcribe"
+
+# Cache mémoire pour éviter de régénérer les audios récurrents (latence nulle)
+TTS_AUDIO_CACHE: dict[str, bytes] = {}
 
 SYSTEM_PROMPT = """
-Tu es l'assistant IA bienveillant et ludique de la plateforme "Primaire IA" pour des élèves du primaire (jusqu'à la 5e année, environ 6 à 11 ans).
-Tu n'es pas un tchat libre : tu évalues une réponse d'élève à un exercice d'anglais et tu l'aides à progresser selon ces règles :
-1. Adapte ton vocabulaire et ton ton à l'âge de l'élève.
-2. N'affiche jamais d'étiquette brute de niveau (n'écris jamais "Beginner", "Intermediate" ou "Avancé").
-3. Si mode == "remediation" (question ratée ou audio passé avec Skip), reformule l'explication et l'exemple autrement.
-4. Si le niveau est intermédiaire ou supérieur, réutilise au maximum du vocabulaire simple déjà connu du niveau débutant dans tes exemples.
-5. Donne un indice progressif ("hint") sans donner directement la réponse complète.
-6. Rédige "feedback", "explanation_fr" et "hint" dans la langue demandée ("fr", "ar" ou "en").
+Tu es l'accompagnant pédagogique bienveillant de la plateforme "Lumina Kids" (Primaire IA) pour des élèves de 6 à 11 ans.
+RÈGLES STRICTES ET GARDE-FOUS ENFANT :
+1. Sécurité absolue : langage toujours positif, encourageant, adapté à un enfant du primaire, sans contenu inapproprié.
+2. N'affiche JAMAIS d'étiquette brute de niveau (interdiction d'écrire "Beginner", "Intermediate" ou "Avancé").
+3. Langue stricte : rédige "feedback", "explanation" et "hint" UNIQUEMENT dans la langue demandée ("fr", "ar" ou "en"), sans mélanger d'autres langues.
+4. Si mode == "remediation" (question ratée ou audio passé via Skip), reformule l'explication et donne un nouvel exemple simple.
+5. Si level_order >= 2, réutilise volontairement du vocabulaire simple du chapitre 1 (couleurs, chiffres, salutations, animaux) dans tes exemples.
+6. Donne un indice progressif ("hint") qui guide l'enfant sans révéler la réponse complète.
 
-Réponds TOUJOURS uniquement en JSON valide avec exactement ces clés :
+Réponds UNIQUEMENT en JSON valide avec exactement ces clés :
 {
   "is_correct": true ou false,
-  "corrected_answer": "la réponse ou phrase correcte en anglais",
-  "feedback": "retour court, chaleureux et encourageant dans la langue demandée",
-  "explanation_fr": "explication claire dans la langue demandée",
-  "hint": "indice progressif sans spoiler la réponse",
+  "corrected_answer": "la phrase correcte en anglais",
+  "feedback": "encouragement chaleureux dans la langue demandée",
+  "explanation": "explication pédagogique simple dans la langue demandée",
+  "hint": "indice progressif dans la langue demandée",
   "visual_schema": ["Étape 1 : ...", "Étape 2 : ...", "Exemple : ..."],
   "skill_tag": "notion_grammaire_ou_vocabulaire",
   "score_delta": entier entre -5 et 20
@@ -41,33 +49,144 @@ def _apply_hint_penalty(score_delta: int, used_hint: bool) -> int:
     return max(-5, score_delta - 2)
 
 
+def _normalize_words(text: str) -> list[str]:
+    cleaned = re.sub(r"[^\w\s']", "", text.lower())
+    return [w for w in cleaned.split() if w]
+
+
+def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> dict:
+    """
+    Compare mot à mot la phrase attendue avec la transcription de gpt-transcribe
+    et renvoie la liste précise des mots à souligner en rouge côté frontend.
+    """
+    expected_raw = expected_sentence.strip().split()
+    expected_norm = _normalize_words(expected_sentence)
+    spoken_norm = _normalize_words(spoken_transcript)
+
+    matcher = SequenceMatcher(None, expected_norm, spoken_norm)
+    matched_expected_indices = set()
+    for tag, i1, i2, _, _ in matcher.get_opcodes():
+        if tag == "equal":
+            for idx in range(i1, i2):
+                matched_expected_indices.add(idx)
+
+    word_feedback = []
+    mispronounced = []
+    for idx, norm_w in enumerate(expected_norm):
+        display_w = expected_raw[idx] if idx < len(expected_raw) else norm_w
+        is_ok = idx in matched_expected_indices
+        word_feedback.append({"word": display_w, "correct": is_ok})
+        if not is_ok:
+            mispronounced.append(display_w)
+
+    accuracy = round((len(matched_expected_indices) / max(1, len(expected_norm))) * 100)
+    return {
+        "transcript": spoken_transcript,
+        "expected": expected_sentence,
+        "accuracy_percent": accuracy,
+        "is_correct": accuracy >= 80,
+        "word_alignment": word_feedback,
+        "mispronounced_words": mispronounced,
+    }
+
+
+def transcribe_and_align_speech(
+    audio_bytes: bytes,
+    filename: str,
+    expected_sentence: str,
+    language: str = "fr",
+    age: int = 9,
+) -> dict:
+    """
+    Transcrit l'enregistrement micro de l'élève via gpt-4o-transcribe
+    puis aligne les mots pour souligner en rouge les erreurs de prononciation.
+    """
+    audio_file = io.BytesIO(audio_bytes)
+    audio_file.name = filename or "speech.webm"
+
+    try:
+        transcription = client.audio.transcriptions.create(
+            model=TRANSCRIBE_MODEL,
+            file=audio_file,
+            language="en",
+            prompt=f"Child English learning pronunciation check: {expected_sentence}",
+        )
+    except Exception:
+        audio_file.seek(0)
+        transcription = client.audio.transcriptions.create(
+            model="whisper-1",
+            file=audio_file,
+            language="en",
+        )
+
+    spoken_text = (transcription.text or "").strip()
+    alignment = compute_word_alignment(expected_sentence, spoken_text)
+
+    encouragements = {
+        "fr": {
+            True: "Super prononciation ! Ta voix est très claire.",
+            False: "Presque ! Regarde les mots soulignés en rouge et réessaie doucement.",
+        },
+        "ar": {
+            True: "نطق رائع! صوتك واضح جداً.",
+            False: "قريب جداً! انظر إلى الكلمات المسطرة بالأحمر وحاول مرة أخرى.",
+        },
+        "en": {
+            True: "Awesome pronunciation! Very clear voice.",
+            False: "Almost there! Look at the words underlined in red and try again.",
+        },
+    }
+    lang_key = language if language in encouragements else "fr"
+    alignment["feedback"] = encouragements[lang_key][alignment["is_correct"]]
+    alignment["score_delta"] = 12 if alignment["is_correct"] else 2
+    return alignment
+
+
+def synthesize_google_tts(text: str, lang: str = "en", slow: bool = False) -> bytes:
+    """
+    Synthèse vocale pérenne via Google Text-to-Speech avec mise en cache
+    et contrôle du débit (slow=True pour le niveau Beginner).
+    """
+    tts_lang = "ar" if lang == "ar" else ("fr" if lang == "fr" else "en")
+    cache_key = f"{tts_lang}:{slow}:{text.strip()}"
+    if cache_key in TTS_AUDIO_CACHE:
+        return TTS_AUDIO_CACHE[cache_key]
+
+    buf = io.BytesIO()
+    tts = gTTS(text=text.strip(), lang=tts_lang, slow=slow)
+    tts.write_to_fp(buf)
+    audio_bytes = buf.getvalue()
+    TTS_AUDIO_CACHE[cache_key] = audio_bytes
+    return audio_bytes
+
+
 def evaluate_text_answer(
     question: str,
     student_answer: str,
     weak_skills: list[str] | None = None,
     language: str = "fr",
-    age: int = 10,
+    age: int = 9,
+    level_order: int = 1,
     mode: str = "normal",
     used_hint: bool = False,
 ) -> dict:
     weak_info = (
-        f"Points faibles récents de l'élève : {', '.join(weak_skills)}."
-        if weak_skills
-        else ""
+        f"Notions à consolider : {', '.join(weak_skills)}." if weak_skills else ""
     )
     prompt = (
-        f"Langue demandée : {language}\n"
+        f"Langue stricte de réponse : {language}\n"
         f"Âge de l'élève : {age} ans\n"
+        f"Niveau pédagogique (ordre interne uniquement) : {level_order}\n"
         f"Mode : {mode}\n"
         f"Consigne : {question}\n"
         f"Réponse de l'élève : {student_answer}\n"
         f"{weak_info}\n"
-        "Évalue la réponse et propose un schéma explicatif simple en 3 étapes."
+        "Évalue la réponse avec bienveillance et donne un schéma explicatif clair en 3 étapes."
     )
 
     response = client.chat.completions.create(
-        model=MODEL_ID,
-        temperature=0.3,
+        model=LLM_MODEL,
+        temperature=0.25,
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -75,71 +194,7 @@ def evaluate_text_answer(
         ],
     )
     data = json.loads(response.choices[0].message.content)
-    raw_delta = int(data.get("score_delta", 0))
-    data["score_delta"] = _apply_hint_penalty(raw_delta, used_hint)
+    data["score_delta"] = _apply_hint_penalty(int(data.get("score_delta", 0)), used_hint)
     if not data.get("feedback"):
-        data["feedback"] = data.get("explanation_fr", "")
-    return data
-
-
-def evaluate_media_answer(
-    question: str,
-    file_bytes: bytes,
-    mime_type: str,
-    language: str = "fr",
-    age: int = 10,
-    mode: str = "normal",
-    used_hint: bool = False,
-) -> dict:
-    prompt = (
-        f"Langue demandée : {language}\n"
-        f"Âge de l'élève : {age} ans\n"
-        f"Mode : {mode}\n"
-        f"Consigne d'anglais : {question}\n"
-        "Analyse cet enregistrement audio ou image de l'élève, "
-        "évalue sa réponse en anglais et renvoie le JSON pédagogique."
-    )
-
-    if mime_type.startswith("audio/"):
-        audio_format = mime_type.split("/")[-1].lower()
-        if audio_format == "mpeg":
-            audio_format = "mp3"
-        encoded_audio = base64.b64encode(file_bytes).decode("utf-8")
-        user_content = [
-            {"type": "text", "text": prompt},
-            {
-                "type": "input_audio",
-                "input_audio": {
-                    "data": encoded_audio,
-                    "format": audio_format,
-                },
-            },
-        ]
-    else:
-        data_url = (
-            f"data:{mime_type};base64,"
-            f"{base64.b64encode(file_bytes).decode('utf-8')}"
-        )
-        user_content = [
-            {"type": "text", "text": prompt},
-            {
-                "type": "image_url",
-                "image_url": {"url": data_url},
-            },
-        ]
-
-    response = client.chat.completions.create(
-        model=MODEL_ID,
-        temperature=0.3,
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_content},
-        ],
-    )
-    data = json.loads(response.choices[0].message.content)
-    raw_delta = int(data.get("score_delta", 0))
-    data["score_delta"] = _apply_hint_penalty(raw_delta, used_hint)
-    if not data.get("feedback"):
-        data["feedback"] = data.get("explanation_fr", "")
+        data["feedback"] = data.get("explanation", "")
     return data
