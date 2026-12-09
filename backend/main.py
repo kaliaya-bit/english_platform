@@ -1,8 +1,9 @@
 import json
 import os
+from typing import List, Optional
 from uuid import UUID
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import psycopg
 from psycopg.rows import dict_row
@@ -10,7 +11,7 @@ from pydantic import BaseModel
 
 from backend.ai_service import (
     evaluate_text_answer,
-    synthesize_google_tts,
+    synthesize_cartoon_voice,
     transcribe_and_align_speech,
 )
 
@@ -35,16 +36,31 @@ def get_db_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
 
-class StudentCreateRequest(BaseModel):
+class AuthSessionRequest(BaseModel):
     email: str
-    chosen_name: str
-    age: int = 9
-    gender: str = "girl"
+    password: Optional[str] = None
+    chosen_name: Optional[str] = None
+    auth_provider: str = "gmail_password"
+    mode: str = "login"
     interface_lang: str = "fr"
+
+
+class SyncProgressRequest(BaseModel):
+    student_id: str
+    chosen_name: str
+    age: int
+    gender: str
+    interface_lang: str
+    xp_points: int
+    leaves_count: int
+    balls_count: int
+    unlocked_chapter: int
+    completed_lessons: List[int]
 
 
 class TTSRequest(BaseModel):
     text: str
+    character_id: str = "luna"
     lang: str = "en"
     slow: bool = False
 
@@ -72,35 +88,119 @@ def health():
         return {"status": "ok", "database": f"fallback_mode ({e})"}
 
 
-@app.post("/students")
-def create_or_get_student(payload: StudentCreateRequest):
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM students WHERE email = %s;", (payload.email,))
-            existing = cur.fetchone()
-            if existing:
-                return existing
+@app.post("/auth/session")
+def auth_session(payload: AuthSessionRequest):
+    email_clean = payload.email.strip().lower()
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM students WHERE email = %s;", (email_clean,))
+                existing = cur.fetchone()
+                if existing:
+                    cur.execute(
+                        """
+                        SELECT DISTINCT activity_id
+                        FROM activity_attempts
+                        WHERE student_id = %s AND is_correct = TRUE AND activity_id IS NOT NULL;
+                        """,
+                        (existing["id"],),
+                    )
+                    done_ids = [int(r["activity_id"]) for r in cur.fetchall()]
+                    return {
+                        "is_new_user": False,
+                        "student": existing,
+                        "completed_lessons": done_ids,
+                    }
 
-            cur.execute(
-                """
-                INSERT INTO students (
-                    email, auth_provider, email_verified, password_hash,
-                    interface_lang, chosen_name, age, gender, current_level_id
+                if payload.mode == "login" and payload.auth_provider == "gmail_password":
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Aucun compte trouvé avec cet e-mail. Clique sur 'Nouvelle Aventure' pour t'inscrire !",
+                    )
+
+                default_name = payload.chosen_name or email_clean.split("@")[0].capitalize()
+                cur.execute(
+                    """
+                    INSERT INTO students (
+                        email, auth_provider, email_verified, password_hash,
+                        interface_lang, chosen_name, age, gender, current_level_id
+                    )
+                    VALUES (%s, %s, TRUE, %s, %s, %s, 9, 'girl', 1)
+                    RETURNING *;
+                    """,
+                    (
+                        email_clean,
+                        payload.auth_provider,
+                        payload.password or "oauth_google",
+                        payload.interface_lang,
+                        default_name,
+                    ),
                 )
-                VALUES (%s, 'gmail_password', TRUE, 'hashed_demo', %s, %s, %s, %s, 1)
-                RETURNING *;
-                """,
-                (
-                    payload.email,
-                    payload.interface_lang,
-                    payload.chosen_name,
-                    payload.age,
-                    payload.gender,
-                ),
-            )
-            student = cur.fetchone()
-        conn.commit()
-    return student
+                created = cur.fetchone()
+            conn.commit()
+        return {
+            "is_new_user": True,
+            "student": created,
+            "completed_lessons": [],
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        return {
+            "is_new_user": payload.mode == "register",
+            "student": {
+                "id": "local-student-id",
+                "email": email_clean,
+                "chosen_name": payload.chosen_name or email_clean.split("@")[0],
+                "age": 9,
+                "gender": "girl",
+                "interface_lang": payload.interface_lang,
+                "xp_points": 0,
+                "leaves_count": 0,
+                "balls_count": 0,
+                "current_level_id": 1,
+            },
+            "completed_lessons": [],
+        }
+
+
+@app.post("/students/sync-progress")
+def sync_progress(payload: SyncProgressRequest):
+    try:
+        UUID(payload.student_id)
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE students
+                    SET chosen_name = %s,
+                        age = %s,
+                        gender = %s,
+                        interface_lang = %s,
+                        xp_points = %s,
+                        leaves_count = %s,
+                        balls_count = %s,
+                        current_level_id = %s
+                    WHERE id = %s
+                    RETURNING *;
+                    """,
+                    (
+                        payload.chosen_name,
+                        payload.age,
+                        payload.gender,
+                        payload.interface_lang,
+                        payload.xp_points,
+                        payload.leaves_count,
+                        payload.balls_count,
+                        payload.unlocked_chapter,
+                        payload.student_id,
+                    ),
+                )
+                updated = cur.fetchone()
+            conn.commit()
+        return {"status": "synced", "student": updated}
+    except Exception:
+        return {"status": "local_synced"}
 
 
 @app.get("/levels")
@@ -141,8 +241,9 @@ def get_lessons(chapter_id: int | None = None):
 
 @app.post("/tts")
 def text_to_speech(payload: TTSRequest):
-    audio_bytes = synthesize_google_tts(
+    audio_bytes = synthesize_cartoon_voice(
         text=payload.text,
+        character_id=payload.character_id,
         lang=payload.lang,
         slow=payload.slow,
     )
