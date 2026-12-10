@@ -1,4 +1,3 @@
-import base64
 import io
 import json
 import os
@@ -14,16 +13,25 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 LLM_MODEL = "gpt-4o-mini"
 TRANSCRIBE_MODEL = "gpt-4o-transcribe"
 
-# Cache mémoire pour éviter de régénérer les audios récurrents (latence nulle)
-TTS_AUDIO_CACHE: dict[str, bytes] = {}
+# Cache mémoire pour éviter de régénérer les audios récurrents (zéro latence)
+VOICE_CACHE: dict[str, bytes] = {}
+
+CARTOON_VOICES = {
+    "luna": {"openai_voice": "shimmer", "speed": 0.96},   # Voix douce et pétillante
+    "stella": {"openai_voice": "nova", "speed": 0.98},    # Voix chaleureuse et bienveillante
+    "nour": {"openai_voice": "coral", "speed": 0.95},     # Voix expressive de princesse
+    "astro": {"openai_voice": "fable", "speed": 1.02},    # Voix héroïque de dessin animé
+    "leo": {"openai_voice": "alloy", "speed": 1.0},       # Voix jeune et dynamique
+    "max": {"openai_voice": "echo", "speed": 0.98},       # Voix d'aventurier
+}
 
 SYSTEM_PROMPT = """
 Tu es l'accompagnant pédagogique bienveillant de la plateforme "Lumina Kids" (Primaire IA) pour des élèves de 6 à 11 ans.
 RÈGLES STRICTES ET GARDE-FOUS ENFANT :
-1. Sécurité absolue : langage toujours positif, encourageant, adapté à un enfant du primaire, sans contenu inapproprié.
+1. Sécurité absolue : langage toujours positif, encourageant, adapté à un enfant du primaire, sans aucun contenu inapproprié.
 2. N'affiche JAMAIS d'étiquette brute de niveau (interdiction d'écrire "Beginner", "Intermediate" ou "Avancé").
 3. Langue stricte : rédige "feedback", "explanation" et "hint" UNIQUEMENT dans la langue demandée ("fr", "ar" ou "en"), sans mélanger d'autres langues.
-4. Si mode == "remediation" (question ratée ou audio passé via Skip), reformule l'explication et donne un nouvel exemple simple.
+4. Si mode == "remediation" (question ratée ou passée via Skip), reformule l'explication et donne un nouvel exemple très simple.
 5. Si level_order >= 2, réutilise volontairement du vocabulaire simple du chapitre 1 (couleurs, chiffres, salutations, animaux) dans tes exemples.
 6. Donne un indice progressif ("hint") qui guide l'enfant sans révéler la réponse complète.
 
@@ -57,7 +65,7 @@ def _normalize_words(text: str) -> list[str]:
 def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> dict:
     """
     Compare mot à mot la phrase attendue avec la transcription de gpt-transcribe
-    et renvoie la liste précise des mots à souligner en rouge côté frontend.
+    et renvoie la liste exacte des mots à souligner en rouge côté frontend.
     """
     expected_raw = expected_sentence.strip().split()
     expected_norm = _normalize_words(expected_sentence)
@@ -102,7 +110,7 @@ def transcribe_and_align_speech(
     puis aligne les mots pour souligner en rouge les erreurs de prononciation.
     """
     audio_file = io.BytesIO(audio_bytes)
-    audio_file.name = filename or "speech.webm"
+    audio_file.name = filename or "speaking.webm"
 
     try:
         transcription = client.audio.transcriptions.create(
@@ -144,19 +152,49 @@ def transcribe_and_align_speech(
 
 def synthesize_google_tts(text: str, lang: str = "en", slow: bool = False) -> bytes:
     """
-    Synthèse vocale pérenne via Google Text-to-Speech avec mise en cache
-    et contrôle du débit (slow=True pour le niveau Beginner).
+    Fallback TTS pérenne via Google Text-to-Speech avec mise en cache.
     """
     tts_lang = "ar" if lang == "ar" else ("fr" if lang == "fr" else "en")
-    cache_key = f"{tts_lang}:{slow}:{text.strip()}"
-    if cache_key in TTS_AUDIO_CACHE:
-        return TTS_AUDIO_CACHE[cache_key]
+    cache_key = f"gtts:{tts_lang}:{slow}:{text.strip()}"
+    if cache_key in VOICE_CACHE:
+        return VOICE_CACHE[cache_key]
 
     buf = io.BytesIO()
     tts = gTTS(text=text.strip(), lang=tts_lang, slow=slow)
     tts.write_to_fp(buf)
     audio_bytes = buf.getvalue()
-    TTS_AUDIO_CACHE[cache_key] = audio_bytes
+    VOICE_CACHE[cache_key] = audio_bytes
+    return audio_bytes
+
+
+def synthesize_cartoon_voice(
+    text: str,
+    character_id: str = "luna",
+    lang: str = "en",
+    slow: bool = False,
+) -> bytes:
+    """
+    Génère une voix expressive de personnage de dessin animé adaptée à la personnalité choisie,
+    avec mise en cache mémoire et fallback Google Text-to-Speech.
+    """
+    profile = CARTOON_VOICES.get(character_id, CARTOON_VOICES["luna"])
+    speed = 0.78 if slow else profile["speed"]
+    cache_key = f"{character_id}:{lang}:{speed}:{text.strip()}"
+    if cache_key in VOICE_CACHE:
+        return VOICE_CACHE[cache_key]
+
+    try:
+        speech = client.audio.speech.create(
+            model="gpt-4o-mini-tts",
+            voice=profile["openai_voice"],
+            input=text.strip(),
+            speed=speed,
+        )
+        audio_bytes = speech.content
+    except Exception:
+        audio_bytes = synthesize_google_tts(text=text, lang=lang, slow=slow)
+
+    VOICE_CACHE[cache_key] = audio_bytes
     return audio_bytes
 
 

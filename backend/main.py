@@ -1,23 +1,25 @@
-import json
+import hashlib
+import hmac
 import os
-from typing import List, Optional
-from uuid import UUID
-from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-import psycopg
-from psycopg.rows import dict_row
-from pydantic import BaseModel
+import re
+import secrets
+import smtplib
+import sqlite3
+import urllib.request
+import json
+from datetime import datetime, timedelta
+from email.message import EmailMessage
+from pathlib import Path
 
-from backend.ai_service import (
-    evaluate_text_answer,
-    synthesize_cartoon_voice,
-    transcribe_and_align_speech,
-)
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
 
 load_dotenv()
 
-app = FastAPI(title="Lumina Kids (Primaire IA) - API")
+app = FastAPI(title="Funglish API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,322 +29,366 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DB_PATH = Path(__file__).resolve().parent / "funglish.db"
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://192.168.1.26:5500/frontend/index.html")
 
 
-def get_db_connection():
-    if not DATABASE_URL:
-        raise RuntimeError("DATABASE_URL is not configured.")
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-class AuthSessionRequest(BaseModel):
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            is_verified INTEGER DEFAULT 0,
+            verification_token TEXT,
+            token_expires_at TEXT,
+            full_name TEXT DEFAULT '',
+            gender TEXT DEFAULT '',
+            age INTEGER DEFAULT NULL,
+            xp INTEGER DEFAULT 0,
+            streak_days INTEGER DEFAULT 1,
+            rewards INTEGER DEFAULT 0,
+            progress_percent INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS contact_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000)
+    return f"{salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        salt, hex_hash = stored.split("$", 1)
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000)
+        return hmac.compare_digest(dk.hex(), hex_hash)
+    except Exception:
+        return False
+
+
+def format_user(row):
+    return {
+        "email": row["email"],
+        "full_name": row["full_name"],
+        "gender": row["gender"],
+        "age": row["age"],
+        "xp": row["xp"],
+        "streak_days": row["streak_days"],
+        "rewards": row["rewards"],
+        "progress_percent": row["progress_percent"],
+    }
+
+
+def send_verification_email(to_email: str, token: str) -> bool:
+    verify_link = f"http://192.168.1.26:8000/api/auth/verify?token={token}"
+    smtp_user = os.getenv("SMTP_EMAIL")
+    smtp_pass = os.getenv("SMTP_APP_PASSWORD")
+
+    if not smtp_user or not smtp_pass:
+        print(f"\n[SMTP NON CONFIGURÉ DANS .env] Lien de vérification pour {to_email} :\n{verify_link}\n")
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = "Funglish - Vérifie ton adresse Gmail"
+    msg["From"] = smtp_user
+    msg["To"] = to_email
+    msg.set_content(
+        f"Bonjour !\n\nClique sur ce lien unique pour confirmer ton adresse Gmail sur Funglish :\n{verify_link}\n\nCe lien est valable 24 heures."
+    )
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(smtp_user, smtp_pass)
+        server.send_message(msg)
+    return True
+
+
+class RegisterRequest(BaseModel):
     email: str
-    password: Optional[str] = None
-    chosen_name: Optional[str] = None
-    auth_provider: str = "gmail_password"
-    mode: str = "login"
-    interface_lang: str = "fr"
+    password: str
+    confirm_password: str
 
 
-class SyncProgressRequest(BaseModel):
-    student_id: str
-    chosen_name: str
-    age: int
+class ResendRequest(BaseModel):
+    email: str
+
+
+class GoogleAuthRequest(BaseModel):
+    credential: str
+
+
+class ProfileRequest(BaseModel):
+    email: str
+    full_name: str
     gender: str
-    interface_lang: str
-    xp_points: int
-    leaves_count: int
-    balls_count: int
-    unlocked_chapter: int
-    completed_lessons: List[int]
+    age: int
 
 
-class TTSRequest(BaseModel):
-    text: str
-    character_id: str = "luna"
-    lang: str = "en"
-    slow: bool = False
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 
 
-class TextExerciseRequest(BaseModel):
-    student_id: str
-    activity_id: int | None = None
-    question: str
-    user_answer: str
-    language: str = "fr"
-    age: int = 9
-    level_order: int = 1
-    mode: str = "normal"
-    used_hint: bool = False
+class ProgressRequest(BaseModel):
+    email: str
+    xp: int
+    rewards: int
+    progress_percent: int
 
 
-@app.get("/health")
-def health():
+class ContactRequest(BaseModel):
+    name: str
+    email: str
+    subject: str
+    message: str
+
+
+@app.post("/api/auth/register")
+def register(payload: RegisterRequest):
+    email = payload.email.strip().lower()
+    if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
+        raise HTTPException(status_code=400, detail="invalid_gmail")
+    if len(payload.password) < 6:
+        raise HTTPException(status_code=400, detail="weak_password")
+    if payload.password != payload.confirm_password:
+        raise HTTPException(status_code=400, detail="password_mismatch")
+
+    conn = get_db()
+    existing = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if existing and existing["is_verified"] == 1:
+        conn.close()
+        raise HTTPException(status_code=400, detail="email_already_verified")
+
+    token = secrets.token_urlsafe(32)
+    expires = (datetime.utcnow() + timedelta(hours=24)).isoformat()
+    pwd_hash = hash_password(payload.password)
+
+    if existing:
+        conn.execute(
+            "UPDATE users SET password_hash=?, verification_token=?, token_expires_at=? WHERE email=?",
+            (pwd_hash, token, expires, email),
+        )
+    else:
+        conn.execute(
+            """
+            INSERT INTO users (email, password_hash, is_verified, verification_token, token_expires_at, created_at)
+            VALUES (?, ?, 0, ?, ?, ?)
+            """,
+            (email, pwd_hash, token, expires, datetime.utcnow().isoformat()),
+        )
+    conn.commit()
+    conn.close()
+
     try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT 1;")
-        return {"status": "ok", "database": "connected"}
+        sent = send_verification_email(email, token)
     except Exception as e:
-        return {"status": "ok", "database": f"fallback_mode ({e})"}
+        raise HTTPException(status_code=500, detail=f"smtp_error: {str(e)}")
+
+    return {
+        "status": "verification_sent",
+        "email": email,
+        "smtp_sent": sent,
+        "dev_verify_url": None if sent else f"http://192.168.1.26:8000/api/auth/verify?token={token}",
+    }
 
 
-@app.post("/auth/session")
-def auth_session(payload: AuthSessionRequest):
-    email_clean = payload.email.strip().lower()
-    try:
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT * FROM students WHERE email = %s;", (email_clean,))
-                existing = cur.fetchone()
-                if existing:
-                    cur.execute(
-                        """
-                        SELECT DISTINCT activity_id
-                        FROM activity_attempts
-                        WHERE student_id = %s AND is_correct = TRUE AND activity_id IS NOT NULL;
-                        """,
-                        (existing["id"],),
-                    )
-                    done_ids = [int(r["activity_id"]) for r in cur.fetchall()]
-                    return {
-                        "is_new_user": False,
-                        "student": existing,
-                        "completed_lessons": done_ids,
-                    }
+@app.post("/api/auth/resend")
+def resend_verification(payload: ResendRequest):
+    email = payload.email.strip().lower()
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="user_not_found")
 
-                if payload.mode == "login" and payload.auth_provider == "gmail_password":
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Aucun compte trouvé avec cet e-mail. Clique sur 'Nouvelle Aventure' pour t'inscrire !",
-                    )
-
-                default_name = payload.chosen_name or email_clean.split("@")[0].capitalize()
-                cur.execute(
-                    """
-                    INSERT INTO students (
-                        email, auth_provider, email_verified, password_hash,
-                        interface_lang, chosen_name, age, gender, current_level_id
-                    )
-                    VALUES (%s, %s, TRUE, %s, %s, %s, 9, 'girl', 1)
-                    RETURNING *;
-                    """,
-                    (
-                        email_clean,
-                        payload.auth_provider,
-                        payload.password or "oauth_google",
-                        payload.interface_lang,
-                        default_name,
-                    ),
-                )
-                created = cur.fetchone()
-            conn.commit()
-        return {
-            "is_new_user": True,
-            "student": created,
-            "completed_lessons": [],
-        }
-    except HTTPException:
-        raise
-    except Exception:
-        return {
-            "is_new_user": payload.mode == "register",
-            "student": {
-                "id": "local-student-id",
-                "email": email_clean,
-                "chosen_name": payload.chosen_name or email_clean.split("@")[0],
-                "age": 9,
-                "gender": "girl",
-                "interface_lang": payload.interface_lang,
-                "xp_points": 0,
-                "leaves_count": 0,
-                "balls_count": 0,
-                "current_level_id": 1,
-            },
-            "completed_lessons": [],
-        }
-
-
-@app.post("/students/sync-progress")
-def sync_progress(payload: SyncProgressRequest):
-    try:
-        UUID(payload.student_id)
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    UPDATE students
-                    SET chosen_name = %s,
-                        age = %s,
-                        gender = %s,
-                        interface_lang = %s,
-                        xp_points = %s,
-                        leaves_count = %s,
-                        balls_count = %s,
-                        current_level_id = %s
-                    WHERE id = %s
-                    RETURNING *;
-                    """,
-                    (
-                        payload.chosen_name,
-                        payload.age,
-                        payload.gender,
-                        payload.interface_lang,
-                        payload.xp_points,
-                        payload.leaves_count,
-                        payload.balls_count,
-                        payload.unlocked_chapter,
-                        payload.student_id,
-                    ),
-                )
-                updated = cur.fetchone()
-            conn.commit()
-        return {"status": "synced", "student": updated}
-    except Exception:
-        return {"status": "local_synced"}
-
-
-@app.get("/levels")
-def get_levels():
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM levels ORDER BY display_order;")
-            return cur.fetchall()
-
-
-@app.get("/chapters")
-def get_chapters(level_id: int | None = None):
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            if level_id:
-                cur.execute(
-                    "SELECT * FROM chapters WHERE level_id = %s ORDER BY chapter_order;",
-                    (level_id,),
-                )
-            else:
-                cur.execute("SELECT * FROM chapters ORDER BY level_id, chapter_order;")
-            return cur.fetchall()
-
-
-@app.get("/lessons")
-def get_lessons(chapter_id: int | None = None):
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            if chapter_id:
-                cur.execute(
-                    "SELECT * FROM lessons WHERE chapter_id = %s ORDER BY lesson_order;",
-                    (chapter_id,),
-                )
-            else:
-                cur.execute("SELECT * FROM lessons ORDER BY chapter_id, lesson_order;")
-            return cur.fetchall()
-
-
-@app.post("/tts")
-def text_to_speech(payload: TTSRequest):
-    audio_bytes = synthesize_cartoon_voice(
-        text=payload.text,
-        character_id=payload.character_id,
-        lang=payload.lang,
-        slow=payload.slow,
+    token = secrets.token_urlsafe(32)
+    expires = (datetime.utcnow() + timedelta(hours=24)).isoformat()
+    conn.execute(
+        "UPDATE users SET verification_token=?, token_expires_at=? WHERE email=?",
+        (token, expires, email),
     )
-    return Response(content=audio_bytes, media_type="audio/mpeg")
+    conn.commit()
+    conn.close()
+
+    sent = send_verification_email(email, token)
+    return {
+        "status": "resent",
+        "smtp_sent": sent,
+        "dev_verify_url": None if sent else f"http://192.168.1.26:8000/api/auth/verify?token={token}",
+    }
 
 
-@app.post("/exercises/evaluate-text")
-def evaluate_text(payload: TextExerciseRequest):
-    weak_skills = []
-    try:
-        UUID(payload.student_id)
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT ai_feedback_json->>'skill_tag' AS tag
-                    FROM activity_attempts
-                    WHERE student_id = %s AND needs_remediation = TRUE AND ai_feedback_json ? 'skill_tag'
-                    ORDER BY created_at DESC LIMIT 3;
-                    """,
-                    (payload.student_id,),
-                )
-                weak_skills = [r["tag"] for r in cur.fetchall() if r["tag"]]
-    except Exception:
-        weak_skills = []
+@app.get("/api/auth/verify", response_class=HTMLResponse)
+def verify_email(token: str):
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE verification_token = ?", (token,)).fetchone()
+    if not user:
+        conn.close()
+        return HTMLResponse("<h2>Lien invalide ou expiré.</h2>", status_code=400)
 
-    ai_result = evaluate_text_answer(
-        question=payload.question,
-        student_answer=payload.user_answer,
-        weak_skills=weak_skills,
-        language=payload.language,
-        age=payload.age,
-        level_order=payload.level_order,
-        mode=payload.mode,
-        used_hint=payload.used_hint,
+    if datetime.utcnow() > datetime.fromisoformat(user["token_expires_at"]):
+        conn.close()
+        return HTMLResponse("<h2>Ce lien de vérification a expiré.</h2>", status_code=400)
+
+    conn.execute("UPDATE users SET is_verified = 1, verification_token = NULL WHERE id = ?", (user["id"],))
+    conn.commit()
+    email = user["email"]
+    conn.close()
+
+    sep = "&" if "?" in FRONTEND_URL else "?"
+    target = f"{FRONTEND_URL}{sep}verified_email={email}"
+    return HTMLResponse(
+        f"""
+        <html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#eef6fb;">
+        <h2>Adresse Gmail confirmée avec succès !</h2>
+        <p>Redirection vers la création de ton profil Funglish...</p>
+        <script>window.location.href = "{target}";</script>
+        </body></html>
+        """
     )
 
-    is_correct = bool(ai_result.get("is_correct", False))
-    points_earned = max(0, int(ai_result.get("score_delta", 0)))
-    new_stats = None
 
+@app.get("/api/auth/status")
+def check_status(email: str):
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
+    conn.close()
+    if not user:
+        return {"verified": False}
+    return {"verified": bool(user["is_verified"]), "user": format_user(user)}
+
+
+@app.post("/api/auth/google")
+def google_auth(payload: GoogleAuthRequest):
+    # Vérification authentique du jeton Google Identity Services auprès de Google
     try:
-        UUID(payload.student_id)
-        with get_db_connection() as conn:
-            with conn.cursor() as cur:
-                if payload.activity_id is not None:
-                    cur.execute(
-                        """
-                        INSERT INTO activity_attempts (
-                            student_id, activity_id, student_answer, is_correct,
-                            needs_remediation, hints_used, points_earned, ai_feedback_json
-                        )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb);
-                        """,
-                        (
-                            payload.student_id,
-                            payload.activity_id,
-                            payload.user_answer,
-                            is_correct,
-                            not is_correct,
-                            1 if payload.used_hint else 0,
-                            points_earned,
-                            json.dumps(ai_result),
-                        ),
-                    )
-
-                cur.execute(
-                    """
-                    UPDATE students
-                    SET xp_points = GREATEST(0, xp_points + %s),
-                        leaves_count = leaves_count + CASE WHEN gender = 'girl' AND %s THEN 2 ELSE 0 END,
-                        balls_count = balls_count + CASE WHEN gender = 'boy' AND %s THEN 2 ELSE 0 END
-                    WHERE id = %s
-                    RETURNING xp_points, leaves_count, balls_count, universe_type;
-                    """,
-                    (points_earned, is_correct, is_correct, payload.student_id),
-                )
-                new_stats = cur.fetchone()
-            conn.commit()
+        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={payload.credential}"
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
     except Exception:
-        pass
+        raise HTTPException(status_code=401, detail="invalid_google_token")
 
-    return {"ai_feedback": ai_result, "student_stats": new_stats}
+    if not info.get("email") or str(info.get("email_verified")) != "true":
+        raise HTTPException(status_code=401, detail="google_email_unverified")
+
+    email = info["email"].strip().lower()
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if not user:
+        conn.execute(
+            """
+            INSERT INTO users (email, password_hash, is_verified, full_name, created_at)
+            VALUES (?, ?, 1, ?, ?)
+            """,
+            (email, "GOOGLE_OAUTH_VERIFIED", info.get("given_name", ""), datetime.utcnow().isoformat()),
+        )
+        conn.commit()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    else:
+        conn.execute("UPDATE users SET is_verified = 1 WHERE email = ?", (email,))
+        conn.commit()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+
+    conn.close()
+    needs_profile = not bool(user["gender"] and user["age"])
+    return {"status": "google_ok", "needs_profile": needs_profile, "user": format_user(user)}
 
 
-@app.post("/exercises/evaluate-speaking")
-async def evaluate_speaking(
-    student_id: str = Form(...),
-    expected_sentence: str = Form(...),
-    language: str = Form("fr"),
-    age: int = Form(9),
-    file: UploadFile = File(...),
-):
-    content = await file.read()
-    alignment_result = transcribe_and_align_speech(
-        audio_bytes=content,
-        filename=file.filename or "speaking.webm",
-        expected_sentence=expected_sentence,
-        language=language,
-        age=age,
+@app.post("/api/auth/profile")
+def save_profile(payload: ProfileRequest):
+    if not payload.full_name.strip() or payload.gender not in ("girl", "boy") or payload.age < 4:
+        raise HTTPException(status_code=400, detail="missing_fields")
+
+    email = payload.email.strip().lower()
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=403, detail="unverified_user")
+
+    conn.execute(
+        "UPDATE users SET full_name = ?, gender = ?, age = ? WHERE email = ?",
+        (payload.full_name.strip(), payload.gender, payload.age, email),
     )
-    return {"speaking_feedback": alignment_result}
+    conn.commit()
+    updated = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    conn.close()
+    return {"status": "profile_saved", "user": format_user(updated)}
+
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest):
+    email = payload.email.strip().lower()
+    if not email or not payload.password:
+        raise HTTPException(status_code=400, detail="required_fields")
+
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    conn.close()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="account_not_found")
+    if not verify_password(payload.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="wrong_password")
+    if user["is_verified"] != 1:
+        raise HTTPException(status_code=403, detail="email_not_verified")
+
+    return {"status": "logged_in", "user": format_user(user)}
+
+
+@app.post("/api/auth/progress")
+def update_progress(payload: ProgressRequest):
+    email = payload.email.strip().lower()
+    conn = get_db()
+    conn.execute(
+        "UPDATE users SET xp = ?, rewards = ?, progress_percent = ? WHERE email = ?",
+        (payload.xp, payload.rewards, payload.progress_percent, email),
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "saved"}
+
+
+@app.post("/api/contact")
+def submit_contact(payload: ContactRequest):
+    if not payload.name.strip() or not payload.subject.strip() or not payload.message.strip():
+        raise HTTPException(status_code=400, detail="required_fields")
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", payload.email.strip()):
+        raise HTTPException(status_code=400, detail="invalid_email")
+
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO contact_messages (name, email, subject, message, created_at) VALUES (?, ?, ?, ?, ?)",
+        (payload.name.strip(), payload.email.strip(), payload.subject.strip(), payload.message.strip(), datetime.utcnow().isoformat()),
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "received"}

@@ -3,1199 +3,636 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumina Kids — Portail Magique d'Anglais</title>
+  <title>Funglish — Learn Practice Grow</title>
+  <link rel="stylesheet" href="style.css?v=20" />
+  <!-- Google Identity Services (pour le bouton authentique Continuer avec Google) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .lumina-portal-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 18px;
-    }
-    .portal-choice-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(168, 85, 247, 0.45);
-      border-radius: 20px;
-      padding: 18px 14px;
-      color: #fff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
-      text-align: center;
-    }
-    .portal-choice-card:hover {
-      transform: translateY(-4px);
-      background: rgba(168, 85, 247, 0.22);
-      border-color: #38bdf8;
-    }
-    .portal-choice-card .p-emoji { font-size: 2.2rem; }
-    .portal-choice-card strong { font-size: 1.05rem; }
-    .portal-choice-card small { color: #cbd5e1; font-size: 0.82rem; }
-    .lang-pill-bar {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .lang-pill-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .lang-pill-btn.active {
-      background: linear-gradient(90deg, #38bdf8, #a855f7);
-      border-color: #fde047;
-    }
-    @media (max-width: 600px) {
-      .lumina-portal-grid { grid-template-columns: 1fr; }
-    }
-  </style>
 </head>
-<body class="lumina-space">
-  <canvas id="fx-canvas"></canvas>
-
-  <!-- BARRE SUPÉRIEURE (HUD) -->
-  <header id="hud" class="hud hidden">
-    <div class="hud-left">
-      <div class="hud-pill">🇬🇧 English</div>
-      <div class="hud-pill xp-pill">⭐ <span id="hud-xp">0</span> XP</div>
-      <div class="hud-pill reward-pill"><span id="hud-reward-icon">🌸</span> <span id="hud-reward">0</span></div>
+<body>
+  <!-- =================================================================
+       HEADER COMMUN (ACCUEIL, À PROPOS, CONTACT, INSCRIPTION, PROFIL, CONNEXION)
+       ================================================================= -->
+  <header id="public-header" class="fg-header">
+    <!-- A. À gauche : Logo + Nom "Funglish" + Slogan "Learn Practice Grow" -->
+    <div id="brand-home-link" class="fg-header-left" role="button" tabindex="0">
+      <div class="fg-logo-box" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="38" height="38">
+          <rect x="2" y="2" width="40" height="40" rx="12" fill="#2563eb"/>
+          <path d="M15 12 H30 V17 H21 V21 H28 V26 H21 V33 H15 Z" fill="#ffffff"/>
+          <circle cx="32" cy="31" r="3.5" fill="#facc15"/>
+        </svg>
+      </div>
+      <div class="fg-brand-texts">
+        <strong class="fg-brand-title">Funglish</strong>
+        <span class="fg-brand-slogan">Learn Practice Grow</span>
+      </div>
     </div>
-    <div class="hud-right">
-      <button type="button" id="btn-speed" class="hud-btn">🐢 <span data-t="slow_mode">Lent</span></button>
-      <button type="button" id="btn-profile" class="hud-btn profile-btn">
-        <span id="hud-comp-svg"></span>
-        <span id="hud-name">Lina</span>
-      </button>
-      <button type="button" id="btn-logout" class="hud-btn" title="Changer de compte / Déconnexion">🚪</button>
+
+    <!-- B. Au centre : Menu de navigation (soulignement dynamique) -->
+    <nav class="fg-nav" aria-label="Navigation principale">
+      <button type="button" class="fg-nav-link active" data-nav="home" data-i18n="nav_home">Accueil</button>
+      <button type="button" class="fg-nav-link" data-nav="about" data-i18n="nav_about">À propos</button>
+      <button type="button" class="fg-nav-link" data-nav="contact" data-i18n="nav_contact">Contact</button>
+    </nav>
+
+    <!-- C. À droite : Sélecteur de langue (sans drapeaux) + Connexion + Inscription -->
+    <div class="fg-header-right">
+      <div class="fg-lang-wrap">
+        <select id="public-lang-select" class="fg-lang-select" aria-label="Langue">
+          <option value="fr" selected>Français</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+        <span class="fg-lang-arrow" aria-hidden="true">▾</span>
+      </div>
+
+      <button type="button" id="btn-header-login" class="fg-btn-outline" data-i18n="btn_login">Connexion</button>
+      <button type="button" id="btn-header-register" class="fg-btn-primary" data-i18n="btn_register">Inscription</button>
+      <button type="button" id="btn-header-space" class="fg-btn-primary hidden" data-i18n="btn_my_space">Mon Espace</button>
     </div>
   </header>
 
-  <main class="main-stage">
-    <!-- ÉTAPE 1 : PORTAIL LUMINA KIDS (LANGUE + ACCÈS MULTI-APPAREILS) -->
-    <section id="view-landing" class="glass-card hero-box">
-      <div class="lang-pill-bar">
-        <button type="button" class="lang-pill-btn active" data-lang="fr">🇫🇷 Français</button>
-        <button type="button" class="lang-pill-btn" data-lang="ar">🇲🇦 العربية</button>
-        <button type="button" class="lang-pill-btn" data-lang="en">🇬🇧 English</button>
+  <!-- =================================================================
+       PAGE 1 : ACCUEIL / LANDING PAGE (Home)
+       ================================================================= -->
+  <main id="page-home" class="fg-public-main">
+    <!-- A. Section d'accueil (Hero Section) -->
+    <section class="fg-card-shell fg-hero-grid">
+      <div class="fg-hero-left">
+        <span class="fg-pill-tag">5ème Année Primaire • Niveau 1</span>
+        <h1 class="fg-hero-title" data-i18n="hero_title">Hello, Young Learners!</h1>
+        <h2 class="fg-hero-subtitle" data-i18n="hero_subtitle">Your English Journey Starts Here!</h2>
+        <p class="fg-hero-desc" data-i18n="hero_desc">
+          Explore new lessons, practice your English, and build your skills one step at a time. Funglish makes learning English simple and accessible for every young learner.
+        </p>
+        <p class="fg-hero-invite" data-i18n="hero_invite">Ready to start your English journey?</p>
+        <button type="button" id="btn-hero-start" class="fg-cta-btn" data-i18n="hero_cta">Start Learning</button>
       </div>
 
-      <div class="brand-emblem">
-        <svg viewBox="0 0 120 120" width="92" height="92">
-          <defs>
-            <linearGradient id="luminaGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="50%" stop-color="#a855f7"/>
-              <stop offset="100%" stop-color="#f43f5e"/>
-            </linearGradient>
-          </defs>
-          <circle cx="60" cy="60" r="54" fill="url(#luminaGrad)"/>
-          <path d="M60 20 L70 47 L98 47 L75 64 L84 92 L60 75 L36 92 L45 64 L22 47 L50 47 Z" fill="#fef08a"/>
-        </svg>
-      </div>
-      <h1 class="brand-title">Lumina Kids</h1>
-      <p class="brand-tagline" data-t="landing_sub">Ton compagnon magique d'anglais — retrouve tes étoiles et tes mondes sur tous tes appareils !</p>
-
-      <div class="lumina-portal-grid">
-        <button type="button" id="btn-portal-new" class="portal-choice-card">
-          <span class="p-emoji">🚀</span>
-          <strong data-t="cta_new">Nouvelle Aventure</strong>
-          <small data-t="cta_new_sub">Créer mon profil explorateur</small>
-        </button>
-
-        <button type="button" id="btn-portal-existing" class="portal-choice-card">
-          <span class="p-emoji">🔑</span>
-          <strong data-t="cta_existing">Reprendre mon Voyage</strong>
-          <small data-t="cta_existing_sub">Accéder à mon compte sauvegardé</small>
-        </button>
+      <div class="fg-hero-right">
+        <div class="fg-art-frame">
+          <img src="assets/ch1_banner.png" alt="Funglish Young Learners" />
+        </div>
       </div>
     </section>
 
-    <!-- ÉTAPE 2 : AUTHENTIFICATION GOOGLE & GMAIL MULTI-APPAREILS -->
-    <section id="view-auth" class="glass-card hero-box hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <button type="button" id="btn-back-landing" class="icon-close">←</button>
-        <button type="button" id="btn-toggle-auth" class="tool-btn">Créer un compte</button>
+    <!-- B. Section des fonctionnalités (3 cartes distinctes dans le même thème) -->
+    <section class="fg-features-grid">
+      <article class="fg-card-shell fg-feature-card">
+        <div class="fg-feat-img-wrap">
+          <img src="assets/vocab_book.png" alt="Interactive Lessons" />
+        </div>
+        <h3 data-i18n="feat1_title">Interactive Lessons</h3>
+        <p data-i18n="feat1_desc">Learn step by step!</p>
+      </article>
+
+      <article class="fg-card-shell fg-feature-card">
+        <div class="fg-feat-img-wrap">
+          <img src="assets/lesson_1_1.png" alt="Useful Exercises" />
+        </div>
+        <h3 data-i18n="feat2_title">Useful Exercises</h3>
+        <p data-i18n="feat2_desc">Practice what you learn!</p>
+      </article>
+
+      <article class="fg-card-shell fg-feature-card">
+        <div class="fg-feat-img-wrap">
+          <img src="assets/vocab_sun.png" alt="Track Your Progress" />
+        </div>
+        <h3 data-i18n="feat3_title">Track Your Progress</h3>
+        <p data-i18n="feat3_desc">See how much you improve!</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       PAGE 2 : À PROPOS (About Us)
+       ================================================================= -->
+  <main id="page-about" class="fg-public-main hidden">
+    <!-- A. Section principale -->
+    <section class="fg-section-head">
+      <h1 data-i18n="about_title">About Funglish</h1>
+    </section>
+
+    <!-- B. Section Who We Are (2 parties côte à côte) -->
+    <section class="fg-card-shell fg-who-grid">
+      <div class="fg-who-left">
+        <h2 data-i18n="who_title">Who We Are</h2>
+        <p data-i18n="who_desc">
+          Funglish is an online English learning platform designed especially for 5th-grade primary school students. It provides a simple and interactive learning environment where young learners can develop their English skills step by step.
+        </p>
       </div>
+      <div class="fg-who-right">
+        <img src="assets/ch3_banner.png" alt="Univers Funglish" />
+      </div>
+    </section>
 
-      <h2 id="auth-heading" data-t="login_title">Ouvrir mon espace Lumina</h2>
-      <p id="auth-error-msg" style="color:#f87171;font-weight:700;font-size:0.9rem" class="hidden"></p>
+    <!-- C. Section Our Mission et What We Offer (2 grandes cartes côte à côte) -->
+    <section class="fg-mission-offer-grid">
+      <article class="fg-card-shell fg-big-card">
+        <h2 data-i18n="mission_title">Our Mission</h2>
+        <p data-i18n="mission_desc">
+          Our mission is to make learning English easier and more accessible for every student. We want to help children build their confidence and improve their abilities at their own pace.
+        </p>
+      </article>
 
-      <div id="g_id_real_btn" style="display:flex;justify-content:center;margin-bottom:10px"></div>
-
-      <button type="button" id="btn-google" class="google-btn">
-        <svg width="20" height="20" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span data-t="btn_google">Continuer avec Google</span>
-      </button>
-
-      <div class="separator"><span data-t="or_text">ou avec ton adresse Gmail</span></div>
-
-      <form id="auth-form" class="clean-form">
-        <div class="field-group">
-          <input id="auth-identifier" name="email" type="email" autocomplete="email" placeholder="Adresse Gmail (ex: aya@gmail.com)" required />
+      <article class="fg-card-shell fg-big-card">
+        <h2 data-i18n="offer_title">What We Offer</h2>
+        <div class="fg-offer-2x2">
+          <div class="fg-offer-item">
+            <h4 data-i18n="offer1_title">Structured Lessons</h4>
+            <p data-i18n="offer1_desc">Organized lessons divided into different levels and chapters.</p>
+          </div>
+          <div class="fg-offer-item">
+            <h4 data-i18n="offer2_title">Interactive Exercises</h4>
+            <p data-i18n="offer2_desc">Different activities to practice and strengthen English skills.</p>
+          </div>
+          <div class="fg-offer-item">
+            <h4 data-i18n="offer3_title">Level Assessment</h4>
+            <p data-i18n="offer3_desc">An initial test to identify each student's learning level.</p>
+          </div>
+          <div class="fg-offer-item">
+            <h4 data-i18n="offer4_title">Progress Tracking</h4>
+            <p data-i18n="offer4_desc">A way for students to follow their learning progress.</p>
+          </div>
         </div>
-        <div class="field-group">
-          <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe" required />
+      </article>
+    </section>
+
+    <!-- D. Section Skills You Can Develop (6 petites cartes : 3 + 3) -->
+    <section class="fg-skills-block">
+      <h2 data-i18n="skills_title">Skills You Can Develop</h2>
+      <div class="fg-skills-3x2">
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">🔤</span><strong data-i18n="skill_1">Vocabulary</strong></div>
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">🎧</span><strong data-i18n="skill_2">Listening</strong></div>
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">🗣️</span><strong data-i18n="skill_3">Speaking</strong></div>
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">✍️</span><strong data-i18n="skill_4">Writing</strong></div>
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">📖</span><strong data-i18n="skill_5">Reading</strong></div>
+        <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">📐</span><strong data-i18n="skill_6">Grammar</strong></div>
+      </div>
+    </section>
+
+    <!-- E. Closing Section -->
+    <section class="fg-card-shell fg-closing-card">
+      <p data-i18n="closing_desc">
+        Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!
+      </p>
+      <h2 data-i18n="closing_title">Ready to Start Learning?</h2>
+      <button type="button" id="btn-about-start" class="fg-cta-btn" data-i18n="hero_cta">Start Learning</button>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       PAGE 3 : CONTACT US
+       ================================================================= -->
+  <main id="page-contact" class="fg-public-main fg-narrow-main hidden">
+    <!-- A. Section principale -->
+    <section class="fg-section-head">
+      <h1 data-i18n="contact_title">Contact Us</h1>
+    </section>
+
+    <!-- B. Section d'introduction -->
+    <section class="fg-card-shell fg-contact-intro">
+      <h2 data-i18n="touch_title">Get in Touch!</h2>
+      <p class="fg-green-sub" data-i18n="touch_subtitle">We'd love to hear from you!</p>
+      <h3 data-i18n="question_title">Have a Question?</h3>
+      <p data-i18n="question_desc">
+        If you have any questions, suggestions or need help, feel free to send us a message. We're happy to hear from you!
+      </p>
+    </section>
+
+    <!-- C. Section du formulaire -->
+    <section class="fg-card-shell fg-form-card">
+      <h2 data-i18n="form_send_title">Send Us a Message</h2>
+      <form id="contact-form" class="fg-vertical-form" novalidate>
+        <div class="fg-field-group">
+          <label for="c-name" data-i18n="label_name">Your Name</label>
+          <input type="text" id="c-name" required />
+          <span id="err-c-name" class="fg-err-txt"></span>
         </div>
-        <button type="submit" class="primary-cta" id="btn-auth-submit">Accéder à mon aventure</button>
+
+        <div class="fg-field-group">
+          <label for="c-email" data-i18n="label_email">Your Email</label>
+          <input type="email" id="c-email" required />
+          <span id="err-c-email" class="fg-err-txt"></span>
+        </div>
+
+        <div class="fg-field-group">
+          <label for="c-subject" data-i18n="label_subject">Subject</label>
+          <input type="text" id="c-subject" required />
+          <span id="err-c-subject" class="fg-err-txt"></span>
+        </div>
+
+        <div class="fg-field-group">
+          <label for="c-message" data-i18n="label_message">Your Message</label>
+          <textarea id="c-message" rows="5" required></textarea>
+          <span id="err-c-message" class="fg-err-txt"></span>
+        </div>
+
+        <div id="contact-ok-banner" class="fg-ok-banner hidden" data-i18n="contact_sent_ok">
+          Votre message a bien été envoyé !
+        </div>
+
+        <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="btn_send_message">Send Message</button>
       </form>
     </section>
 
-    <!-- ÉTAPE 3 : PROFIL ENFANT & CHOIX DE L'ACCOMPAGNANT CARTOON -->
-    <section id="view-onboarding" class="glass-card wide-box hidden">
-      <h2 data-t="profile_title">Personnalise ton aventure</h2>
-
-      <form id="onboarding-form" class="clean-form">
-        <div class="two-cols">
-          <div class="field-group">
-            <label data-t="name_label">Ton prénom</label>
-            <input id="ob-name" type="text" required />
-          </div>
-          <div class="field-group">
-            <label><span data-t="age_label">Ton âge</span> : <strong class="accent-val" id="ob-age-txt">9</strong></label>
-            <input id="ob-age" type="range" min="6" max="11" value="9" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label data-t="gender_label">Choisis ton univers</label>
-          <div class="two-cols">
-            <button type="button" class="universe-card selected" data-gender="girl">
-              <div class="u-badge">🏰</div>
-              <strong data-t="girl_world_name">Palais de Cristal (Fille)</strong>
-              <small data-t="girl_world_desc">Escalier royal, portes à clés d'or et fleurs magiques</small>
-            </button>
-            <button type="button" class="universe-card" data-gender="boy">
-              <div class="u-badge">🏟️</div>
-              <strong data-t="boy_world_name">Arène des Champions (Garçon)</strong>
-              <small data-t="boy_world_desc">Parcours de stades, tirs au but et ballons d'or</small>
-            </button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label data-t="companion_label">Choisis ton accompagnant (clique pour écouter sa voix)</label>
-          <div class="companions-row" id="companions-grid"></div>
-        </div>
-
-        <button type="submit" class="primary-cta" data-t="btn_start_test">Commencer le défi de découverte</button>
-      </form>
+    <!-- D. Section finale -->
+    <section class="fg-contact-final">
+      <p data-i18n="contact_final">Thank you for being part of Funglish. We're always happy to hear your feedback!</p>
     </section>
+  </main>
 
-    <!-- ÉTAPE 4 : TEST DIAGNOSTIQUE INTERACTIF VARIÉ (8 DÉFIS) -->
-    <section id="view-placement" class="glass-card wide-box hidden">
-      <div class="companion-header">
-        <div class="comp-avatar-box" id="place-comp-svg"></div>
-        <div class="speech-card" id="place-greeting"></div>
+  <!-- =================================================================
+       PAGE 4 : INSCRIPTION (Gmail + Vérification réelle + Google)
+       ================================================================= -->
+  <main id="page-inscription" class="fg-public-main fg-auth-main hidden">
+    <section class="fg-card-shell fg-auth-card">
+      <div class="fg-auth-top-art">
+        <img src="assets/avatar_lina.png" alt="Lina" />
+        <img src="assets/avatar_sami.png" alt="Sami" />
       </div>
 
-      <div class="progress-row">
-        <div class="progress-line"><div class="progress-bar" id="place-progress" style="width:12.5%"></div></div>
-        <span id="place-counter">1 / 8</span>
-      </div>
+      <!-- ÉTAPE A : FORMULAIRE D'INSCRIPTION -->
+      <div id="reg-form-view">
+        <h1 class="fg-auth-title" data-i18n="reg_title">Créer un compte</h1>
+        <p class="fg-auth-sub" data-i18n="reg_subtitle">Rejoins l'aventure Funglish !</p>
 
-      <div class="quiz-box" id="placement-quiz-box"></div>
-
-      <div class="right-align">
-        <button type="button" class="tool-btn" id="btn-place-skip">⏭️ <span data-t="btn_skip">Passer</span></button>
-      </div>
-    </section>
-
-    <!-- ÉTAPE 5 : MONDE INTERACTIF -->
-    <section id="view-world" class="hidden">
-      <div class="world-container">
-        <div class="world-header">
-          <div class="companion-header compact">
-            <div class="comp-avatar-box small" id="world-comp-svg"></div>
-            <div class="speech-card" id="world-speech"></div>
+        <form id="register-form" class="fg-vertical-form" novalidate>
+          <div class="fg-field-group">
+            <div class="fg-input-icon-wrap">
+              <span class="fg-left-ico" aria-hidden="true">✉️</span>
+              <input type="email" id="reg-email" data-i18n-ph="reg_gmail_ph" placeholder="Entrez votre adresse Gmail" required />
+            </div>
+            <span id="err-reg-email" class="fg-err-txt"></span>
           </div>
 
-          <div class="key-holder">
-            <span class="magic-token" id="magic-token">🗝️</span>
-            <span id="key-caption"></span>
+          <div class="fg-field-group">
+            <div class="fg-input-icon-wrap">
+              <span class="fg-left-ico" aria-hidden="true">🔒</span>
+              <input type="password" id="reg-pwd" data-i18n-ph="reg_pwd_ph" placeholder="Créez un mot de passe" required />
+              <button type="button" class="fg-eye-btn" data-toggle-pwd="reg-pwd" aria-label="Afficher">👁️</button>
+            </div>
+            <span id="err-reg-pwd" class="fg-err-txt"></span>
+          </div>
+
+          <div class="fg-field-group">
+            <div class="fg-input-icon-wrap">
+              <span class="fg-left-ico" aria-hidden="true">🔒</span>
+              <input type="password" id="reg-confirm" data-i18n-ph="reg_confirm_ph" placeholder="Confirmez votre mot de passe" required />
+              <button type="button" class="fg-eye-btn" data-toggle-pwd="reg-confirm" aria-label="Afficher">👁️</button>
+            </div>
+            <span id="err-reg-confirm" class="fg-err-txt"></span>
+          </div>
+
+          <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="reg_submit">Créer mon compte →</button>
+        </form>
+
+        <!-- Séparateur OU + Authentification Google réelle -->
+        <div class="fg-or-divider"><span data-i18n="or_sep">OU</span></div>
+
+        <div id="google-signin-container" class="fg-google-wrap">
+          <div id="g_id_onload"
+               data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+               data-callback="handleGoogleCredentialResponse"
+               data-auto_prompt="false">
+          </div>
+          <div class="g_id_signin"
+               data-type="standard"
+               data-size="large"
+               data-theme="outline"
+               data-text="continue_with"
+               data-shape="pill"
+               data-width="340">
           </div>
         </div>
 
-        <div id="interactive-architecture" class="architecture-map"></div>
+        <p class="fg-auth-switch">
+          <span data-i18n="already_account">Vous avez déjà un compte ?</span>
+          <button type="button" id="link-to-login" class="fg-inline-link" data-i18n="login_link">Connectez-vous</button>
+        </p>
       </div>
 
-      <div id="quote-banner" class="quote-bar">
-        <span>✨ <strong data-t="quote_label">Citation du jour</strong> : “Every small step in English takes you far!”</span>
-        <button type="button" class="mini-pill" id="btn-open-quote">🔊</button>
-      </div>
-    </section>
+      <!-- ÉTAPE B : MESSAGE APRÈS ENVOI DE L'E-MAIL DE VÉRIFICATION -->
+      <div id="reg-verify-view" class="fg-verify-box hidden">
+        <div class="fg-mail-badge">📩</div>
+        <h2 data-i18n="verify_title">Vérifie ton adresse e-mail !</h2>
+        <p id="verify-message-text" class="fg-verify-desc"></p>
 
-    <!-- ÉTAPE 6 : LEÇON RICHE MULTI-JEUX + REMÉDIATION INTELLIGENTE -->
-    <section id="view-lesson" class="glass-card wide-box hidden">
-      <div class="lesson-top-bar">
-        <button type="button" id="btn-close-lesson" class="icon-close">✕</button>
-        <div class="progress-line"><div class="progress-bar" id="lesson-progress" style="width:20%"></div></div>
-        <span class="lesson-badge" id="lesson-counter">1 / 6</span>
-      </div>
+        <div id="verify-info-banner" class="fg-ok-banner hidden"></div>
+        <div id="dev-verify-box" class="fg-dev-link-box hidden"></div>
 
-      <div class="companion-header">
-        <div class="comp-avatar-box" id="lesson-comp-svg"></div>
-        <div class="speech-card">
-          <button type="button" class="audio-inline" id="btn-speak-question">🔊</button>
-          <span id="lesson-question-text"></span>
+        <div class="fg-verify-actions">
+          <button type="button" id="btn-resend-email" class="fg-cta-btn fg-full-btn" data-i18n="verify_resend">
+            Renvoyer l'e-mail
+          </button>
+          <button type="button" id="btn-change-email" class="fg-btn-outline fg-full-btn" data-i18n="verify_change">
+            Modifier mon adresse e-mail
+          </button>
         </div>
-      </div>
-
-      <div id="dynamic-lesson-body"></div>
-
-      <div id="ai-drawer" class="ai-drawer hidden">
-        <div class="ai-drawer-head">
-          <span class="ai-status-icon" id="ai-icon">🎉</span>
-          <div class="ai-texts">
-            <h3 id="ai-title"></h3>
-            <p id="ai-msg"></p>
-          </div>
-          <button type="button" class="audio-fab" id="btn-speak-feedback">🔊</button>
-        </div>
-        <div class="ai-correction-line">
-          <strong data-t="correct_answer_label">Réponse correcte :</strong>
-          <span id="ai-corrected-en"></span>
-          <button type="button" class="audio-inline" id="btn-speak-correction">🔊</button>
-        </div>
-        <ul id="ai-steps-list" class="ai-steps"></ul>
-        <button type="button" id="btn-next-ex" class="primary-cta" data-t="btn_continue">Continuer</button>
       </div>
     </section>
   </main>
 
-  <!-- MODALE COMPTE GOOGLE (SECOURS SI POPUP BLOQUÉ) -->
-  <div id="modal-google-picker" class="modal-mask hidden">
-    <div class="glass-card hero-box google-picker-card">
-      <svg width="36" height="36" viewBox="0 0 48 48">
-        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-      </svg>
-      <h3>Compte Google</h3>
-      <p style="color:#cbd5e1;font-size:0.9rem">Synchronise ta progression sur tous tes téléphones et PC</p>
-      <form id="google-sim-form" class="clean-form">
-        <input id="g-sim-name" type="text" placeholder="Ton nom complet (ex: Aya Kali)" required />
-        <input id="g-sim-email" type="email" placeholder="Ton adresse Gmail (ex: kali.aya@gmail.com)" required />
-        <button type="submit" class="primary-cta">Continuer avec Google</button>
+  <!-- =================================================================
+       PAGE 5 : CRÉATION DU PROFIL DE L'ÉLÈVE (ProfilEleve)
+       ================================================================= -->
+  <main id="page-profil-eleve" class="fg-public-main fg-auth-main hidden">
+    <section class="fg-card-shell fg-auth-card">
+      <div class="fg-auth-top-art">
+        <img src="assets/lesson_1_1.png" alt="Félicitations" style="width:110px;height:110px;" />
+      </div>
+
+      <h1 class="fg-auth-title" data-i18n="prof_title">Félicitations ! Ton compte est prêt !</h1>
+      <p class="fg-auth-sub" data-i18n="prof_subtitle">
+        Faisons connaissance ! Complète ton profil pour commencer l'aventure Funglish.
+      </p>
+
+      <form id="student-profile-form" class="fg-vertical-form" novalidate>
+        <!-- 1. Nom ou prénom -->
+        <div class="fg-field-group">
+          <label for="prof-name" data-i18n="prof_name_label">Nom ou prénom *</label>
+          <input type="text" id="prof-name" data-i18n-ph="prof_name_ph" placeholder="Comment tu t'appelles ?" required />
+        </div>
+
+        <!-- 2. Genre (Fille / Garçon) -->
+        <div class="fg-field-group">
+          <label data-i18n="prof_gender_label">Genre *</label>
+          <div class="fg-gender-grid">
+            <button type="button" class="fg-gender-card" data-gender="girl">
+              <img src="assets/avatar_lina.png" alt="Fille" />
+              <strong data-i18n="prof_girl">Fille</strong>
+            </button>
+            <button type="button" class="fg-gender-card" data-gender="boy">
+              <img src="assets/avatar_sami.png" alt="Garçon" />
+              <strong data-i18n="prof_boy">Garçon</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Âge (liste large) -->
+        <div class="fg-field-group">
+          <label for="prof-age" data-i18n="prof_age_label">Âge *</label>
+          <select id="prof-age" required></select>
+        </div>
+
+        <span id="err-prof-form" class="fg-err-txt"></span>
+        <div id="prof-welcome-banner" class="fg-ok-banner hidden"></div>
+
+        <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="prof_submit">
+          Enregistrer et continuer →
+        </button>
       </form>
-      <button type="button" id="btn-close-g-modal" class="tool-btn" style="margin-top:10px;width:100%">Annuler</button>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- MODALE PROFIL + GRAPHE HEBDOMADAIRE -->
-  <div id="modal-profile" class="modal-mask hidden">
-    <div class="glass-card modal-panel">
-      <div class="profile-columns">
-        <div class="chart-col">
-          <h3 data-t="weekly_chart_title">Progression de la semaine</h3>
-          <div class="chart-bars" id="weekly-chart"></div>
+  <!-- =================================================================
+       PAGE 6 : CONNEXION (Connexion)
+       ================================================================= -->
+  <main id="page-connexion" class="fg-public-main fg-auth-main hidden">
+    <section class="fg-card-shell fg-auth-card">
+      <div class="fg-auth-top-art">
+        <img src="assets/ch1_banner.png" alt="Funglish" style="width:180px;height:95px;border-radius:16px;" />
+      </div>
+
+      <h1 class="fg-auth-title" data-i18n="log_title">Content de te revoir !</h1>
+      <p class="fg-auth-sub" data-i18n="log_subtitle">
+        Connecte-toi pour continuer ton aventure sur Funglish.
+      </p>
+
+      <form id="login-form" class="fg-vertical-form" novalidate>
+        <div class="fg-field-group">
+          <div class="fg-input-icon-wrap">
+            <span class="fg-left-ico" aria-hidden="true">✉️</span>
+            <input type="email" id="log-email" data-i18n-ph="log_email_ph" placeholder="Entre ton adresse e-mail" required />
+          </div>
+          <span id="err-log-email" class="fg-err-txt"></span>
         </div>
-        <div class="profile-col">
-          <div id="modal-comp-svg"></div>
-          <h3 id="modal-player-title"></h3>
-          <p id="modal-player-stats"></p>
-          <button type="button" id="btn-close-modal" class="primary-cta" data-t="btn_close">Fermer</button>
+
+        <div class="fg-field-group">
+          <div class="fg-input-icon-wrap">
+            <span class="fg-left-ico" aria-hidden="true">🔒</span>
+            <input type="password" id="log-pwd" data-i18n-ph="log_pwd_ph" placeholder="Entre ton mot de passe" required />
+            <button type="button" class="fg-eye-btn" data-toggle-pwd="log-pwd" aria-label="Afficher">👁️</button>
+          </div>
+          <span id="err-log-pwd" class="fg-err-txt"></span>
+        </div>
+
+        <div class="fg-forgot-row">
+          <button type="button" id="btn-forgot-pwd" class="fg-inline-link" data-i18n="log_forgot">
+            Mot de passe oublié ?
+          </button>
+        </div>
+
+        <div id="err-log-global" class="fg-err-box hidden"></div>
+
+        <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="log_submit">Se connecter →</button>
+      </form>
+
+      <p class="fg-auth-switch">
+        <span data-i18n="no_account">Tu n'as pas encore de compte ?</span>
+        <button type="button" id="link-to-register" class="fg-inline-link" data-i18n="btn_register">Inscription</button>
+      </p>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       FOOTER COMMUN (TOUTES LES PAGES PUBLIQUES)
+       ================================================================= -->
+  <footer id="public-footer" class="fg-footer">
+    <p data-i18n="footer_tagline">Learn English, Have Fun!</p>
+  </footer>
+
+  <!-- =================================================================
+       ESPACE PERSONNEL : CHAPITRES, CARTE DE VILLE ET LEÇONS (EX-01 à EX-06)
+       ================================================================= -->
+  <div id="learning-app-shell" class="app-viewport hidden">
+    <header class="top-hud">
+      <div class="hud-left-wrap">
+        <button type="button" id="btn-streak" class="pill-card streak-pill">
+          <span class="cal-fire-icon">
+            <svg viewBox="0 0 28 28" width="22" height="22">
+              <rect x="3" y="5" width="22" height="20" rx="4" fill="#fff" stroke="#3b82f6" stroke-width="2"/>
+              <path d="M3 10 H25" stroke="#3b82f6" stroke-width="2"/>
+              <line x1="9" y1="3" x2="9" y2="7" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+              <line x1="19" y1="3" x2="19" y2="7" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+              <path d="M14 13 C12 16, 11 17.5, 11 19.5 A3 3 0 0 0 17 19.5 C17 17.5, 15.5 16, 14 13 Z" fill="#f97316"/>
+            </svg>
+          </span>
+          <strong id="hud-streak-text">7 Jours</strong>
+        </button>
+
+        <div id="streak-tooltip" class="streak-bubble">
+          <div class="bubble-arrow"></div>
+          <span id="streak-tooltip-label" data-i18n="streak_consecutive">7 Jours consécutifs</span>
+          <div id="streak-days-dots" class="week-mini-dots hidden"></div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- MODALE CITATION DU JOUR -->
-  <div id="modal-quote" class="modal-mask hidden">
-    <div class="glass-card hero-box">
-      <div style="font-size:3.5rem">🌟✨</div>
-      <h2 data-t="quote_label">Citation du jour</h2>
-      <p class="quote-en-big">“Every small step in English takes you far!”</p>
-      <p id="quote-translated"></p>
-      <div class="two-cols">
-        <button type="button" id="btn-listen-quote" class="soft-btn orange" data-t="listen_en">Écouter</button>
-        <button type="button" id="btn-close-quote" class="soft-btn green" data-t="btn_close">Fermer</button>
+      <div class="hud-center-wrap">
+        <div class="pill-card stats-pill">
+          <span class="stat-item">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <polygon points="12,2 15,8.5 22,9.3 17,14 18.3,21 12,17.6 5.7,21 7,14 2,9.3 9,8.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.3"/>
+            </svg>
+            <strong id="hud-xp">120 XP</strong>
+          </span>
+          <span class="stat-item">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path d="M19 4 C10 4, 5 10, 5 19 C14 19, 20 14, 19 4 Z" fill="#4ade80" stroke="#15803d" stroke-width="1.4"/>
+              <path d="M5 19 L15 9" stroke="#15803d" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <strong id="hud-rewards">4 Feuilles</strong>
+          </span>
+        </div>
       </div>
+
+      <div class="hud-right-wrap">
+        <button type="button" id="btn-profile" class="profile-btn">
+          <div class="avatar-circle-wrap">
+            <div id="hud-avatar-svg" class="avatar-inner"></div>
+            <span class="gear-badge" aria-hidden="true">⚙️</span>
+          </div>
+          <span id="hud-profile-name" class="profile-txt">Profil</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ÉCRAN 1 : ACCUEIL DES CHAPITRES -->
+    <main id="screen-chapters" class="screen main-content">
+      <div class="header-titles">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <p class="level-subtitle" data-i18n="level_subtitle">NIVEAU 1 : DÉBUTANT</p>
+          <button type="button" id="btn-exit-dashboard" class="fg-inline-link" style="font-size:0.85rem;" data-i18n="nav_home">Accueil</button>
+        </div>
+        <h1 class="page-main-title" data-i18n="page_title">Mes Chapitres d'Anglais</h1>
+      </div>
+      <section id="chapters-container" class="chapters-stack"></section>
+    </main>
+
+    <!-- ÉCRAN 2 : PARCOURS DE VILLE DU CHAPITRE -->
+    <section id="screen-city" class="screen hidden">
+      <div class="city-top-header">
+        <button type="button" id="btn-back-chapters" class="round-nav-btn" aria-label="Retour">‹</button>
+        <div>
+          <p class="level-subtitle" data-i18n="level_subtitle">NIVEAU 1 : DÉBUTANT</p>
+          <h1 id="city-screen-title" class="page-main-title">Mon Parcours : Chapitre 1</h1>
+        </div>
+      </div>
+
+      <div class="city-map-container">
+        <img src="assets/city_ch1.png" alt="Ville du Chapitre 1" class="city-bg-image" />
+
+        <div class="map-locked-card point-left" style="top: 215px; right: 18px;">
+          <strong>1.3 Family &amp; Animals</strong>
+          <span>Bloqué 🔒</span>
+        </div>
+
+        <div class="map-locked-card point-right" style="top: 325px; left: 18px;">
+          <strong>1.2 School &amp; Classroom</strong>
+          <span>Bloqué 🔒</span>
+        </div>
+
+        <div id="city-avatar-pin" class="city-avatar-pin"></div>
+
+        <div id="btn-open-lesson-intro" class="map-active-lesson-card">
+          <span class="start-badge-pill">START</span>
+          <img src="assets/ch1_banner.png" alt="Lesson 1.1" class="mini-lesson-thumb" />
+          <h3>1.1 Alphabet &amp; Numbers</h3>
+          <span class="commencer-blue">COMMENCER &gt;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉCRAN 3 : INTRODUCTION DE LA LEÇON -->
+    <section id="screen-intro" class="screen hidden">
+      <div class="intro-nav-row">
+        <button type="button" id="btn-back-city" class="round-nav-btn" aria-label="Retour">‹</button>
+        <span class="lesson-badge-blue">LEÇON 1.1</span>
+        <div id="intro-avatar-pin" class="intro-mini-avatar"></div>
+      </div>
+
+      <div class="intro-white-panel">
+        <h1 class="intro-big-title">Lesson 1.1:<br />Alphabet &amp; Numbers</h1>
+        <span class="intro-green-tag">Niveau 1 • Débutant</span>
+
+        <img src="assets/lesson_1_1.png" alt="Alphabet & Numbers" class="intro-center-img" />
+
+        <div class="intro-desc-card">
+          <p>Apprends à prononcer les lettres de l'alphabet de A à Z et à compter de 1 à 10 en anglais !</p>
+          <div class="intro-stats-line">
+            <span>⏱️ 5 min</span>
+            <span>•</span>
+            <span>🗣️ Écoute &amp; Prononciation</span>
+            <span>•</span>
+            <span>🏆 +20 XP</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-slides" class="btn-black-start">Get Started</button>
+        <p class="intro-sub-hint">Prêt à apprendre ? Clique pour commencer !</p>
+      </div>
+    </section>
+
+    <!-- ÉCRAN 4 : LEÇON EN 5 SLIDES PAR COMPÉTENCE -->
+    <section id="screen-lesson" class="screen hidden">
+      <div class="intro-nav-row">
+        <button type="button" id="btn-back-intro" class="round-nav-btn">‹</button>
+        <strong>Leçon 1.1 • Alphabet &amp; Numbers</strong>
+        <button type="button" id="btn-audio-hint" class="round-nav-btn">🔊</button>
+      </div>
+
+      <div class="skills-switcher">
+        <button type="button" class="skill-pill active" data-skill="vocabulary">📘 Vocabulary</button>
+        <button type="button" class="skill-pill" data-skill="grammar">🧩 Grammar</button>
+        <button type="button" class="skill-pill" data-skill="speaking">🎤 Speaking</button>
+      </div>
+
+      <div class="slide-status-bar">
+        <span id="slide-counter-label">Slide 1/5 • VOCABULARY</span>
+        <div id="slide-dots-row" class="dots-row"></div>
+      </div>
+
+      <div id="slide-stage-card" class="slide-stage-card"></div>
+
+      <div id="slide-feedback" class="feedback-banner hidden"></div>
+      <button type="button" id="btn-next-slide" class="save-cta">Suivant →</button>
+    </section>
+  </div>
+
+  <!-- MODALE PROFIL DANS L'ESPACE PERSONNEL -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 data-i18n="modal_profile_title">Mon Profil &amp; Paramètres</h2>
+        <button type="button" id="btn-close-modal" class="close-btn">✕</button>
+      </div>
+
+      <form id="profile-form" class="modal-form">
+        <label data-i18n="label_student_name">Prénom de l'élève</label>
+        <input type="text" id="field-name" value="Lina" required />
+
+        <label data-i18n="label_lang">Langue d'interface (FR / AR RTL / EN)</label>
+        <select id="field-lang">
+          <option value="fr" selected>Français</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+
+        <label data-i18n="label_universe">Univers &amp; Récompenses</label>
+        <div class="universe-row">
+          <button type="button" class="univ-choice active" data-gender="girl">🍃 Palais (Feuilles)</button>
+          <button type="button" class="univ-choice" data-gender="boy">⚽ Terrain (Ballons)</button>
+        </div>
+
+        <label data-i18n="label_avatar">Avatar personnalisé</label>
+        <div id="avatar-choices" class="avatars-grid"></div>
+
+        <button type="submit" class="save-cta" data-i18n="btn_save">Enregistrer</button>
+        <button type="button" id="btn-logout-account" class="fg-btn-outline" style="width:100%;margin-top:4px;" data-i18n="btn_logout">Déconnexion</button>
+      </form>
     </div>
   </div>
 
-  <script>
-    (function () {
-      const API_URL = "http://127.0.0.1:8000";
-      const GOOGLE_CLIENT_ID = "780018053160-bs6d4tmb0oisc2dpdgqipkt1dknf1bbc.apps.googleusercontent.com";
-
-      const HD_ART = {
-        apple: `<svg viewBox="0 0 100 100" width="74" height="74"><defs><radialGradient id="appG" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs><path d="M50 28 C30 22, 16 40, 22 65 C27 84, 42 90, 50 86 C58 90, 73 84, 78 65 C84 40, 70 22, 50 28 Z" fill="url(#appG)"/><path d="M50 28 Q52 14 62 10" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="62" cy="18" rx="11" ry="6" transform="rotate(-25 62 18)" fill="#22c55e"/><ellipse cx="36" cy="44" rx="5" ry="9" transform="rotate(-20 36 44)" fill="#fff" opacity="0.45"/></svg>`,
-        sun: `<svg viewBox="0 0 100 100" width="74" height="74"><circle cx="50" cy="50" r="24" fill="#facc15"/><g stroke="#fde047" stroke-width="5" stroke-linecap="round"><line x1="50" y1="10" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="90"/><line x1="10" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="90" y2="50"/><line x1="22" y1="22" x2="29" y2="29"/><line x1="71" y1="71" x2="78" y2="78"/><line x1="78" y1="22" x2="71" y2="29"/><line x1="29" y1="71" x2="22" y2="78"/></g><circle cx="43" cy="46" r="2.5" fill="#78350f"/><circle cx="57" cy="46" r="2.5" fill="#78350f"/><path d="M44 55 Q50 61 56 55" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
-        book: `<svg viewBox="0 0 100 100" width="74" height="74"><rect x="20" y="18" width="60" height="66" rx="8" fill="#3b82f6"/><rect x="26" y="18" width="48" height="60" rx="6" fill="#60a5fa"/><rect x="30" y="24" width="40" height="48" rx="3" fill="#f8fafc"/><line x1="36" y1="36" x2="64" y2="36" stroke="#94a3b8" stroke-width="3"/><line x1="36" y1="46" x2="64" y2="46" stroke="#94a3b8" stroke-width="3"/><line x1="36" y1="56" x2="54" y2="56" stroke="#94a3b8" stroke-width="3"/></svg>`,
-        cat: `<svg viewBox="0 0 100 100" width="74" height="74"><polygon points="24,42 32,16 46,34" fill="#fb923c"/><polygon points="76,42 68,16 54,34" fill="#fb923c"/><circle cx="50" cy="56" r="28" fill="#fdba74"/><circle cx="40" cy="52" r="4" fill="#1e293b"/><circle cx="60" cy="52" r="4" fill="#1e293b"/><polygon points="50,58 45,63 55,63" fill="#f43f5e"/><path d="M42 68 Q50 74 58 68" stroke="#7c2d12" stroke-width="2.5" fill="none"/></svg>`,
-        dog: `<svg viewBox="0 0 100 100" width="74" height="74"><ellipse cx="24" cy="52" rx="10" ry="20" fill="#92400e"/><ellipse cx="76" cy="52" rx="10" ry="20" fill="#92400e"/><circle cx="50" cy="54" r="27" fill="#d97706"/><ellipse cx="50" cy="63" rx="14" ry="11" fill="#fef3c7"/><circle cx="40" cy="48" r="4" fill="#1e293b"/><circle cx="60" cy="48" r="4" fill="#1e293b"/><ellipse cx="50" cy="59" rx="5" ry="3.5" fill="#1e293b"/></svg>`,
-        star: `<svg viewBox="0 0 100 100" width="74" height="74"><polygon points="50,12 61,38 89,40 67,58 74,86 50,71 26,86 33,58 11,40 39,38" fill="#fde047" stroke="#f59e0b" stroke-width="3"/></svg>`,
-        pencil: `<svg viewBox="0 0 100 100" width="74" height="74"><g transform="rotate(-35 50 50)"><rect x="42" y="20" width="16" height="52" rx="3" fill="#facc15"/><rect x="42" y="14" width="16" height="8" rx="2" fill="#f472b6"/><polygon points="42,72 58,72 50,88" fill="#fed7aa"/><polygon points="48,83 52,83 50,88" fill="#1e293b"/></g></svg>`,
-        bag: `<svg viewBox="0 0 100 100" width="74" height="74"><path d="M38 28 Q50 14 62 28" stroke="#0284c7" stroke-width="6" fill="none"/><rect x="24" y="28" width="52" height="54" rx="14" fill="#0ea5e9"/><rect x="32" y="50" width="36" height="24" rx="8" fill="#38bdf8"/><circle cx="50" cy="60" r="4" fill="#fde047"/></svg>`,
-      };
-
-      const I18N = {
-        fr: {
-          dir: "ltr",
-          landing_sub: "Ton compagnon magique d'anglais — retrouve tes étoiles et tes mondes sur tous tes appareils !",
-          cta_new: "Nouvelle Aventure",
-          cta_new_sub: "Créer mon profil explorateur",
-          cta_existing: "Reprendre mon Voyage",
-          cta_existing_sub: "Accéder à mon compte sauvegardé",
-          login_title: "Ouvrir mon espace Lumina",
-          register_title: "Créer mon profil Lumina",
-          or_text: "ou avec ton adresse Gmail",
-          btn_google: "Continuer avec Google",
-          profile_title: "Personnalise ton aventure",
-          name_label: "Ton prénom",
-          age_label: "Ton âge",
-          gender_label: "Choisis ton univers",
-          girl_world_name: "Palais de Cristal (Fille)",
-          girl_world_desc: "Escalier royal, portes à clés d'or et fleurs magiques",
-          boy_world_name: "Arène des Champions (Garçon)",
-          boy_world_desc: "Parcours de stades, tirs au but et ballons d'or",
-          companion_label: "Choisis ton accompagnant (clique pour écouter sa voix)",
-          btn_start_test: "Commencer le défi de découverte",
-          btn_skip: "Passer",
-          quote_label: "Citation du jour",
-          quote_tr: "Chaque petit pas en anglais t'emmène très loin !",
-          listen_en: "Écouter",
-          btn_speak: "Cliquer pour parler en anglais",
-          btn_stop: "Arrêter l'enregistrement",
-          btn_hint: "Indice (-2 pts)",
-          btn_verify: "Vérifier ma réponse",
-          correct_answer_label: "Réponse correcte :",
-          btn_continue: "Continuer",
-          weekly_chart_title: "Progression de la semaine",
-          btn_close: "Fermer",
-          slow_mode: "Lent",
-          placeholder_answer: "Écris ta réponse en anglais ici...",
-          floor_label: "Étage",
-          chapter_label: "Chapitre",
-          locked_label: "Verrouillé",
-          key_ready: "Progression sauvegardée dans le cloud",
-          test_intro: (name, comp) => `Coucou ${name} ! C'est moi, ${comp} ! Jouons ensemble à ces 8 petits défis pour préparer ton aventure !`,
-          world_guide: (name, comp) => `Bon retour ${name} ! Ta progression est synchronisée. Clique sur une leçon ouverte !`,
-          chapter_unlocked_msg: (ch) => `Youpi ! La clé magique a ouvert le Chapitre ${ch} !`,
-          remediation_notice: "🔄 Reprenons ensemble les questions que tu as passées ou ratées pour terminer la leçon à 100 % !",
-          fb_great: "Super génial !",
-          fb_retry: "Pas de souci, on la refera ensemble à la fin de la leçon !",
-        },
-        ar: {
-          dir: "rtl",
-          landing_sub: "رفيقك السحري لتعلم الإنجليزية — استرجع نجومك وعوالمك على جميع أجهزتك!",
-          cta_new: "مغامرة جديدة",
-          cta_new_sub: "إنشاء ملف مستكشف جديد",
-          cta_existing: "متابعة رحلتي",
-          cta_existing_sub: "الدخول إلى حسابي المحفوظ",
-          login_title: "فتح فضاء لومينا الخاص بي",
-          register_title: "إنشاء حساب لومينا جديد",
-          or_text: "أو عبر بريدك Gmail",
-          btn_google: "المتابعة باستخدام جوجل",
-          profile_title: "خصّص مغامرتك",
-          name_label: "اسمك",
-          age_label: "عمرك",
-          gender_label: "اختر عالمك",
-          girl_world_name: "قصر الكريستال (للبنات)",
-          girl_world_desc: "درج ملكي، أبواب بمفاتيح ذهبية وزهور سحرية",
-          boy_world_name: "ساحة الأبطال (للأولاد)",
-          boy_world_desc: "ملاعب متدرجة، ركلات أهداف وكرات ذهبية",
-          companion_label: "اختر رفيقك المفضل (اضغط لسماع صوته)",
-          btn_start_test: "ابدأ تحدي الاستكشاف (8 ألعاب)",
-          btn_skip: "تخطي",
-          quote_label: "حكمة اليوم",
-          quote_tr: "كل خطوة صغيرة في اللغة الإنجليزية تأخذك بعيداً!",
-          listen_en: "استمع",
-          btn_speak: "اضغط للتحدث بالإنجليزية",
-          btn_stop: "إيقاف التسجيل",
-          btn_hint: "تلميح (-2 نقاط)",
-          btn_verify: "تحقّق من إجابتي",
-          correct_answer_label: "الإجابة الصحيحة:",
-          btn_continue: "متابعة",
-          weekly_chart_title: "تقدّمك خلال الأسبوع",
-          btn_close: "إغلاق",
-          slow_mode: "بطيء",
-          placeholder_answer: "اكتب إجابتك بالإنجليزية هنا...",
-          floor_label: "الطابق",
-          chapter_label: "الفصل",
-          locked_label: "مغلق",
-          key_ready: "تم حفظ التقدم سحابياً",
-          test_intro: (name, comp) => `أهلاً يا ${name}! أنا ${comp} وسأكون معك خطوة بخطوة! هيا نلعب هذه التحديات الثمانية معاً!`,
-          world_guide: (name, comp) => `مرحباً بعودتك يا ${name}! تقدمك محفوظ دائماً. اختر درساً مفتوحاً!`,
-          chapter_unlocked_msg: (ch) => `مذهل! المفتاح فتح الفصل ${ch}!`,
-          remediation_notice: "🔄 لنراجع معاً الأسئلة التي تخطيتها أو أخطأت فيها لنكمل الدرس بنجاح!",
-          fb_great: "ممتاز جداً!",
-          fb_retry: "لا تقلق، سنعيدها معاً في نهاية الدرس!",
-        },
-        en: {
-          dir: "ltr",
-          landing_sub: "Your magical English companion — access your stars and worlds across all your devices!",
-          cta_new: "New Adventure",
-          cta_new_sub: "Create my explorer profile",
-          cta_existing: "Resume My Journey",
-          cta_existing_sub: "Access my saved account",
-          login_title: "Open my Lumina space",
-          register_title: "Create my Lumina profile",
-          or_text: "or with your Gmail address",
-          btn_google: "Continue with Google",
-          profile_title: "Customize your adventure",
-          name_label: "Your first name",
-          age_label: "Your age",
-          gender_label: "Choose your world",
-          girl_world_name: "Crystal Palace (Girl)",
-          girl_world_desc: "Royal staircase, golden key doors & magic flowers",
-          boy_world_name: "Champions Arena (Boy)",
-          boy_world_desc: "Stadium stages, goal kicks & golden balls",
-          companion_label: "Choose your companion (click to hear their voice)",
-          btn_start_test: "Start discovery challenge (8 games)",
-          btn_skip: "Skip",
-          quote_label: "Quote of the Day",
-          quote_tr: "Every small step in English takes you far!",
-          listen_en: "Listen",
-          btn_speak: "Click to speak English",
-          btn_stop: "Stop recording",
-          btn_hint: "Hint (-2 pts)",
-          btn_verify: "Check my answer",
-          correct_answer_label: "Correct answer:",
-          btn_continue: "Continue",
-          weekly_chart_title: "Weekly Progress",
-          btn_close: "Close",
-          slow_mode: "Slow",
-          placeholder_answer: "Type your English answer here...",
-          floor_label: "Floor",
-          chapter_label: "Chapter",
-          locked_label: "Locked",
-          key_ready: "Progress synced to cloud",
-          test_intro: (name, comp) => `Hi ${name}! I am ${comp} and I will guide you! Let's play these 8 fun challenges together!`,
-          world_guide: (name, comp) => `Welcome back ${name}! Your progress is synced. Pick a lesson to play!`,
-          chapter_unlocked_msg: (ch) => `Yay! The magic key unlocked Chapter ${ch}!`,
-          remediation_notice: "🔄 Let's practice the skipped or missed questions together to complete the lesson!",
-          fb_great: "Super awesome!",
-          fb_retry: "No worries, we will practice it together at the end!",
-        },
-      };
-
-      const COMPANIONS = {
-        girl: [
-          { id: "luna", pitch: 1.32, names: { fr: "Luna la Fée", ar: "لونا الجنية", en: "Luna the Fairy" }, intro: { fr: "Bonjour ! Je m'appelle Luna et je vais te guider avec joie !", ar: "مرحباً! اسمي لونا وسأرشدك بكل سعادة!", en: "Hello! My name is Luna and I will guide you!" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#f472b6"/><circle cx="50" cy="48" r="24" fill="#fde68a"/><circle cx="42" cy="45" r="3.5" fill="#1e1b4b"/><circle cx="58" cy="45" r="3.5" fill="#1e1b4b"/><path d="M43 55 Q50 62 57 55" stroke="#be185d" stroke-width="3" fill="none" stroke-linecap="round"/><polygon points="50,10 42,26 58,26" fill="#facc15"/></svg>` },
-          { id: "stella", pitch: 1.24, names: { fr: "Stella", ar: "ستيلا", en: "Stella" }, intro: { fr: "Coucou ! Moi c'est Stella, prête à découvrir plein de mots magiques ?", ar: "أهلاً! أنا ستيلا، هل أنت مستعدة لاكتشاف كلمات رائعة؟", en: "Hi there! I am Stella, ready to discover magic words?" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#a855f7"/><ellipse cx="50" cy="56" rx="24" ry="22" fill="#fff"/><polygon points="50,8 44,34 56,34" fill="#fde047"/><circle cx="42" cy="52" r="3.5" fill="#3b0764"/><circle cx="58" cy="52" r="3.5" fill="#3b0764"/></svg>` },
-          { id: "nour", pitch: 1.18, names: { fr: "Princesse Nour", ar: "الأميرة نور", en: "Princess Nour" }, intro: { fr: "Bienvenue au Palais ! Je suis la Princesse Nour, ton amie !", ar: "أهلاً بك في القصر! أنا الأميرة نور، صديقتك!", en: "Welcome to the Palace! I am Princess Nour!" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#ec4899"/><circle cx="50" cy="52" r="23" fill="#fed7aa"/><path d="M32 28 L42 16 L50 26 L58 16 L68 28 Z" fill="#facc15"/><circle cx="43" cy="50" r="3" fill="#1e293b"/><circle cx="57" cy="50" r="3" fill="#1e293b"/></svg>` },
-        ],
-        boy: [
-          { id: "astro", pitch: 1.08, names: { fr: "Astro-Bot", ar: "أسترو بوت", en: "Astro-Bot" }, intro: { fr: "Salut champion ! Je m'appelle Astro et je t'accompagne dans l'Arène !", ar: "مرحباً يا بطل! اسمي أسترو وسأرافقك في الساحة!", en: "Hey champion! My name is Astro and I will guide you!" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#0284c7"/><rect x="26" y="28" width="48" height="44" rx="14" fill="#e2e8f0"/><rect x="33" y="38" width="34" height="16" rx="8" fill="#0f172a"/><circle cx="42" cy="46" r="4" fill="#38bdf8"/><circle cx="58" cy="46" r="4" fill="#38bdf8"/></svg>` },
-          { id: "leo", pitch: 1.02, names: { fr: "Léo le Lion", ar: "ليو الأسد", en: "Leo the Lion" }, intro: { fr: "Bonjour ! Moi c'est Léo, ensemble on va marquer plein de buts !", ar: "مرحباً! أنا ليو، معاً سنسجل الكثير من الأهداف!", en: "Hello! I am Leo, together we will score goals!" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#f59e0b"/><circle cx="50" cy="52" r="24" fill="#fef3c7"/><circle cx="42" cy="48" r="3.5" fill="#451a03"/><circle cx="58" cy="48" r="3.5" fill="#451a03"/><polygon points="50,53 45,59 55,59" fill="#d97706"/></svg>` },
-          { id: "max", pitch: 0.98, names: { fr: "Capitaine Max", ar: "الكابتن ماكس", en: "Captain Max" }, intro: { fr: "Prêt pour l'aventure ? Je suis Capitaine Max !", ar: "هل أنت مستعد للمغامرة؟ أنا الكابتن ماكس!", en: "Ready for adventure? I am Captain Max!" }, svg: `<svg viewBox="0 0 100 100" width="62" height="62"><circle cx="50" cy="50" r="46" fill="#10b981"/><circle cx="50" cy="52" r="23" fill="#fde68a"/><rect x="30" y="38" width="40" height="10" rx="5" fill="#1d4ed8"/><circle cx="43" cy="54" r="3" fill="#0f172a"/><circle cx="57" cy="54" r="3" fill="#0f172a"/></svg>` },
-        ],
-      };
-
-      const PLACEMENT_CHALLENGES = [
-        { type: "visual_pick", audio: "Apple", q: { fr: "Écoute le mot et clique sur la bonne image :", ar: "استمع للكلمة واضغط على الصورة الصحيحة:", en: "Listen and click the right picture:" }, choices: [{ art: "apple", label: "Apple" }, { art: "book", label: "Book" }, { art: "cat", label: "Cat" }, { art: "sun", label: "Sun" }], correct: 0, pts: 2 },
-        { type: "visual_pick", audio: "The sun is bright", q: { fr: "Quelle image correspond à « Sun » ?", ar: "أي صورة تمثل « Sun »؟", en: "Which picture shows « Sun »?" }, choices: [{ art: "dog", label: "Dog" }, { art: "sun", label: "Sun" }, { art: "pencil", label: "Pencil" }, { art: "bag", label: "Bag" }], correct: 1, pts: 2 },
-        { type: "mcq", art: "star", audio: "Seven", q: { fr: "Écoute le nombre prononcé et choisis le bon chiffre :", ar: "استمع للرقم واختر العدد الصحيح:", en: "Listen to the number and pick the right digit:" }, options: ["5", "7", "9", "3"], correct: 1, pts: 2 },
-        { type: "order", audio: "Hello how are you", q: { fr: "Remets les mots dans l'ordre pour saluer :", ar: "رتب الكلمات للتحية:", en: "Put the words in order to greet:" }, words: ["you?", "Hello,", "are", "how"], answerEn: "Hello, how are you?", pts: 2 },
-        { type: "visual_pick", audio: "I have a blue book", q: { fr: "Écoute la phrase et clique sur l'objet mentionné :", ar: "استمع للجملة واضغط على الشيء المذكور:", en: "Listen and click the mentioned object:" }, choices: [{ art: "cat", label: "Cat" }, { art: "apple", label: "Apple" }, { art: "book", label: "Book" }, { art: "star", label: "Star" }], correct: 2, pts: 2 },
-        { type: "mcq", art: "dog", audio: "She is playing in the garden.", q: { fr: "Complète la phrase : « She ___ playing in the garden. »", ar: "أكمل الجملة: « She ___ playing in the garden. »", en: "Complete: « She ___ playing in the garden. »" }, options: ["am", "are", "is", "be"], correct: 2, pts: 2 },
-        { type: "order", audio: "I like cats and dogs", q: { fr: "Construis la phrase : « J'aime les chats et les chiens »", ar: "كوّن الجملة: « أنا أحب القطط والكلاب »", en: "Build: « I like cats and dogs »" }, words: ["dogs", "like", "I", "and", "cats"], answerEn: "I like cats and dogs", pts: 2 },
-        { type: "mcq", art: "bag", audio: "Yesterday we visited the museum.", q: { fr: "Quand ont-ils visité le musée ?", ar: "متى زاروا المتحف؟", en: "When did they visit the museum?" }, options: ["Demain / غداً", "Hier / أمس", "Maintenant / الآن", "Lundi prochain"], correct: 1, pts: 2 },
-      ];
-
-      const CURRICULUM = [
-        {
-          id: 1, order: 1, title: "Greetings, Numbers & Colors",
-          lessons: [
-            { id: 1, title: "Numbers & Counting", vocabDeck: [{ art: "apple", en: "One red apple", tr: { fr: "Une pomme rouge", ar: "تفاحة حمراء واحدة", en: "1 red apple" } }, { art: "star", en: "Five yellow stars", tr: { fr: "Cinq étoiles jaunes", ar: "خمس نجوم صفراء", en: "5 yellow stars" } }, { art: "pencil", en: "Ten pencils", tr: { fr: "Dix crayons", ar: "عشرة أقلام", en: "10 pencils" } }], steps: [{ type: "match", q: { fr: "Associe chaque image au bon mot anglais :", ar: "اربط كل صورة بالكلمة الإنجليزية المناسبة:", en: "Match each picture with the right English word:" }, pairs: [{ id: "p1", art: "apple", text: "Apple" }, { id: "p2", art: "star", text: "Star" }, { id: "p3", art: "pencil", text: "Pencil" }] }, { type: "visual_pick", audioEn: "Show me the apple", q: { fr: "Écoute la consigne et clique sur la bonne image :", ar: "استمع واضغط على الصورة الصحيحة:", en: "Listen and click the right picture:" }, choices: [{ art: "book", label: "Book" }, { art: "apple", label: "Apple" }, { art: "dog", label: "Dog" }, { art: "sun", label: "Sun" }], correct: 1 }, { type: "order", audioEn: "One two three four five", q: { fr: "Remets les nombres dans l'ordre de 1 à 5 :", ar: "رتب الأرقام من 1 إلى 5:", en: "Order the numbers from 1 to 5:" }, words: ["Three", "One", "Five", "Two", "Four"], answerEn: "One Two Three Four Five" }, { type: "speaking", targetEn: "One two three", q: { fr: "À toi de parler ! Prononce : « One two three »", ar: "دورك للتحدث! انطق: « One two three »", en: "Your turn! Say aloud: « One two three »" } }, { type: "ai_write", modelEn: "I have three apples.", q: { fr: "Écris en anglais : « J'ai trois pommes. »", ar: "اكتب بالإنجليزية: « لدي ثلاث تفاحات. »", en: "Write in English: « I have three apples. »" }, hint: { fr: "Trois = three, pommes = apples", ar: "ثلاثة = three، تفاحات = apples", en: "Use 'I have three...'" } }] },
-            { id: 2, title: "Hello & Polite Words", vocabDeck: [{ art: "sun", en: "Good morning!", tr: { fr: "Bonjour (le matin) !", ar: "صباح الخير!", en: "Morning greeting" } }, { art: "cat", en: "Hello, how are you?", tr: { fr: "Bonjour, comment ça va ?", ar: "مرحباً، كيف حالك؟", en: "Asking how someone is" } }, { art: "star", en: "Thank you very much!", tr: { fr: "Merci beaucoup !", ar: "شكراً جزيلاً!", en: "Being polite" } }], steps: [{ type: "match", q: { fr: "Relie l'image à l'expression correspondante :", ar: "اربط الصورة بالعبارة المناسبة:", en: "Match the picture to the expression:" }, pairs: [{ id: "g1", art: "sun", text: "Good morning" }, { id: "g2", art: "cat", text: "Hello friend" }, { id: "g3", art: "star", text: "Thank you" }] }, { type: "order", audioEn: "Hello how are you", q: { fr: "Construis la question pour saluer ton ami :", ar: "كوّن السؤال لتحية صديقك:", en: "Build the greeting question:" }, words: ["you?", "Hello,", "are", "how"], answerEn: "Hello, how are you?" }, { type: "speaking", targetEn: "Hello how are you", q: { fr: "Prononce à voix haute : « Hello how are you »", ar: "انطق بصوت عالٍ: « Hello how are you »", en: "Say aloud: « Hello how are you »" } }, { type: "ai_write", modelEn: "Hello, my name is Lina.", q: { fr: "Présente-toi en anglais (ex: Hello, my name is...)", ar: "قدّم نفسك بالإنجليزية (مثال: Hello, my name is...)", en: "Introduce yourself in English:" }, hint: { fr: "Commence par 'Hello, my name is...'", ar: "ابدأ بـ 'Hello, my name is...'", en: "Start with 'Hello, my name is...'" } }] },
-            { id: 3, title: "Colors & Nature", vocabDeck: [{ art: "sun", en: "Yellow sun", tr: { fr: "Soleil jaune", ar: "شمس صفراء", en: "Yellow sun" } }, { art: "apple", en: "Red apple", tr: { fr: "Pomme rouge", ar: "تفاحة حمراء", en: "Red apple" } }, { art: "book", en: "Blue book", tr: { fr: "Livre bleu", ar: "كتاب أزرق", en: "Blue book" } }], steps: [{ type: "visual_pick", audioEn: "The sun is yellow", q: { fr: "Écoute la phrase et clique sur l'image jaune :", ar: "استمع للجملة واضغط على الصورة الصفراء:", en: "Listen and click the yellow picture:" }, choices: [{ art: "book", label: "Blue book" }, { art: "sun", label: "Yellow sun" }, { art: "apple", label: "Red apple" }, { art: "dog", label: "Brown dog" }], correct: 1 }, { type: "speaking", targetEn: "The sun is yellow", q: { fr: "Prononce : « The sun is yellow »", ar: "انطق: « The sun is yellow »", en: "Say: « The sun is yellow »" } }, { type: "ai_write", modelEn: "My favorite color is blue.", q: { fr: "Écris quelle est ta couleur préférée en anglais :", ar: "اكتب ما هو لونك المفضل بالإنجليزية:", en: "Write your favorite color in English:" }, hint: { fr: "My favorite color is...", ar: "My favorite color is...", en: "My favorite color is..." } }] },
-          ],
-        },
-        {
-          id: 2, order: 2, title: "School & Classroom",
-          lessons: [
-            { id: 4, title: "School Things", vocabDeck: [{ art: "book", en: "Blue book", tr: { fr: "Livre bleu", ar: "كتاب أزرق", en: "Book" } }, { art: "pencil", en: "Yellow pencil", tr: { fr: "Crayon jaune", ar: "قلم أصفر", en: "Pencil" } }, { art: "bag", en: "School bag", tr: { fr: "Cartable", ar: "حقيبة مدرسية", en: "Bag" } }], steps: [{ type: "ai_write", modelEn: "I have a book and a pencil.", q: { fr: "Écris en anglais : J'ai un livre et un crayon.", ar: "اكتب بالإنجليزية: لدي كتاب وقلم.", en: "Write in English: I have a book and a pencil." }, hint: { fr: "I have a book...", ar: "I have a book...", en: "I have a book..." } }] },
-            { id: 5, title: "Classroom Actions", vocabDeck: [{ art: "book", en: "Read a book", tr: { fr: "Lire un livre", ar: "اقرأ كتاباً", en: "Read" } }, { art: "pencil", en: "Write", tr: { fr: "Écrire", ar: "اكتب", en: "Write" } }, { art: "star", en: "Listen", tr: { fr: "Écouter", ar: "استمع", en: "Listen" } }], steps: [{ type: "ai_write", modelEn: "I read a book at school.", q: { fr: "Écris en anglais : Je lis un livre.", ar: "اكتب بالإنجليزية: أنا أقرأ كتاباً.", en: "Write in English: I read a book." }, hint: { fr: "I read a book", ar: "I read a book", en: "I read a book" } }] },
-            { id: 6, title: "Days of the Week", vocabDeck: [{ art: "sun", en: "Monday", tr: { fr: "Lundi", ar: "الإثنين", en: "Monday" } }, { art: "star", en: "Friday", tr: { fr: "Vendredi", ar: "الجمعة", en: "Friday" } }, { art: "bag", en: "School day", tr: { fr: "Jour d'école", ar: "يوم دراسي", en: "School day" } }], steps: [{ type: "ai_write", modelEn: "Today is Monday.", q: { fr: "Écris en anglais : Aujourd'hui c'est lundi.", ar: "اكتب بالإنجليزية: اليوم هو الإثنين.", en: "Write in English: Today is Monday." }, hint: { fr: "Today is Monday", ar: "Today is Monday", en: "Today is Monday" } }] },
-          ],
-        },
-        {
-          id: 3, order: 3, title: "Family & Animals",
-          lessons: [
-            { id: 7, title: "Cute Pets & Animals", vocabDeck: [{ art: "cat", en: "Orange cat", tr: { fr: "Chat orange", ar: "قطة برتقالية", en: "Cat" } }, { art: "dog", en: "Happy dog", tr: { fr: "Chien joyeux", ar: "كلب سعيد", en: "Dog" } }, { art: "apple", en: "Sweet apple", tr: { fr: "Pomme sucrée", ar: "تفاحة لذيذة", en: "Apple" } }], steps: [{ type: "ai_write", modelEn: "I love my cute cat.", q: { fr: "Écris quel animal tu aimes en anglais :", ar: "اكتب أي حيوان تحب بالإنجليزية:", en: "Write which animal you like in English:" }, hint: { fr: "I like cats / dogs", ar: "I like cats / dogs", en: "I like cats / dogs" } }] },
-            { id: 8, title: "My Family", vocabDeck: [{ art: "star", en: "Mother", tr: { fr: "Maman", ar: "أم", en: "Mother" } }, { art: "sun", en: "Father", tr: { fr: "Papa", ar: "أب", en: "Father" } }, { art: "cat", en: "Family pet", tr: { fr: "Animal de famille", ar: "حيوان العائلة", en: "Pet" } }], steps: [{ type: "ai_write", modelEn: "I love my family.", q: { fr: "Écris en anglais : J'aime ma famille.", ar: "اكتب بالإنجليزية: أنا أحب عائلتي.", en: "Write in English: I love my family." }, hint: { fr: "I love my family", ar: "I love my family", en: "I love my family" } }] },
-            { id: 9, title: "I Like / I Don't Like", vocabDeck: [{ art: "apple", en: "I like apples", tr: { fr: "J'aime les pommes", ar: "أحب التفاح", en: "I like apples" } }, { art: "book", en: "I like reading", tr: { fr: "J'aime lire", ar: "أحب القراءة", en: "I like reading" } }, { art: "star", en: "I like stars", tr: { fr: "J'aime les étoiles", ar: "أحب النجوم", en: "I like stars" } }], steps: [{ type: "ai_write", modelEn: "I like red apples.", q: { fr: "Écris ce que tu aimes en anglais (I like...):", ar: "اكتب ما تحب بالإنجليزية (I like...):", en: "Write what you like in English (I like...):" }, hint: { fr: "I like...", ar: "I like...", en: "I like..." } }] },
-          ],
-        },
-      ];
-
-      const state = {
-        lang: "fr",
-        authMode: "login",
-        name: "Lina",
-        email: "lina@gmail.com",
-        age: 9,
-        gender: "girl",
-        companion: COMPANIONS.girl[0],
-        student: { id: "local-id", xp_points: 0, leaves_count: 0, balls_count: 0 },
-        slowSpeech: false,
-        placementIdx: 0,
-        placementScore: 0,
-        completedLessonIds: new Set(),
-        unlockedChapterOrder: 1,
-        activeChapter: null,
-        activeLesson: null,
-        lessonPhase: "vocab",
-        stepIdx: 0,
-        orderedWords: [],
-        usedHint: false,
-        remediationQueue: [],
-        isRemediationPass: false,
-      };
-
-      let currentAudio = null;
-
-      async function speakAsCompanion(text, lang = "en") {
-        if (!text) return;
-        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        try {
-          const res = await fetch(`${API_URL}/tts`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, character_id: state.companion.id, lang, slow: lang === "en" ? state.slowSpeech : false }),
-          });
-          if (res.ok) {
-            const blob = await res.blob();
-            currentAudio = new Audio(URL.createObjectURL(blob));
-            await currentAudio.play();
-            return;
-          }
-        } catch (_) {}
-        if ("speechSynthesis" in window) {
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = lang === "ar" ? "ar-SA" : lang === "fr" ? "fr-FR" : "en-US";
-          u.pitch = state.companion.pitch || 1.15;
-          u.rate = state.slowSpeech ? 0.78 : 0.98;
-          window.speechSynthesis.speak(u);
-        }
-      }
-
-      function fireCelebration() {
-        const canvas = document.getElementById("fx-canvas");
-        const ctx = canvas.getContext("2d");
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const particles = Array.from({ length: 85 }, () => ({
-          x: canvas.width * (0.25 + Math.random() * 0.5),
-          y: canvas.height * 0.35,
-          vx: (Math.random() - 0.5) * 12,
-          vy: (Math.random() - 0.7) * 12,
-          color: ["#fde047", "#f472b6", "#38bdf8", "#34d399", "#c084fc"][Math.floor(Math.random() * 5)],
-          life: 1,
-        }));
-        function frame() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          let active = false;
-          particles.forEach((p) => {
-            if (p.life <= 0) return;
-            active = true;
-            p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= 0.018;
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.fillStyle = p.color;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
-          });
-          ctx.globalAlpha = 1;
-          if (active) requestAnimationFrame(frame);
-        }
-        frame();
-      }
-
-      function showView(id) {
-        document.querySelectorAll("main > section").forEach((s) => s.classList.add("hidden"));
-        const target = document.getElementById(id);
-        if (target) target.classList.remove("hidden");
-      }
-
-      function applyLang(lang) {
-        state.lang = lang;
-        const dict = I18N[lang];
-        document.documentElement.lang = lang;
-        document.documentElement.dir = dict.dir;
-        document.querySelectorAll("[data-t]").forEach((el) => {
-          const k = el.getAttribute("data-t");
-          if (dict[k]) el.textContent = dict[k];
-        });
-        document.querySelectorAll(".lang-pill-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.lang === lang);
-        });
-        document.getElementById("quote-translated").textContent = dict.quote_tr;
-      }
-
-      function renderGoogleOfficialButton() {
-        if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: (response) => {
-              const payload = JSON.parse(atob(response.credential.split(".")[1]));
-              authenticateUser({
-                email: payload.email,
-                chosen_name: payload.given_name || payload.name,
-                auth_provider: "google_oauth",
-                mode: "register",
-              });
-            },
-          });
-          const box = document.getElementById("g_id_real_btn");
-          box.innerHTML = "";
-          window.google.accounts.id.renderButton(box, {
-            theme: "outline",
-            size: "large",
-            width: "360",
-            text: "continue_with",
-          });
-          document.getElementById("btn-google").classList.add("hidden");
-        }
-      }
-
-      function openAuthScreen(mode) {
-        state.authMode = mode;
-        document.getElementById("auth-error-msg").classList.add("hidden");
-        const isLogin = mode === "login";
-        document.getElementById("auth-heading").textContent = isLogin ? I18N[state.lang].login_title : I18N[state.lang].register_title;
-        document.getElementById("btn-auth-submit").textContent = isLogin ? "Accéder à mon aventure" : "Créer mon compte";
-        document.getElementById("btn-toggle-auth").textContent = isLogin ? "Nouveau compte" : "Déjà inscrit";
-        showView("view-auth");
-        renderGoogleOfficialButton();
-      }
-
-      async function authenticateUser(payload) {
-        const errEl = document.getElementById("auth-error-msg");
-        errEl.classList.add("hidden");
-
-        try {
-          const res = await fetch(`${API_URL}/auth/session`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...payload, interface_lang: state.lang }),
-          });
-          const data = await res.json();
-
-          if (!res.ok) {
-            errEl.textContent = data.detail || "Compte introuvable. Clique sur 'Nouvelle Aventure'.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-
-          const st = data.student;
-          state.student = st;
-          state.email = st.email;
-          state.name = st.chosen_name || payload.email.split("@")[0];
-          state.age = st.age || 9;
-          state.gender = st.gender || "girl";
-          state.companion = COMPANIONS[state.gender][0];
-          state.unlockedChapterOrder = st.current_level_id || 1;
-          state.completedLessonIds = new Set(data.completed_lessons || []);
-
-          if (data.is_new_user) {
-            document.getElementById("ob-name").value = state.name;
-            renderCompanions();
-            showView("view-onboarding");
-          } else {
-            enterWorld();
-          }
-        } catch (_) {
-          state.email = payload.email;
-          state.name = payload.chosen_name || payload.email.split("@")[0];
-          if (payload.mode === "register") {
-            document.getElementById("ob-name").value = state.name;
-            renderCompanions();
-            showView("view-onboarding");
-          } else {
-            enterWorld();
-          }
-        }
-      }
-
-      async function syncProgress() {
-        try {
-          await fetch(`${API_URL}/students/sync-progress`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              student_id: String(state.student.id),
-              chosen_name: state.name,
-              age: state.age,
-              gender: state.gender,
-              interface_lang: state.lang,
-              xp_points: state.student.xp_points ?? 0,
-              leaves_count: state.student.leaves_count ?? 0,
-              balls_count: state.student.balls_count ?? 0,
-              unlocked_chapter: state.unlockedChapterOrder,
-              completed_lessons: Array.from(state.completedLessonIds),
-            }),
-          });
-        } catch (_) {}
-      }
-
-      function renderCompanions() {
-        const list = COMPANIONS[state.gender];
-        state.companion = list[0];
-        const grid = document.getElementById("companions-grid");
-        grid.innerHTML = list.map((c, i) => `
-          <button type="button" class="companion-tile ${i === 0 ? "selected" : ""}" data-idx="${i}">
-            <div>${c.svg}</div>
-            <strong>${c.names[state.lang]}</strong>
-          </button>`).join("");
-
-        grid.querySelectorAll(".companion-tile").forEach((tile) => {
-          tile.addEventListener("click", () => {
-            grid.querySelectorAll(".companion-tile").forEach((t) => t.classList.remove("selected"));
-            tile.classList.add("selected");
-            state.companion = list[Number(tile.dataset.idx)];
-            speakAsCompanion(state.companion.intro[state.lang], state.lang);
-          });
-        });
-      }
-
-      function renderPlacementChallenge() {
-        const ch = PLACEMENT_CHALLENGES[state.placementIdx];
-        const box = document.getElementById("placement-quiz-box");
-        document.getElementById("place-counter").textContent = `${state.placementIdx + 1} / ${PLACEMENT_CHALLENGES.length}`;
-        document.getElementById("place-progress").style.width = `${((state.placementIdx + 1) / PLACEMENT_CHALLENGES.length) * 100}%`;
-
-        const nextChallenge = (earnedPts) => {
-          state.placementScore += earnedPts;
-          setTimeout(() => {
-            state.placementIdx++;
-            if (state.placementIdx < PLACEMENT_CHALLENGES.length) renderPlacementChallenge();
-            else finishPlacement();
-          }, 550);
-        };
-
-        if (ch.type === "visual_pick") {
-          box.innerHTML = `<button type="button" class="audio-fab" id="btn-pq-audio">🔊</button><h3>${ch.q[state.lang]}</h3><div class="visual-mcq-grid">${ch.choices.map((c, idx) => `<button type="button" class="visual-choice-btn" data-opt="${idx}">${HD_ART[c.art]}<strong>${c.label}</strong></button>`).join("")}</div>`;
-          document.getElementById("btn-pq-audio").onclick = () => speakAsCompanion(ch.audio, "en");
-          box.querySelectorAll(".visual-choice-btn").forEach((btn) => {
-            btn.onclick = () => {
-              const ok = Number(btn.dataset.opt) === ch.correct;
-              btn.classList.add(ok ? "correct" : "wrong");
-              nextChallenge(ok ? ch.pts : 0);
-            };
-          });
-        } else if (ch.type === "order") {
-          let picked = [];
-          const drawOrder = () => {
-            box.innerHTML = `<button type="button" class="audio-fab" id="btn-pq-audio">🔊</button><h3>${ch.q[state.lang]}</h3><div class="sentence-dropzone">${picked.map((w, i) => `<button type="button" class="word-chip" data-rm="${i}">${w}</button>`).join("")}</div><div class="word-bank">${ch.words.filter((w) => !picked.includes(w)).map((w) => `<button type="button" class="word-chip" data-add="${w}">${w}</button>`).join("")}</div><button type="button" class="primary-cta" id="btn-pq-order-ok">${I18N[state.lang].btn_verify}</button>`;
-            document.getElementById("btn-pq-audio").onclick = () => speakAsCompanion(ch.audio, "en");
-            box.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => { picked.push(b.dataset.add); drawOrder(); }; });
-            box.querySelectorAll("[data-rm]").forEach((b) => { b.onclick = () => { picked.splice(Number(b.dataset.rm), 1); drawOrder(); }; });
-            document.getElementById("btn-pq-order-ok").onclick = () => {
-              const ok = picked.join(" ").toLowerCase().replace(/[?!.,]/g, "") === ch.answerEn.toLowerCase().replace(/[?!.,]/g, "");
-              nextChallenge(ok ? ch.pts : 0);
-            };
-          };
-          drawOrder();
-        } else {
-          box.innerHTML = `<button type="button" class="audio-fab" id="btn-pq-audio">🔊</button><div class="hd-art-card" style="margin-top:10px">${HD_ART[ch.art] || HD_ART.star}</div><h3>${ch.q[state.lang]}</h3><div class="mcq-grid">${ch.options.map((opt, idx) => `<button type="button" class="mcq-option" data-opt="${idx}">${opt}</button>`).join("")}</div>`;
-          document.getElementById("btn-pq-audio").onclick = () => speakAsCompanion(ch.audio, "en");
-          box.querySelectorAll(".mcq-option").forEach((btn) => {
-            btn.onclick = () => {
-              const ok = Number(btn.dataset.opt) === ch.correct;
-              btn.classList.add(ok ? "correct" : "wrong");
-              nextChallenge(ok ? ch.pts : 0);
-            };
-          });
-        }
-      }
-
-      async function finishPlacement() {
-        if (state.placementScore >= 13) state.unlockedChapterOrder = 3;
-        else if (state.placementScore >= 7) state.unlockedChapterOrder = 2;
-        else state.unlockedChapterOrder = 1;
-        await syncProgress();
-        fireCelebration();
-        enterWorld();
-      }
-
-      function enterWorld() {
-        document.body.className = state.gender === "girl" ? "theme-girl" : "theme-boy";
-        document.getElementById("hud").classList.remove("hidden");
-        document.getElementById("hud-comp-svg").innerHTML = state.companion.svg;
-        document.getElementById("hud-name").textContent = state.name;
-        updateHud();
-        renderArchitecture();
-        showView("view-world");
-      }
-
-      function updateHud() {
-        document.getElementById("hud-xp").textContent = state.student.xp_points ?? 0;
-        document.getElementById("hud-reward-icon").textContent = state.gender === "girl" ? "🌸" : "⚽";
-        document.getElementById("hud-reward").textContent =
-          state.gender === "girl" ? (state.student.leaves_count ?? 0) : (state.student.balls_count ?? 0);
-      }
-
-      function renderArchitecture(justUnlocked = null) {
-        const dict = I18N[state.lang];
-        document.getElementById("world-comp-svg").innerHTML = state.companion.svg;
-        document.getElementById("world-speech").textContent = justUnlocked
-          ? dict.chapter_unlocked_msg(justUnlocked)
-          : dict.world_guide(state.name, state.companion.names[state.lang]);
-        document.getElementById("magic-token").textContent = state.gender === "girl" ? "🗝️" : "⚽";
-        document.getElementById("key-caption").textContent = dict.key_ready;
-
-        const map = document.getElementById("interactive-architecture");
-        map.innerHTML = CURRICULUM.map((ch) => {
-          const unlocked = ch.order <= state.unlockedChapterOrder;
-          const floorWord = state.gender === "girl" ? dict.floor_label : dict.chapter_label;
-          return `
-            <div class="stair-floor ${unlocked ? "unlocked" : "locked"}" id="floor-${ch.order}">
-              <div class="floor-head">
-                <span>${unlocked ? (state.gender === "girl" ? "🚪✨" : "🏟️⚡") : "🔒"} ${floorWord} ${ch.order} : ${ch.title}</span>
-                <span>${unlocked ? "✅" : dict.locked_label}</span>
-              </div>
-              <div class="lessons-trio">
-                ${ch.lessons.map((les) => {
-                  const isDone = state.completedLessonIds.has(les.id);
-                  return `<button type="button" class="lesson-node ${unlocked ? (isDone ? "done" : "ready") : "disabled"}" data-ch="${ch.order}" data-les="${les.id}" ${unlocked ? "" : "disabled"}><strong>${isDone ? "⭐" : unlocked ? "📘" : "🔒"} ${les.title}</strong><small>${les.vocabDeck.length} cartes HD • ${les.steps.length} jeux</small></button>`;
-                }).join("")}
-              </div>
-            </div>`;
-        }).join("");
-
-        map.querySelectorAll(".lesson-node:not(.disabled)").forEach((btn) => {
-          btn.onclick = () => {
-            const ch = CURRICULUM.find((c) => c.order === Number(btn.dataset.ch));
-            const les = ch.lessons.find((l) => l.id === Number(btn.dataset.les));
-            startLesson(ch, les);
-          };
-        });
-      }
-
-      function startLesson(chapter, lesson) {
-        state.activeChapter = chapter;
-        state.activeLesson = { ...lesson, steps: [...lesson.steps] };
-        state.lessonPhase = "vocab";
-        state.stepIdx = 0;
-        state.remediationQueue = [];
-        state.isRemediationPass = false;
-        document.getElementById("lesson-comp-svg").innerHTML = state.companion.svg;
-        renderLessonBody();
-        showView("view-lesson");
-      }
-
-      function renderLessonBody() {
-        const les = state.activeLesson;
-        const dict = I18N[state.lang];
-        const total = (state.isRemediationPass ? 0 : 1) + les.steps.length;
-        const current = state.lessonPhase === "vocab" ? 1 : (state.isRemediationPass ? 1 : 2) + state.stepIdx;
-
-        document.getElementById("lesson-counter").textContent = `${current} / ${total}`;
-        document.getElementById("lesson-progress").style.width = `${(current / total) * 100}%`;
-        document.getElementById("ai-drawer").classList.add("hidden");
-
-        const body = document.getElementById("dynamic-lesson-body");
-
-        if (state.lessonPhase === "vocab") {
-          const titleQ = { fr: `Regarde et écoute les cartes illustrées de « ${les.title} » :`, ar: `شاهد واستمع إلى البطاقات المصورة لدرس « ${les.title} »:`, en: `Look and listen to the illustrated cards of « ${les.title} »:` }[state.lang];
-          document.getElementById("lesson-question-text").textContent = titleQ;
-          speakAsCompanion(titleQ, state.lang);
-          document.getElementById("btn-speak-question").onclick = () => speakAsCompanion(titleQ, state.lang);
-
-          body.innerHTML = `<div class="vocab-cards-deck">${les.vocabDeck.map((v) => `<div class="vocab-flash" data-say="${v.en}"><div class="hd-art-card">${HD_ART[v.art] || HD_ART.star}</div><span class="vf-en">🔊 ${v.en}</span><span class="vf-tr">${v.tr[state.lang]}</span></div>`).join("")}</div><button type="button" class="primary-cta" id="btn-go-steps">${dict.btn_continue} ➡️</button>`;
-          body.querySelectorAll(".vocab-flash").forEach((c) => { c.onclick = () => speakAsCompanion(c.dataset.say, "en"); });
-          document.getElementById("btn-go-steps").onclick = () => { state.lessonPhase = "steps"; state.stepIdx = 0; renderLessonBody(); };
-          return;
-        }
-
-        const step = les.steps[state.stepIdx];
-        state.usedHint = false;
-        document.getElementById("lesson-question-text").textContent = step.q[state.lang];
-        document.getElementById("btn-speak-question").onclick = () => speakAsCompanion(step.q[state.lang], state.lang);
-        const remediationHeader = state.isRemediationPass ? `<div class="remediation-banner">${dict.remediation_notice}</div>` : "";
-
-        if (step.type === "match") {
-          let selectedArtId = null;
-          let matchedIds = new Set();
-          const shuffledTexts = [...step.pairs].sort(() => Math.random() - 0.5);
-          const drawMatch = () => {
-            body.innerHTML = `${remediationHeader}<div class="match-columns"><div class="match-col">${step.pairs.map((p) => `<button type="button" class="match-item ${selectedArtId === p.id ? "selected" : ""} ${matchedIds.has(p.id) ? "matched" : ""}" data-art-id="${p.id}">${HD_ART[p.art]}</button>`).join("")}</div><div class="match-col">${shuffledTexts.map((p) => `<button type="button" class="match-item ${matchedIds.has(p.id) ? "matched" : ""}" data-txt-id="${p.id}" data-word="${p.text}">🔊 ${p.text}</button>`).join("")}</div></div><div class="right-align"><button type="button" class="tool-btn" id="btn-skip-match">⏭️ ${dict.btn_skip}</button></div>`;
-            document.getElementById("btn-skip-match").onclick = () => { state.remediationQueue.push(step); advanceLessonStep(); };
-            body.querySelectorAll("[data-art-id]").forEach((btn) => { btn.onclick = () => { selectedArtId = btn.dataset.artId; drawMatch(); }; });
-            body.querySelectorAll("[data-txt-id]").forEach((btn) => {
-              btn.onclick = () => {
-                speakAsCompanion(btn.dataset.word, "en");
-                if (!selectedArtId) return;
-                if (selectedArtId === btn.dataset.txtId) {
-                  matchedIds.add(selectedArtId); selectedArtId = null; state.student.xp_points += 3; updateHud();
-                  if (matchedIds.size === step.pairs.length) { fireCelebration(); setTimeout(advanceLessonStep, 600); }
-                  else drawMatch();
-                } else { selectedArtId = null; drawMatch(); }
-              };
-            });
-          };
-          drawMatch();
-        } else if (step.type === "visual_pick") {
-          speakAsCompanion(step.audioEn, "en");
-          body.innerHTML = `${remediationHeader}<div style="text-align:center;margin:10px 0"><button type="button" class="audio-fab" id="btn-replay-vpick">🔊</button></div><div class="visual-mcq-grid">${step.choices.map((c, idx) => `<button type="button" class="visual-choice-btn" data-i="${idx}">${HD_ART[c.art]}<strong>${c.label}</strong></button>`).join("")}</div><div class="right-align" style="margin-top:10px"><button type="button" class="tool-btn" id="btn-skip-vpick">⏭️ ${dict.btn_skip}</button></div>`;
-          document.getElementById("btn-replay-vpick").onclick = () => speakAsCompanion(step.audioEn, "en");
-          document.getElementById("btn-skip-vpick").onclick = () => { state.remediationQueue.push(step); advanceLessonStep(); };
-          body.querySelectorAll(".visual-choice-btn").forEach((btn) => {
-            btn.onclick = () => {
-              const ok = Number(btn.dataset.i) === step.correct;
-              btn.classList.add(ok ? "correct" : "wrong");
-              if (ok) { state.student.xp_points += 6; updateHud(); fireCelebration(); } else state.remediationQueue.push(step);
-              setTimeout(advanceLessonStep, 600);
-            };
-          });
-        } else if (step.type === "order") {
-          state.orderedWords = [];
-          speakAsCompanion(step.audioEn, "en");
-          const drawOrder = () => {
-            body.innerHTML = `${remediationHeader}<div class="sentence-dropzone">${state.orderedWords.map((w, i) => `<button type="button" class="word-chip" data-rm="${i}">${w}</button>`).join("")}</div><div class="word-bank">${step.words.filter((w) => !state.orderedWords.includes(w)).map((w) => `<button type="button" class="word-chip" data-add="${w}">${w}</button>`).join("")}</div><div class="tools-row"><button type="button" class="tool-btn" id="btn-skip-order">⏭️ ${dict.btn_skip}</button></div><button type="button" class="primary-cta" id="btn-verify-order">${dict.btn_verify}</button>`;
-            document.getElementById("btn-skip-order").onclick = () => { state.remediationQueue.push(step); advanceLessonStep(); };
-            body.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => { state.orderedWords.push(b.dataset.add); drawOrder(); }; });
-            body.querySelectorAll("[data-rm]").forEach((b) => { b.onclick = () => { state.orderedWords.splice(Number(b.dataset.rm), 1); drawOrder(); }; });
-            document.getElementById("btn-verify-order").onclick = () => {
-              const built = state.orderedWords.join(" ").toLowerCase().replace(/[?!.,]/g, "");
-              const target = step.answerEn.toLowerCase().replace(/[?!.,]/g, "");
-              if (built === target) { state.student.xp_points += 8; updateHud(); fireCelebration(); speakAsCompanion(step.answerEn, "en"); setTimeout(advanceLessonStep, 700); }
-              else { state.remediationQueue.push(step); speakAsCompanion(dict.fb_retry, state.lang); advanceLessonStep(); }
-            };
-          };
-          drawOrder();
-        } else if (step.type === "speaking") {
-          speakAsCompanion(step.targetEn, "en");
-          body.innerHTML = `${remediationHeader}<div class="speaking-box"><button type="button" class="audio-fab" id="btn-listen-target">🔊</button><div class="target-phrase" id="speaking-target-display">${step.targetEn}</div><button type="button" class="mic-record-btn" id="btn-record-speech">🎤 ${dict.btn_speak}</button><div class="tools-row" style="justify-content:center;margin-top:14px"><button type="button" class="tool-btn" id="btn-skip-speaking">⏭️ ${dict.btn_skip}</button></div></div>`;
-          document.getElementById("btn-listen-target").onclick = () => speakAsCompanion(step.targetEn, "en");
-          document.getElementById("btn-skip-speaking").onclick = () => { state.remediationQueue.push(step); advanceLessonStep(); };
-          let recorder = null; let chunks = [];
-          const recBtn = document.getElementById("btn-record-speech");
-          recBtn.onclick = async () => {
-            if (!recorder || recorder.state === "inactive") {
-              try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                chunks = []; recorder = new MediaRecorder(stream);
-                recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-                recorder.onstop = async () => {
-                  stream.getTracks().forEach((t) => t.stop());
-                  const blob = new Blob(chunks, { type: "audio/webm" });
-                  const fd = new FormData();
-                  fd.append("student_id", state.student.id); fd.append("expected_sentence", step.targetEn);
-                  fd.append("language", state.lang); fd.append("age", String(state.age)); fd.append("file", blob, "speaking.webm");
-                  recBtn.textContent = "⏳ Analyse vocale...";
-                  try {
-                    const res = await fetch(`${API_URL}/exercises/evaluate-speaking`, { method: "POST", body: fd });
-                    if (res.ok) {
-                      const data = await res.json();
-                      const sp = data.speaking_feedback;
-                      document.getElementById("speaking-target-display").innerHTML = sp.word_alignment.map((w) => `<span class="${w.correct ? "word-ok" : "word-bad"}">${w.word}</span>`).join(" ");
-                      showFeedbackDrawer(sp.is_correct, sp.feedback, sp.expected, []);
-                      if (!sp.is_correct) state.remediationQueue.push(step);
-                      else { state.student.xp_points += 12; updateHud(); fireCelebration(); }
-                    }
-                  } catch (_) {}
-                  recBtn.classList.remove("recording"); recBtn.textContent = `🎤 ${dict.btn_speak}`;
-                };
-                recorder.start(); recBtn.classList.add("recording"); recBtn.textContent = `⏹️ ${dict.btn_stop}`;
-              } catch (_) { alert("Autorise le microphone dans Chrome."); }
-            } else recorder.stop();
-          };
-        } else {
-          body.innerHTML = `${remediationHeader}<textarea id="student-response" rows="2" placeholder="${dict.placeholder_answer}"></textarea><div class="tools-row"><button type="button" id="btn-hint" class="tool-btn warn">💡 ${dict.btn_hint}</button><button type="button" id="btn-skip-ex" class="tool-btn">⏭️ ${dict.btn_skip}</button></div><button type="button" id="btn-check-answer" class="primary-cta">${dict.btn_verify}</button>`;
-          document.getElementById("btn-hint").onclick = () => {
-            state.usedHint = true; const h = step.hint[state.lang]; speakAsCompanion(h, state.lang);
-            document.getElementById("lesson-question-text").textContent += ` (${h})`;
-          };
-          document.getElementById("btn-skip-ex").onclick = () => { state.remediationQueue.push(step); advanceLessonStep(); };
-          document.getElementById("btn-check-answer").onclick = async () => {
-            const answer = document.getElementById("student-response").value.trim();
-            let fb = null;
-            try {
-              const res = await fetch(`${API_URL}/exercises/evaluate-text`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ student_id: state.student.id, question: step.q[state.lang], user_answer: answer, language: state.lang, age: state.age, level_order: state.activeChapter.order, mode: state.isRemediationPass ? "remediation" : "normal", used_hint: state.usedHint }),
-              });
-              if (res.ok) { const data = await res.json(); fb = data.ai_feedback; }
-            } catch (_) {}
-            if (!fb) {
-              const ok = answer.length >= 3;
-              fb = { is_correct: ok, corrected_answer: step.modelEn, feedback: ok ? dict.fb_great : dict.fb_retry, visual_schema: [step.modelEn] };
-            }
-            if (fb.is_correct) { state.student.xp_points += 10; updateHud(); fireCelebration(); }
-            else state.remediationQueue.push(step);
-            showFeedbackDrawer(fb.is_correct, fb.feedback, fb.corrected_answer, fb.visual_schema || []);
-          };
-        }
-      }
-
-      function showFeedbackDrawer(isCorrect, message, correctedEn, schemaList) {
-        const dict = I18N[state.lang];
-        const drawer = document.getElementById("ai-drawer");
-        drawer.className = `ai-drawer ${isCorrect ? "" : "retry"}`;
-        document.getElementById("ai-icon").textContent = isCorrect ? "🎉" : "💡";
-        document.getElementById("ai-title").textContent = isCorrect ? dict.fb_great : dict.fb_retry;
-        document.getElementById("ai-msg").textContent = message;
-        document.getElementById("ai-corrected-en").textContent = correctedEn;
-        document.getElementById("ai-steps-list").innerHTML = schemaList.map((s) => `<li>${s}</li>`).join("");
-        drawer.classList.remove("hidden");
-        speakAsCompanion(message, state.lang);
-        document.getElementById("btn-speak-feedback").onclick = () => speakAsCompanion(message, state.lang);
-        document.getElementById("btn-speak-correction").onclick = () => speakAsCompanion(correctedEn, "en");
-      }
-
-      async function advanceLessonStep() {
-        state.stepIdx++;
-        if (state.stepIdx < state.activeLesson.steps.length) { renderLessonBody(); return; }
-        if (state.remediationQueue.length > 0) {
-          state.activeLesson.steps = [...state.remediationQueue];
-          state.remediationQueue = [];
-          state.isRemediationPass = true;
-          state.stepIdx = 0;
-          speakAsCompanion(I18N[state.lang].remediation_notice, state.lang);
-          renderLessonBody();
-          return;
-        }
-
-        state.completedLessonIds.add(state.activeLesson.id);
-        if (state.gender === "girl") state.student.leaves_count += 3;
-        else state.student.balls_count += 3;
-        updateHud();
-
-        const allThreeDone = state.activeChapter.lessons.every((l) => state.completedLessonIds.has(l.id));
-        let unlockedNext = null;
-        if (allThreeDone && state.activeChapter.order === state.unlockedChapterOrder && state.unlockedChapterOrder < 3) {
-          state.unlockedChapterOrder++;
-          unlockedNext = state.unlockedChapterOrder;
-        }
-
-        await syncProgress();
-        renderArchitecture(unlockedNext);
-        showView("view-world");
-        if (!unlockedNext) fireCelebration();
-      }
-
-      // ATTACHEMENT GARANTI DES ÉVÉNEMENTS
-      document.querySelectorAll(".lang-pill-btn").forEach((btn) => {
-        btn.addEventListener("click", () => applyLang(btn.dataset.lang));
-      });
-
-      document.getElementById("btn-portal-new").addEventListener("click", () => openAuthScreen("register"));
-      document.getElementById("btn-portal-existing").addEventListener("click", () => openAuthScreen("login"));
-      document.getElementById("btn-back-landing").addEventListener("click", () => showView("view-landing"));
-      document.getElementById("btn-toggle-auth").addEventListener("click", () => {
-        openAuthScreen(state.authMode === "login" ? "register" : "login");
-      });
-
-      document.getElementById("btn-google").addEventListener("click", () => {
-        if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
-          window.google.accounts.id.prompt();
-        } else {
-          document.getElementById("modal-google-picker").classList.remove("hidden");
-        }
-      });
-
-      document.getElementById("btn-close-g-modal").addEventListener("click", () => {
-        document.getElementById("modal-google-picker").classList.add("hidden");
-      });
-
-      document.getElementById("google-sim-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const gName = document.getElementById("g-sim-name").value.trim();
-        const gEmail = document.getElementById("g-sim-email").value.trim();
-        document.getElementById("modal-google-picker").classList.add("hidden");
-        authenticateUser({
-          email: gEmail,
-          chosen_name: gName,
-          auth_provider: "google_oauth",
-          mode: "register",
-        });
-      });
-
-      document.getElementById("auth-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const emailVal = document.getElementById("auth-identifier").value.trim();
-        const passVal = document.getElementById("auth-password").value;
-        authenticateUser({
-          email: emailVal,
-          password: passVal,
-          auth_provider: "gmail_password",
-          mode: state.authMode,
-        });
-      });
-
-      document.getElementById("ob-age").addEventListener("input", (e) => {
-        document.getElementById("ob-age-txt").textContent = e.target.value;
-      });
-
-      document.querySelectorAll(".universe-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          document.querySelectorAll(".universe-card").forEach((c) => c.classList.remove("selected"));
-          card.classList.add("selected");
-          state.gender = card.dataset.gender;
-          renderCompanions();
-        });
-      });
-
-      document.getElementById("onboarding-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        state.name = document.getElementById("ob-name").value.trim() || "Lina";
-        state.age = parseInt(document.getElementById("ob-age").value, 10);
-        await syncProgress();
-
-        state.placementIdx = 0;
-        state.placementScore = 0;
-        const msg = I18N[state.lang].test_intro(state.name, state.companion.names[state.lang]);
-        document.getElementById("place-comp-svg").innerHTML = state.companion.svg;
-        document.getElementById("place-greeting").textContent = msg;
-        speakAsCompanion(msg, state.lang);
-        renderPlacementChallenge();
-        showView("view-placement");
-      });
-
-      document.getElementById("btn-place-skip").addEventListener("click", () => {
-        state.placementIdx++;
-        if (state.placementIdx < PLACEMENT_CHALLENGES.length) renderPlacementChallenge();
-        else finishPlacement();
-      });
-
-      document.getElementById("btn-next-ex").addEventListener("click", advanceLessonStep);
-      document.getElementById("btn-close-lesson").addEventListener("click", () => showView("view-world"));
-      document.getElementById("btn-logout").addEventListener("click", () => {
-        document.getElementById("hud").classList.add("hidden");
-        showView("view-landing");
-      });
-
-      document.getElementById("btn-speed").addEventListener("click", (e) => {
-        state.slowSpeech = !state.slowSpeech;
-        e.currentTarget.classList.toggle("active-slow", state.slowSpeech);
-      });
-
-      document.getElementById("btn-profile").addEventListener("click", () => {
-        document.getElementById("modal-comp-svg").innerHTML = state.companion.svg;
-        document.getElementById("modal-player-title").textContent = `${state.name} (${state.age})`;
-        document.getElementById("modal-player-stats").textContent = `${state.student.xp_points} XP • ${state.gender === "girl" ? `🌸 ${state.student.leaves_count}` : `⚽ ${state.student.balls_count}`}`;
-        const vals = [3, 6, 4, 8, 5, 7, Math.max(3, state.student.leaves_count || state.student.balls_count || 3)];
-        document.getElementById("weekly-chart").innerHTML = vals.map((v, i) => `<div class="c-col"><div class="c-bar" style="height:${v * 12}px"></div><small>${i + 1}</small></div>`).join("");
-        document.getElementById("modal-profile").classList.remove("hidden");
-      });
-
-      document.getElementById("btn-close-modal").addEventListener("click", () => document.getElementById("modal-profile").classList.add("hidden"));
-      document.getElementById("btn-open-quote").addEventListener("click", () => {
-        document.getElementById("modal-quote").classList.remove("hidden");
-        speakAsCompanion("Every small step in English takes you far!", "en");
-      });
-      document.getElementById("btn-listen-quote").addEventListener("click", () => speakAsCompanion("Every small step in English takes you far!", "en"));
-      document.getElementById("btn-close-quote").addEventListener("click", () => document.getElementById("modal-quote").classList.add("hidden"));
-    })();
-  </script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
