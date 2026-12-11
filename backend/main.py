@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import smtplib
+import socket
 import sqlite3
 import urllib.request
 from datetime import datetime, timedelta
@@ -42,14 +43,39 @@ FRONTEND_DIR = BASE_DIR.parent / "frontend"
 DB_PATH = BASE_DIR / "funglish.db"
 
 
+def get_lan_ip() -> str:
+    """Récupère automatiquement l'adresse IP Wi-Fi locale du PC (ex: 192.168.1.26)."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "localhost"
+
+
 def get_public_base_url(request: Request) -> str:
-    """Détecte automatiquement l'URL publique (Cloudflare Tunnel, domaine ou IP) utilisée par l'élève."""
+    """Construit une URL toujours accessible par les téléphones et PC du réseau."""
     env_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
     if env_url:
         return env_url
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "http"
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc or ""
+    if host.startswith("localhost") or host.startswith("127.0.0.1") or not host:
+        port = host.split(":")[1] if ":" in host else "8000"
+        return f"http://{get_lan_ip()}:{port}"
     return f"{proto}://{host}".rstrip("/")
+
+
+@app.on_event("startup")
+def show_network_url():
+    lan_ip = get_lan_ip()
+    print("\n" + "=" * 60)
+    print("  FUNGLISH EST PRET !")
+    print(f"  -> Sur ce PC        : http://localhost:8000")
+    print(f"  -> Sur telephone/PC : http://{lan_ip}:8000")
+    print("=" * 60 + "\n")
 
 
 def get_db():
