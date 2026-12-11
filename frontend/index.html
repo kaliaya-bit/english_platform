@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Funglish — Learn Practice Grow</title>
-  <link rel="stylesheet" href="style.css?v=20" />
-  <!-- Google Identity Services (pour le bouton authentique Continuer avec Google) -->
+  <link rel="stylesheet" href="style.css?v=21" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -13,7 +12,6 @@
        HEADER COMMUN (ACCUEIL, À PROPOS, CONTACT, INSCRIPTION, PROFIL, CONNEXION)
        ================================================================= -->
   <header id="public-header" class="fg-header">
-    <!-- A. À gauche : Logo + Nom "Funglish" + Slogan "Learn Practice Grow" -->
     <div id="brand-home-link" class="fg-header-left" role="button" tabindex="0">
       <div class="fg-logo-box" aria-hidden="true">
         <svg viewBox="0 0 44 44" width="38" height="38">
@@ -28,14 +26,12 @@
       </div>
     </div>
 
-    <!-- B. Au centre : Menu de navigation (soulignement dynamique) -->
     <nav class="fg-nav" aria-label="Navigation principale">
       <button type="button" class="fg-nav-link active" data-nav="home" data-i18n="nav_home">Accueil</button>
       <button type="button" class="fg-nav-link" data-nav="about" data-i18n="nav_about">À propos</button>
       <button type="button" class="fg-nav-link" data-nav="contact" data-i18n="nav_contact">Contact</button>
     </nav>
 
-    <!-- C. À droite : Sélecteur de langue (sans drapeaux) + Connexion + Inscription -->
     <div class="fg-header-right">
       <div class="fg-lang-wrap">
         <select id="public-lang-select" class="fg-lang-select" aria-label="Langue">
@@ -56,7 +52,6 @@
        PAGE 1 : ACCUEIL / LANDING PAGE (Home)
        ================================================================= -->
   <main id="page-home" class="fg-public-main">
-    <!-- A. Section d'accueil (Hero Section) -->
     <section class="fg-card-shell fg-hero-grid">
       <div class="fg-hero-left">
         <span class="fg-pill-tag">5ème Année Primaire • Niveau 1</span>
@@ -76,7 +71,6 @@
       </div>
     </section>
 
-    <!-- B. Section des fonctionnalités (3 cartes distinctes dans le même thème) -->
     <section class="fg-features-grid">
       <article class="fg-card-shell fg-feature-card">
         <div class="fg-feat-img-wrap">
@@ -108,12 +102,10 @@
        PAGE 2 : À PROPOS (About Us)
        ================================================================= -->
   <main id="page-about" class="fg-public-main hidden">
-    <!-- A. Section principale -->
     <section class="fg-section-head">
       <h1 data-i18n="about_title">About Funglish</h1>
     </section>
 
-    <!-- B. Section Who We Are (2 parties côte à côte) -->
     <section class="fg-card-shell fg-who-grid">
       <div class="fg-who-left">
         <h2 data-i18n="who_title">Who We Are</h2>
@@ -126,7 +118,6 @@
       </div>
     </section>
 
-    <!-- C. Section Our Mission et What We Offer (2 grandes cartes côte à côte) -->
     <section class="fg-mission-offer-grid">
       <article class="fg-card-shell fg-big-card">
         <h2 data-i18n="mission_title">Our Mission</h2>
@@ -158,7 +149,6 @@
       </article>
     </section>
 
-    <!-- D. Section Skills You Can Develop (6 petites cartes : 3 + 3) -->
     <section class="fg-skills-block">
       <h2 data-i18n="skills_title">Skills You Can Develop</h2>
       <div class="fg-skills-3x2">
@@ -171,7 +161,6 @@
       </div>
     </section>
 
-    <!-- E. Closing Section -->
     <section class="fg-card-shell fg-closing-card">
       <p data-i18n="closing_desc">
         Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!
@@ -185,12 +174,10 @@
        PAGE 3 : CONTACT US
        ================================================================= -->
   <main id="page-contact" class="fg-public-main fg-narrow-main hidden">
-    <!-- A. Section principale -->
     <section class="fg-section-head">
       <h1 data-i18n="contact_title">Contact Us</h1>
     </section>
 
-    <!-- B. Section d'introduction -->
     <section class="fg-card-shell fg-contact-intro">
       <h2 data-i18n="touch_title">Get in Touch!</h2>
       <p class="fg-green-sub" data-i18n="touch_subtitle">We'd love to hear from you!</p>
@@ -200,7 +187,6 @@
       </p>
     </section>
 
-    <!-- C. Section du formulaire -->
     <section class="fg-card-shell fg-form-card">
       <h2 data-i18n="form_send_title">Send Us a Message</h2>
       <form id="contact-form" class="fg-vertical-form" novalidate>
@@ -236,7 +222,6 @@
       </form>
     </section>
 
-    <!-- D. Section finale -->
     <section class="fg-contact-final">
       <p data-i18n="contact_final">Thank you for being part of Funglish. We're always happy to hear your feedback!</p>
     </section>
@@ -252,7 +237,6 @@
         <img src="assets/avatar_sami.png" alt="Sami" />
       </div>
 
-      <!-- ÉTAPE A : FORMULAIRE D'INSCRIPTION -->
       <div id="reg-form-view">
         <h1 class="fg-auth-title" data-i18n="reg_title">Créer un compte</h1>
         <p class="fg-auth-sub" data-i18n="reg_subtitle">Rejoins l'aventure Funglish !</p>
@@ -287,7 +271,6 @@
           <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="reg_submit">Créer mon compte →</button>
         </form>
 
-        <!-- Séparateur OU + Authentification Google réelle -->
         <div class="fg-or-divider"><span data-i18n="or_sep">OU</span></div>
 
         <div id="google-signin-container" class="fg-google-wrap">
@@ -312,7 +295,6 @@
         </p>
       </div>
 
-      <!-- ÉTAPE B : MESSAGE APRÈS ENVOI DE L'E-MAIL DE VÉRIFICATION -->
       <div id="reg-verify-view" class="fg-verify-box hidden">
         <div class="fg-mail-badge">📩</div>
         <h2 data-i18n="verify_title">Vérifie ton adresse e-mail !</h2>
@@ -348,13 +330,11 @@
       </p>
 
       <form id="student-profile-form" class="fg-vertical-form" novalidate>
-        <!-- 1. Nom ou prénom -->
         <div class="fg-field-group">
           <label for="prof-name" data-i18n="prof_name_label">Nom ou prénom *</label>
           <input type="text" id="prof-name" data-i18n-ph="prof_name_ph" placeholder="Comment tu t'appelles ?" required />
         </div>
 
-        <!-- 2. Genre (Fille / Garçon) -->
         <div class="fg-field-group">
           <label data-i18n="prof_gender_label">Genre *</label>
           <div class="fg-gender-grid">
@@ -369,7 +349,6 @@
           </div>
         </div>
 
-        <!-- 3. Âge (liste large) -->
         <div class="fg-field-group">
           <label for="prof-age" data-i18n="prof_age_label">Âge *</label>
           <select id="prof-age" required></select>
@@ -443,7 +422,7 @@
   </footer>
 
   <!-- =================================================================
-       ESPACE PERSONNEL : CHAPITRES, CARTE DE VILLE ET LEÇONS (EX-01 à EX-06)
+       ESPACE PERSONNEL : 3 CHAPITRES, CARTE DE VILLE (3 MAISONS) & LEÇONS
        ================================================================= -->
   <div id="learning-app-shell" class="app-viewport hidden">
     <header class="top-hud">
@@ -497,7 +476,7 @@
       </div>
     </header>
 
-    <!-- ÉCRAN 1 : ACCUEIL DES CHAPITRES -->
+    <!-- ÉCRAN 1 : ACCUEIL DES 3 CHAPITRES -->
     <main id="screen-chapters" class="screen main-content">
       <div class="header-titles">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -509,37 +488,20 @@
       <section id="chapters-container" class="chapters-stack"></section>
     </main>
 
-    <!-- ÉCRAN 2 : PARCOURS DE VILLE DU CHAPITRE -->
+    <!-- ÉCRAN 2 : PARCOURS DE VILLE DU CHAPITRE (3 LEÇONS / MAISONS PAR CHAPITRE) -->
     <section id="screen-city" class="screen hidden">
       <div class="city-top-header">
         <button type="button" id="btn-back-chapters" class="round-nav-btn" aria-label="Retour">‹</button>
         <div>
-          <p class="level-subtitle" data-i18n="level_subtitle">NIVEAU 1 : DÉBUTANT</p>
+          <p id="city-level-subtitle" class="level-subtitle" data-i18n="level_subtitle">NIVEAU 1 : DÉBUTANT</p>
           <h1 id="city-screen-title" class="page-main-title">Mon Parcours : Chapitre 1</h1>
         </div>
       </div>
 
       <div class="city-map-container">
-        <img src="assets/city_ch1.png" alt="Ville du Chapitre 1" class="city-bg-image" />
-
-        <div class="map-locked-card point-left" style="top: 215px; right: 18px;">
-          <strong>1.3 Family &amp; Animals</strong>
-          <span>Bloqué 🔒</span>
-        </div>
-
-        <div class="map-locked-card point-right" style="top: 325px; left: 18px;">
-          <strong>1.2 School &amp; Classroom</strong>
-          <span>Bloqué 🔒</span>
-        </div>
-
+        <img id="city-bg-image" src="assets/city_ch1.png" alt="Ville du Chapitre" class="city-bg-image" />
+        <div id="city-nodes-layer"></div>
         <div id="city-avatar-pin" class="city-avatar-pin"></div>
-
-        <div id="btn-open-lesson-intro" class="map-active-lesson-card">
-          <span class="start-badge-pill">START</span>
-          <img src="assets/ch1_banner.png" alt="Lesson 1.1" class="mini-lesson-thumb" />
-          <h3>1.1 Alphabet &amp; Numbers</h3>
-          <span class="commencer-blue">COMMENCER &gt;</span>
-        </div>
       </div>
     </section>
 
@@ -547,18 +509,18 @@
     <section id="screen-intro" class="screen hidden">
       <div class="intro-nav-row">
         <button type="button" id="btn-back-city" class="round-nav-btn" aria-label="Retour">‹</button>
-        <span class="lesson-badge-blue">LEÇON 1.1</span>
+        <span id="intro-lesson-badge" class="lesson-badge-blue">LEÇON 1.1</span>
         <div id="intro-avatar-pin" class="intro-mini-avatar"></div>
       </div>
 
       <div class="intro-white-panel">
-        <h1 class="intro-big-title">Lesson 1.1:<br />Alphabet &amp; Numbers</h1>
-        <span class="intro-green-tag">Niveau 1 • Débutant</span>
+        <h1 id="intro-big-title" class="intro-big-title">Lesson 1.1:<br />Alphabet &amp; Numbers</h1>
+        <span class="intro-green-tag">5ème Année Primaire • Niveau 1</span>
 
-        <img src="assets/lesson_1_1.png" alt="Alphabet & Numbers" class="intro-center-img" />
+        <img id="intro-center-img" src="assets/lesson_1_1.png" alt="Illustration Leçon" class="intro-center-img" />
 
         <div class="intro-desc-card">
-          <p>Apprends à prononcer les lettres de l'alphabet de A à Z et à compter de 1 à 10 en anglais !</p>
+          <p id="intro-desc-text">Apprends à prononcer les lettres de l'alphabet de A à Z et à compter de 1 à 10 en anglais !</p>
           <div class="intro-stats-line">
             <span>⏱️ 5 min</span>
             <span>•</span>
@@ -573,11 +535,11 @@
       </div>
     </section>
 
-    <!-- ÉCRAN 4 : LEÇON EN 5 SLIDES PAR COMPÉTENCE -->
+    <!-- ÉCRAN 4 : LEÇON EN 5 SLIDES PAR COMPÉTENCE (AVEC IA & RATTRAPAGE) -->
     <section id="screen-lesson" class="screen hidden">
       <div class="intro-nav-row">
         <button type="button" id="btn-back-intro" class="round-nav-btn">‹</button>
-        <strong>Leçon 1.1 • Alphabet &amp; Numbers</strong>
+        <strong id="lesson-top-title">Leçon 1.1 • Alphabet &amp; Numbers</strong>
         <button type="button" id="btn-audio-hint" class="round-nav-btn">🔊</button>
       </div>
 
@@ -593,6 +555,12 @@
       </div>
 
       <div id="slide-stage-card" class="slide-stage-card"></div>
+
+      <!-- Bouton Indice IA -->
+      <div id="ai-hint-box" class="ai-hint-box hidden">
+        <button type="button" id="btn-ai-hint" class="ai-hint-btn">💡 Demander un indice</button>
+        <p id="ai-hint-content" class="ai-hint-content hidden"></p>
+      </div>
 
       <div id="slide-feedback" class="feedback-banner hidden"></div>
       <button type="button" id="btn-next-slide" class="save-cta">Suivant →</button>
@@ -633,6 +601,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

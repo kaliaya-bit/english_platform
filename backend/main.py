@@ -1,25 +1,33 @@
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
 import smtplib
 import sqlite3
 import urllib.request
-import json
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from backend.ai_service import (
+    evaluate_text_answer,
+    generate_lesson_pack,
+    synthesize_cartoon_voice,
+    transcribe_and_align_speech,
+)
 
 load_dotenv()
 
-app = FastAPI(title="Funglish API")
+app = FastAPI(title="Funglish — Primaire IA API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,8 +37,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DB_PATH = Path(__file__).resolve().parent / "funglish.db"
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://192.168.1.26:5500/frontend/index.html")
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
+DB_PATH = BASE_DIR / "funglish.db"
+
+
+def get_public_base_url(request: Request) -> str:
+    """Détecte automatiquement l'URL publique (Cloudflare Tunnel, domaine ou IP) utilisée par l'élève."""
+    env_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if env_url:
+        return env_url
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}".rstrip("/")
 
 
 def get_db():
@@ -109,8 +128,8 @@ def format_user(row):
     }
 
 
-def send_verification_email(to_email: str, token: str) -> bool:
-    verify_link = f"http://192.168.1.26:8000/api/auth/verify?token={token}"
+def send_verification_email(to_email: str, token: str, base_url: str) -> bool:
+    verify_link = f"{base_url}/api/auth/verify?token={token}"
     smtp_user = os.getenv("SMTP_EMAIL")
     smtp_pass = os.getenv("SMTP_APP_PASSWORD")
 
@@ -171,8 +190,29 @@ class ContactRequest(BaseModel):
     message: str
 
 
+class TextEvalRequest(BaseModel):
+    question: str
+    student_answer: str
+    expected_answer: str = ""
+    weak_skills: list[str] | None = None
+    language: str = "fr"
+    age: int = 8
+    level_order: int = 1
+    mode: str = "normal"
+    used_hint: bool = False
+
+
+class LessonPackRequest(BaseModel):
+    chapter_id: int
+    lesson_order: int
+    lesson_title: str
+    level_order: int = 1
+    age: int = 8
+    language: str = "fr"
+
+
 @app.post("/api/auth/register")
-def register(payload: RegisterRequest):
+def register(payload: RegisterRequest, request: Request):
     email = payload.email.strip().lower()
     if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
         raise HTTPException(status_code=400, detail="invalid_gmail")
@@ -207,8 +247,9 @@ def register(payload: RegisterRequest):
     conn.commit()
     conn.close()
 
+    base_url = get_public_base_url(request)
     try:
-        sent = send_verification_email(email, token)
+        sent = send_verification_email(email, token, base_url)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"smtp_error: {str(e)}")
 
@@ -216,12 +257,12 @@ def register(payload: RegisterRequest):
         "status": "verification_sent",
         "email": email,
         "smtp_sent": sent,
-        "dev_verify_url": None if sent else f"http://192.168.1.26:8000/api/auth/verify?token={token}",
+        "dev_verify_url": None if sent else f"{base_url}/api/auth/verify?token={token}",
     }
 
 
 @app.post("/api/auth/resend")
-def resend_verification(payload: ResendRequest):
+def resend_verification(payload: ResendRequest, request: Request):
     email = payload.email.strip().lower()
     conn = get_db()
     user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
@@ -238,21 +279,22 @@ def resend_verification(payload: ResendRequest):
     conn.commit()
     conn.close()
 
-    sent = send_verification_email(email, token)
+    base_url = get_public_base_url(request)
+    sent = send_verification_email(email, token, base_url)
     return {
         "status": "resent",
         "smtp_sent": sent,
-        "dev_verify_url": None if sent else f"http://192.168.1.26:8000/api/auth/verify?token={token}",
+        "dev_verify_url": None if sent else f"{base_url}/api/auth/verify?token={token}",
     }
 
 
-@app.get("/api/auth/verify", response_class=HTMLResponse)
-def verify_email(token: str):
+@app.get("/api/auth/verify")
+def verify_email(token: str, request: Request):
     conn = get_db()
     user = conn.execute("SELECT * FROM users WHERE verification_token = ?", (token,)).fetchone()
     if not user:
         conn.close()
-        return HTMLResponse("<h2>Lien invalide ou expiré.</h2>", status_code=400)
+        return HTMLResponse("<h2>Lien invalide ou déjà utilisé. Retourne sur Funglish pour continuer !</h2>", status_code=400)
 
     if datetime.utcnow() > datetime.fromisoformat(user["token_expires_at"]):
         conn.close()
@@ -263,17 +305,9 @@ def verify_email(token: str):
     email = user["email"]
     conn.close()
 
-    sep = "&" if "?" in FRONTEND_URL else "?"
-    target = f"{FRONTEND_URL}{sep}verified_email={email}"
-    return HTMLResponse(
-        f"""
-        <html><body style="font-family:sans-serif;text-align:center;padding:40px;background:#eef6fb;">
-        <h2>Adresse Gmail confirmée avec succès !</h2>
-        <p>Redirection vers la création de ton profil Funglish...</p>
-        <script>window.location.href = "{target}";</script>
-        </body></html>
-        """
-    )
+    base_url = get_public_base_url(request)
+    target = f"{base_url}/index.html?verified_email={email}"
+    return RedirectResponse(url=target, status_code=302)
 
 
 @app.get("/api/auth/status")
@@ -288,7 +322,6 @@ def check_status(email: str):
 
 @app.post("/api/auth/google")
 def google_auth(payload: GoogleAuthRequest):
-    # Vérification authentique du jeton Google Identity Services auprès de Google
     try:
         url = f"https://oauth2.googleapis.com/tokeninfo?id_token={payload.credential}"
         with urllib.request.urlopen(url, timeout=8) as resp:
@@ -392,3 +425,62 @@ def submit_contact(payload: ContactRequest):
     conn.commit()
     conn.close()
     return {"status": "received"}
+
+
+# === ROUTES IA ===
+
+@app.post("/api/ai/speak")
+async def evaluate_speech_endpoint(
+    audio: UploadFile = File(...),
+    expected_sentence: str = Form(...),
+    language: str = Form("fr"),
+    age: int = Form(8),
+):
+    audio_bytes = await audio.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="empty_audio")
+    return transcribe_and_align_speech(
+        audio_bytes=audio_bytes,
+        filename=audio.filename or "speaking.webm",
+        expected_sentence=expected_sentence,
+        language=language,
+        age=age,
+    )
+
+
+@app.get("/api/ai/tts")
+def tts_endpoint(text: str, character_id: str = "luna", lang: str = "en", slow: bool = False):
+    audio_bytes = synthesize_cartoon_voice(text=text, character_id=character_id, lang=lang, slow=slow)
+    return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
+@app.post("/api/ai/evaluate-text")
+def evaluate_text_endpoint(payload: TextEvalRequest):
+    return evaluate_text_answer(
+        question=payload.question,
+        student_answer=payload.student_answer,
+        expected_answer=payload.expected_answer,
+        weak_skills=payload.weak_skills,
+        language=payload.language,
+        age=payload.age,
+        level_order=payload.level_order,
+        mode=payload.mode,
+        used_hint=payload.used_hint,
+    )
+
+
+@app.post("/api/ai/lesson-pack")
+def lesson_pack_endpoint(payload: LessonPackRequest):
+    return generate_lesson_pack(
+        chapter_id=payload.chapter_id,
+        lesson_order=payload.lesson_order,
+        lesson_title=payload.lesson_title,
+        level_order=payload.level_order,
+        age=payload.age,
+        language=payload.language,
+    )
+
+
+# === SERVEUR FRONTEND STATIQUE (PERMET D'ACCÉDER À TOUT VIA UNE SEULE URL PUBLIQUE) ===
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
