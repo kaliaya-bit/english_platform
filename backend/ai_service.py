@@ -16,23 +16,36 @@ TRANSCRIBE_MODEL = "gpt-4o-transcribe"
 VOICE_CACHE: dict[str, bytes] = {}
 
 CARTOON_VOICES = {
-    "luna": {"openai_voice": "shimmer", "speed": 0.96},
-    "stella": {"openai_voice": "nova", "speed": 0.98},
-    "nour": {"openai_voice": "coral", "speed": 0.95},
-    "astro": {"openai_voice": "fable", "speed": 1.02},
-    "leo": {"openai_voice": "alloy", "speed": 1.0},
-    "max": {"openai_voice": "echo", "speed": 0.98},
+    "girl_pigtails": {
+        "openai_voice": "nova",
+        "speed": 1.04,
+        "instructions": "Speak in English like a cheerful, bright 9-year-old girl talking to a friend. High, youthful girl pitch, natural, warm and playful, never like an adult woman and never robotic."
+    },
+    "luna": {
+        "openai_voice": "nova",
+        "speed": 1.04,
+        "instructions": "Speak in English like a cheerful, bright 9-year-old girl talking to a friend. High, youthful girl pitch, natural and warm."
+    },
+    "boy_smile": {
+        "openai_voice": "echo",
+        "speed": 1.05,
+        "instructions": "Speak in English like a friendly, energetic 9-year-old young boy talking to his classmate. Clear boyish tone, lively and natural child intonation, never robotic."
+    },
+    "sami": {
+        "openai_voice": "echo",
+        "speed": 1.05,
+        "instructions": "Speak in English like a friendly, energetic 9-year-old young boy. Clear boyish tone, lively and natural."
+    },
 }
 
 SYSTEM_PROMPT = """
-Tu es l'accompagnant pédagogique bienveillant de la plateforme "Funglish" (Primaire IA) pour des élèves de 5 à 14 ans.
-RÈGLES STRICTES ET GARDE-FOUS ENFANT :
-1. Sécurité absolue : langage toujours positif, encourageant, clair et adapté à l'âge exact de l'enfant.
-2. N'affiche JAMAIS d'étiquette brute de niveau (interdiction d'écrire "Beginner", "Intermediate", "Débutant", "Intermédiaire" ou "Avancé").
+Tu es l'accompagnant pédagogique bienveillant de la plateforme "Funglish" pour des élèves de 5 à 14 ans.
+RÈGLES STRICTES :
+1. Langage toujours positif, encourageant, clair et adapté à l'âge exact de l'enfant.
+2. N'affiche JAMAIS d'étiquette brute de niveau ("Beginner", "Intermediate", "Advanced", "Débutant", "Intermédiaire", "Avancé") et ne mentionne JAMAIS le mot "IA" ou "Intelligence Artificielle".
 3. Langue stricte : rédige "feedback", "explanation", "hint" et "visual_schema" UNIQUEMENT dans la langue demandée ("fr", "ar" ou "en"), sans mélanger d'autres langues.
-4. Si mode == "remediation" (question ratée ou passée via Skip), reformule l'explication encore plus simplement et donne un nouvel exemple concret du quotidien.
-5. Si level_order >= 2, réutilise volontairement du vocabulaire simple du chapitre 1 (couleurs, chiffres, salutations, animaux) dans tes exemples.
-6. Donne un indice progressif ("hint") qui guide l'enfant pas à pas sans lui donner brutalement la réponse.
+4. Si mode == "remediation" (question ratée en fin de leçon), reformule l'explication encore plus simplement et donne un nouvel exemple concret du quotidien.
+5. Donne un indice progressif ("hint") qui guide l'enfant pas à pas sans jamais lui donner directement la réponse.
 
 Réponds UNIQUEMENT en JSON valide avec exactement ces clés :
 {
@@ -40,8 +53,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ces clés :
   "corrected_answer": "la réponse correcte en anglais",
   "feedback": "encouragement chaleureux et clair dans la langue demandée",
   "explanation": "explication pédagogique très claire et adaptée à l'âge de l'enfant",
-  "hint": "indice progressif qui aide l'enfant à comprendre par lui-même",
-  "visual_schema": ["Étape 1 : ...", "Étape 2 : ...", "Exemple : ..."],
+  "hint": "indice progressif qui aide l'enfant à comprendre par lui-même sans dévoiler la réponse",
+  "visual_schema": ["Étape 1 : ...", "Étape 2 : ...", "Étape 3 : ..."],
   "skill_tag": "notion_grammaire_ou_vocabulaire",
   "score_delta": entier entre 1 et 15
 }
@@ -122,25 +135,41 @@ def transcribe_and_align_speech(
     alignment = compute_word_alignment(expected_sentence, spoken_text)
 
     if alignment["is_correct"]:
-        alignment["feedback"] = "Très bonne prononciation ! Ta voix est super claire. +12 XP ✅"
-        alignment["explanation"] = f"Tu as bien prononcé « {expected_sentence} » ({alignment['accuracy_percent']}% de précision)."
+        alignment["feedback"] = (
+            "نطق ممتاز! صوتك واضح جداً. +12 XP ✅"
+            if language == "ar"
+            else "Très bonne prononciation ! Ta voix est super claire. +12 XP ✅"
+        )
+        alignment["explanation"] = (
+            f"لقد نطقت « {expected_sentence} » بدقة {alignment['accuracy_percent']}%."
+            if language == "ar"
+            else f"Tu as bien prononcé « {expected_sentence} » ({alignment['accuracy_percent']}% de précision)."
+        )
     else:
         bad_list = ", ".join(alignment["mispronounced_words"]) or expected_sentence
-        alignment["feedback"] = "Presque ! Écoute bien les mots en rouge et réessaie doucement."
-        alignment["explanation"] = f"Concentre-toi sur la prononciation de : {bad_list}. Clique sur 🔊 pour réécouter."
+        alignment["feedback"] = (
+            "قريب جداً! استمع جيداً للكلمات باللون الأحمر، سنعيدها في نهاية الدرس."
+            if language == "ar"
+            else "Presque ! Écoute bien les mots en rouge. Nous la reverrons à la fin de la leçon."
+        )
+        alignment["explanation"] = (
+            f"ركّز على نطق: {bad_list}. اضغط على 🔊 للاستماع."
+            if language == "ar"
+            else f"Concentre-toi sur la prononciation de : {bad_list}. Clique sur 🔊 pour réécouter."
+        )
 
     alignment["score_delta"] = 12 if alignment["is_correct"] else 2
     return alignment
 
 
-def synthesize_google_tts(text: str, lang: str = "en", slow: bool = False) -> bytes:
-    tts_lang = "ar" if lang == "ar" else ("fr" if lang == "fr" else "en")
-    cache_key = f"gtts:{tts_lang}:{slow}:{text.strip()}"
+def synthesize_google_tts(text: str, slow: bool = False) -> bytes:
+    # Lecture audio strictement en anglais uniquement
+    cache_key = f"gtts:en:{slow}:{text.strip()}"
     if cache_key in VOICE_CACHE:
         return VOICE_CACHE[cache_key]
 
     buf = io.BytesIO()
-    tts = gTTS(text=text.strip(), lang=tts_lang, slow=slow)
+    tts = gTTS(text=text.strip(), lang="en", slow=slow)
     tts.write_to_fp(buf)
     audio_bytes = buf.getvalue()
     VOICE_CACHE[cache_key] = audio_bytes
@@ -149,13 +178,14 @@ def synthesize_google_tts(text: str, lang: str = "en", slow: bool = False) -> by
 
 def synthesize_cartoon_voice(
     text: str,
-    character_id: str = "luna",
+    character_id: str = "girl_pigtails",
     lang: str = "en",
     slow: bool = False,
 ) -> bytes:
-    profile = CARTOON_VOICES.get(character_id, CARTOON_VOICES["luna"])
-    speed = 0.78 if slow else profile["speed"]
-    cache_key = f"{character_id}:{lang}:{speed}:{text.strip()}"
+    # La synthèse vocale lit toujours uniquement le texte anglais
+    profile = CARTOON_VOICES.get(character_id, CARTOON_VOICES["girl_pigtails"])
+    speed = 0.82 if slow else profile["speed"]
+    cache_key = f"{character_id}:en:{speed}:{text.strip()}"
     if cache_key in VOICE_CACHE:
         return VOICE_CACHE[cache_key]
 
@@ -164,11 +194,12 @@ def synthesize_cartoon_voice(
             model="gpt-4o-mini-tts",
             voice=profile["openai_voice"],
             input=text.strip(),
+            instructions=profile["instructions"],
             speed=speed,
         )
         audio_bytes = speech.content
     except Exception:
-        audio_bytes = synthesize_google_tts(text=text, lang=lang, slow=slow)
+        audio_bytes = synthesize_google_tts(text=text, slow=slow)
 
     VOICE_CACHE[cache_key] = audio_bytes
     return audio_bytes
@@ -189,14 +220,14 @@ def evaluate_text_answer(
     prompt = (
         f"Langue stricte de réponse : {language}\n"
         f"Âge de l'enfant : {age} ans (adapte ton vocabulaire d'explication à cet âge)\n"
-        f"Ordre interne du programme : {level_order}\n"
+        f"Étape interne du programme : {level_order}\n"
         f"Mode : {mode}\n"
         f"Question posée : {question}\n"
         f"Réponse attendue : {expected_answer}\n"
         f"Réponse choisie ou écrite par l'enfant : {student_answer}\n"
         f"{weak_info}\n"
         "Analyse la réponse de l'enfant. Si c'est faux, explique très clairement pourquoi son choix ne convient pas, "
-        "donne la règle simple en 3 étapes dans visual_schema, et encourage-le."
+        "donne la règle simple en 3 étapes dans visual_schema, et encourage-le sans jamais mentionner le mot IA ni de niveau."
     )
 
     response = client.chat.completions.create(
@@ -223,26 +254,32 @@ def generate_lesson_pack(
     age: int = 8,
     language: str = "fr",
 ) -> dict:
-    """
-    Génère dynamiquement via OpenAI une leçon complète de 5 pages variées
-    respectant exactement la table `lessons` et `activities` de `primaire_ia_db`.
-    """
     prompt = (
         f"Tu es concepteur pédagogique pour enfants de {age} ans sur la plateforme Funglish.\n"
-        f"Génère en JSON valide le contenu complet de la leçon '{lesson_title}' (Chapitre {chapter_id}, Leçon {lesson_order}, ordre niveau {level_order}).\n"
-        f"Langue des explications et traductions : {language}.\n"
+        f"Génère en JSON valide le contenu de la leçon '{lesson_title}' (Chapitre {chapter_id}, Leçon {lesson_order}, étape {level_order}).\n"
+        f"Langue des traductions et explications : {language}.\n"
         "RÈGLES STRICTES :\n"
-        "- Ne mentionne jamais les mots 'Beginner', 'Intermediate' ou 'Avancé'.\n"
-        "- Si level_order >= 2, réutilise aussi des mots simples du chapitre 1 (couleurs, chiffres, salutations, animaux).\n"
-        "- Fournis exactement :\n"
-        "  1) 'vocab': 5 mots clés du thème avec {'en': '...', 'fr': '...', 'meaning_fr': 'courte définition simple pour enfant', 'emoji': '...'}\n"
-        "  2) 'pages': 5 activités variées dans cet ordre exact :\n"
-        "     - Page 1: {'page_number': 1, 'skill': 'vocabulary', 'exercise_type': 'vocab_cards', 'title': 'Mes Mots de Vocabulaire'}\n"
-        "     - Page 2: {'page_number': 2, 'skill': 'vocabulary', 'exercise_type': 'mcq_vocab', 'title': 'Associe l\\'image au bon mot !', 'emoji': '...', 'options': ['...', '...', '...'], 'answer': '...', 'hint': 'Indice progressif', 'help': 'Explication très claire en français si erreur'}\n"
-        "     - Page 3: {'page_number': 3, 'skill': 'listening', 'exercise_type': 'listen_and_choose', 'title': 'Écoute le mot et choisis la bonne image !', 'audio_word': '...', 'options': [{'label': '...', 'emoji': '...'}, {'label': '...', 'emoji': '...'}, {'label': '...', 'emoji': '...'}], 'answer': '...', 'hint': 'Indice progressif', 'help': 'Explication claire'}\n"
-        "     - Page 4: {'page_number': 4, 'skill': 'grammar', 'exercise_type': 'word_order', 'title': 'Remets les mots dans le bon ordre !', 'words': ['...', '...', '...', '...'], 'answer': 'Phrase anglaise correcte', 'translation_fr': 'Traduction française', 'hint': 'Indice sur le premier mot', 'help': 'Explication claire de la structure de la phrase'}\n"
-        "     - Page 5: {'page_number': 5, 'skill': 'speaking', 'exercise_type': 'repeat_after_audio', 'title': 'Écoute puis répète la phrase :', 'target': 'Phrase anglaise courte et naturelle liée au thème', 'translation_fr': 'Traduction française'}\n"
-        "Retourne UNIQUEMENT le JSON valide."
+        "- Interdiction stricte d'écrire 'Beginner', 'Intermediate', 'Advanced', 'Débutant', 'Intermédiaire', 'Avancé' ou 'IA'.\n"
+        "- Tous les mots à deviner ou associer (items, answer, options) doivent être UNIQUEMENT en ANGLAIS.\n"
+        "- Pour chaque mot anglais, fournis aussi sa traduction en français ('fr') et en arabe ('ar') pour l'affichage au clic.\n"
+        "Retourne UNIQUEMENT un JSON valide avec exactement :\n"
+        "{\n"
+        "  \"odd_one_out\": {\n"
+        "    \"question_fr\": \"Trouve le mot intrus en anglais !\",\n"
+        "    \"question_ar\": \"اكتشف الكلمة الدخيلة بالإنجليزية!\",\n"
+        "    \"items\": [\n"
+        "      {\"en\": \"Book\", \"fr\": \"Livre\", \"ar\": \"كتاب\"},\n"
+        "      {\"en\": \"Pen\", \"fr\": \"Stylo\", \"ar\": \"قلم\"},\n"
+        "      {\"en\": \"Pencil\", \"fr\": \"Crayon\", \"ar\": \"قلم رصاص\"},\n"
+        "      {\"en\": \"Apple\", \"fr\": \"Pomme\", \"ar\": \"تفاحة\"}\n"
+        "    ],\n"
+        "    \"answer\": \"Apple\",\n"
+        "    \"hint_fr\": \"Trois mots sont des affaires d'école, un seul est un fruit.\",\n"
+        "    \"hint_ar\": \"ثلاث كلمات من أدوات المدرسة، وكلمة واحدة فقط فاكهة.\",\n"
+        "    \"explanation_fr\": \"« Apple » est un fruit, alors que les autres sont des fournitures scolaires.\",\n"
+        "    \"explanation_ar\": \"كلمة Apple تعني تفاحة، بينما الكلمات الأخرى أدوات مدرسية.\"\n"
+        "  }\n"
+        "}"
     )
 
     response = client.chat.completions.create(
@@ -250,7 +287,60 @@ def generate_lesson_pack(
         temperature=0.35,
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": "Tu génères des leçons JSON valides, bienveillantes et adaptées aux enfants du primaire."},
+            {"role": "system", "content": "Tu génères des exercices JSON bilingues (anglais + traduction fr/ar) pour enfants."},
+            {"role": "user", "content": prompt},
+        ],
+    )
+    return json.loads(response.choices[0].message.content)
+
+
+def generate_level_assessment(
+    completed_level: int,
+    age: int = 8,
+    language: str = "fr",
+) -> dict:
+    prompt = (
+        f"Tu es l'évaluateur pédagogique de Funglish pour un enfant de {age} ans.\n"
+        f"L'élève vient de terminer les 3 chapitres de l'étape {completed_level}. "
+        "Génère un test bilan de 5 questions variées.\n"
+        f"Langue des consignes : {language}.\n"
+        "RÈGLES STRICTES :\n"
+        "- Ne mentionne JAMAIS les mots 'Beginner', 'Intermediate', 'Advanced', 'Débutant', 'Intermédiaire', 'Avancé' ou 'IA'.\n"
+        "- Les options de réponse doivent être en anglais avec leur traduction fr et ar.\n"
+        "Retourne UNIQUEMENT un JSON valide :\n"
+        "{\n"
+        "  \"title_fr\": \"Défi Final des 3 Chapitres 🌟\",\n"
+        "  \"title_ar\": \"التحدي النهائي للفصول الثلاثة 🌟\",\n"
+        "  \"pass_score\": 4,\n"
+        "  \"questions\": [\n"
+        "    {\n"
+        "      \"id\": 1,\n"
+        "      \"prompt_fr\": \"Question en français\",\n"
+        "      \"prompt_ar\": \"السؤال بالعربية\",\n"
+        "      \"english_sentence\": \"Phrase anglaise ou vide\",\n"
+        "      \"tr_fr\": \"Traduction française\",\n"
+        "      \"tr_ar\": \"الترجمة العربية\",\n"
+        "      \"options\": [\n"
+        "        {\"en\": \"Good morning\", \"fr\": \"Bonjour (le matin)\", \"ar\": \"صباح الخير\"},\n"
+        "        {\"en\": \"Goodbye\", \"fr\": \"Au revoir\", \"ar\": \"إلى اللقاء\"},\n"
+        "        {\"en\": \"Thank you\", \"fr\": \"Merci\", \"ar\": \"شكراً\"}\n"
+        "      ],\n"
+        "      \"answer\": \"Good morning\",\n"
+        "      \"hint_fr\": \"Indice en français\",\n"
+        "      \"hint_ar\": \"تلميح بالعربية\",\n"
+        "      \"explanation_fr\": \"Explication en français\",\n"
+        "      \"explanation_ar\": \"شرح بالعربية\"\n"
+        "    }\n"
+        "  ]\n"
+        "}"
+    )
+
+    response = client.chat.completions.create(
+        model=LLM_MODEL,
+        temperature=0.35,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": "Tu crées des bilans pédagogiques ludiques en JSON valide."},
             {"role": "user", "content": prompt},
         ],
     )

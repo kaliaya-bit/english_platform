@@ -1009,3 +1009,165 @@ body {
 .palace-options {
   margin-bottom: 12px;
 }
+/* =====================================================================
+   CONSERVATION DU DESIGN ENCADRÉ + MOT SOULIGNÉ TRADUISIBLE & MATCHING
+   ===================================================================== */
+.mcq-option-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 14px 18px !important;
+  margin-top: 10px !important;
+  border-radius: 14px !important;
+  border: 2px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.mcq-option-row:hover:not(.locked-row) {
+  border-color: #93c5fd !important;
+  background: #f8fafc !important;
+}
+
+.mcq-option-row.selected-row {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+.mcq-option-row.ok {
+  border-color: #22c55e !important;
+  background: #dcfce7 !important;
+}
+
+.mcq-option-row.wrong {
+  border-color: #ef4444 !important;
+  background: #fef2f2 !important;
+}
+
+.mcq-option-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.clickable-en-word {
+  display: inline-block;
+  border-bottom: 2px dashed #2563eb;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  padding-bottom: 1px;
+}
+
+.clickable-en-word:hover {
+  color: #1d4ed8;
+  background: #dbeafe;
+  border-radius: 4px;
+}
+
+.word-tr-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+
+.inline-speaker-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.inline-speaker-btn:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.validate-choice-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.validate-choice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Grille Matching toujours orientée LTR (Anglais à gauche, Sens à droite) */
+.matching-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  margin-top: 14px !important;
+  direction: ltr !important;
+}
+
+.matching-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.match-card-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  border: 2px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 0.96rem !important;
+  color: #0f172a !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.match-card-btn.selected {
+  border-color: #2563eb !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+.match-card-btn.matched {
+  border-color: #22c55e !important;
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  cursor: default !important;
+}
+
+.match-card-btn.wrong {
+  border-color: #ef4444 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+}

@@ -22,6 +22,7 @@ from pydantic import BaseModel
 from backend.ai_service import (
     evaluate_text_answer,
     generate_lesson_pack,
+    generate_level_assessment,
     synthesize_cartoon_voice,
     transcribe_and_align_speech,
 )
@@ -110,7 +111,6 @@ def init_db():
         """
     )
 
-    # Migration douce si la table users existait déjà sans ces colonnes
     existing_cols = {row["name"] for row in cur.execute("PRAGMA table_info(users)").fetchall()}
     if "reset_code" not in existing_cols:
         cur.execute("ALTER TABLE users ADD COLUMN reset_code TEXT")
@@ -275,6 +275,12 @@ class LessonPackRequest(BaseModel):
     lesson_order: int
     lesson_title: str
     level_order: int = 1
+    age: int = 8
+    language: str = "fr"
+
+
+class LevelTestRequest(BaseModel):
+    completed_level: int = 1
     age: int = 8
     language: str = "fr"
 
@@ -603,7 +609,7 @@ async def evaluate_speech_endpoint(
 
 
 @app.get("/api/ai/tts")
-def tts_endpoint(text: str, character_id: str = "luna", lang: str = "en", slow: bool = False):
+def tts_endpoint(text: str, character_id: str = "girl_pigtails", lang: str = "en", slow: bool = False):
     audio_bytes = synthesize_cartoon_voice(text=text, character_id=character_id, lang=lang, slow=slow)
     return Response(content=audio_bytes, media_type="audio/mpeg")
 
@@ -635,6 +641,14 @@ def lesson_pack_endpoint(payload: LessonPackRequest):
     )
 
 
-# === SERVEUR FRONTEND STATIQUE (PERMET D'ACCÉDER À TOUT VIA UNE SEULE URL PUBLIQUE) ===
+@app.post("/api/ai/level-test")
+def level_test_endpoint(payload: LevelTestRequest):
+    return generate_level_assessment(
+        completed_level=payload.completed_level,
+        age=payload.age,
+        language=payload.language,
+    )
+
+
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

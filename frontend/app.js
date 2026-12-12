@@ -18,8 +18,8 @@
 
   const PADLOCK_SVG = `
     <svg class="big-padlock-badge" viewBox="0 0 80 90">
-      <path d="M22 38 V24 A18 18 0 0 1 58 24 V38" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
-      <path d="M22 38 V24 A18 18 0 0 1 58 24 V38" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 38 V25 A18 18 0 0 1 58 24 V38" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <path d="M22 38 V25 A18 18 0 0 1 58 24 V38" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
       <rect x="12" y="36" width="56" height="46" rx="11" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5"/>
       <rect x="16" y="40" width="48" height="38" rx="8" fill="#e2e8f0"/>
       <circle cx="40" cy="55" r="5.5" fill="#334155"/>
@@ -33,7 +33,6 @@
     ch3: `<img src="assets/ch3_banner.png" alt="Family & Animals" style="width:100%;height:100%;object-fit:cover;display:block;" />`
   };
 
-  // Correspondance exacte des 9 images (.jpeg) par niveau et chapitre
   const CHAPTER_BACKGROUNDS_BY_LEVEL = {
     1: {
       1: "assets/WhatsApp Image 2026-12-12 at 00.08.12.jpeg",
@@ -57,7 +56,11 @@
       badge: "Palais Défi 👑",
       title: "Le Palais des Mots Magiques",
       question: "Comment dit-on « Bonjour » en anglais ?",
-      options: ["Hello", "Goodbye", "Blue"],
+      options: [
+        { en: "Hello", fr: "Bonjour", ar: "مرحباً" },
+        { en: "Goodbye", fr: "Au revoir", ar: "إلى اللقاء" },
+        { en: "Blue", fr: "Bleu", ar: "أزرق" }
+      ],
       answer: "Hello",
       xp: 25
     },
@@ -65,7 +68,11 @@
       badge: "Palais Défi 👑",
       title: "Le Palais de la Ville Animée",
       question: "Quelle phrase est correcte pour dire « J'aime l'école » ?",
-      options: ["I like school.", "She liking school.", "We is school."],
+      options: [
+        { en: "I like school.", fr: "J'aime l'école.", ar: "أنا أحب المدرسة." },
+        { en: "She liking school.", fr: "Phrase incorrecte", ar: "جملة غير صحيحة" },
+        { en: "We is school.", fr: "Phrase incorrecte", ar: "جملة غير صحيحة" }
+      ],
       answer: "I like school.",
       xp: 35
     },
@@ -73,7 +80,11 @@
       badge: "Palais Défi 👑",
       title: "Le Palais des Grands Explorateurs",
       question: "Complète : « Yesterday, we ___ to the park. »",
-      options: ["went", "go", "going"],
+      options: [
+        { en: "went", fr: "sommes allés", ar: "ذهبنا" },
+        { en: "go", fr: "aller", ar: "نذهب" },
+        { en: "going", fr: "allant", ar: "ذاهبون" }
+      ],
       answer: "went",
       xp: 50
     }
@@ -238,272 +249,255 @@
   const LESSON_CONTENT = {
     "1.1": {
       vocab: [
-        { img: "assets/vocab_boy.png", en: "Boy", phon: "/bɔɪ/", fr: "Un garçon", sub: "A boy • Un garçon" },
-        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", fr: "Un chat", sub: "A cat • Un chat" },
-        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", fr: "Un chien", sub: "A dog • Un chien" },
-        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", fr: "Un livre", sub: "A book • Un livre" },
-        { img: "assets/vocab_sun.png", en: "Sun", phon: "/sʌn/", fr: "Le soleil", sub: "The sun • Le soleil" }
+        { img: "assets/vocab_boy.png", en: "Boy", fr: "Un garçon", ar: "ولد" },
+        { img: "assets/vocab_cat.png", en: "Cat", fr: "Un chat", ar: "قطة" },
+        { img: "assets/vocab_dog.png", en: "Dog", fr: "Un chien", ar: "كلب" },
+        { img: "assets/vocab_book.png", en: "Book", fr: "Un livre", ar: "كتاب" },
+        { img: "assets/vocab_sun.png", en: "Sun", fr: "Le soleil", ar: "الشمس" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : This is...",
         text: "Pour désigner un objet ou une personne qui est tout près de toi, utilise : <strong>\"This is...\"</strong> !",
         exampleEn: "This is an apple.",
         exampleFr: "Ceci est une pomme.",
+        exampleAr: "هذه تفاحة.",
         board: "🍎 → \"This is an apple.\""
       },
       grammarBuilder: {
         promptFr: "Ceci est un garçon",
+        promptAr: "هذا ولد",
         img: "assets/vocab_boy.png",
         bank: ["boy", "is", "This", "cat", "a"],
         answer: "This is a boy",
-        hint: "Commence par 'This' (Ceci) suivi de 'is' (est)."
+        hint: "Commence par le mot démonstratif qui veut dire 'Ceci' suivi du verbe 'être'."
       },
       speaking: [
-        "Hello, my name is Lina.",
-        "This is an apple.",
-        "This is a boy.",
-        "I have a blue book.",
-        "Good morning friend!"
+        { en: "Hello, my name is Lina.", fr: "Bonjour, je m'appelle Lina.", ar: "مرحباً، اسمي لينا." },
+        { en: "This is an apple.", fr: "Ceci est une pomme.", ar: "هذه تفاحة." }
       ]
     },
     "1.2": {
       vocab: [
-        { emoji: "👋", en: "Hello", phon: "/həˈləʊ/", fr: "Bonjour", sub: "Bonjour • Pour saluer un ami" },
-        { emoji: "🌅", en: "Good morning", phon: "/ɡʊd ˈmɔː.nɪŋ/", fr: "Bonjour (matin)", sub: "Bonjour • Le matin" },
-        { emoji: "😊", en: "How are you?", phon: "/haʊ ɑː juː/", fr: "Comment vas-tu ?", sub: "Comment vas-tu ?" },
-        { emoji: "🙏", en: "Thank you", phon: "/θæŋk juː/", fr: "Merci", sub: "Merci • Mot de politesse" },
-        { emoji: "🚪", en: "Goodbye", phon: "/ɡʊdˈbaɪ/", fr: "Au revoir", sub: "Au revoir • Quand on part" }
+        { emoji: "👋", en: "Hello", fr: "Bonjour", ar: "مرحباً" },
+        { emoji: "🌅", en: "Good morning", fr: "Bonjour (le matin)", ar: "صباح الخير" },
+        { emoji: "😊", en: "How are you?", fr: "Comment vas-tu ?", ar: "كيف حالك؟" },
+        { emoji: "🙏", en: "Thank you", fr: "Merci", ar: "شكراً لك" },
+        { emoji: "🚪", en: "Goodbye", fr: "Au revoir", ar: "إلى اللقاء" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Saluer et répondre",
         text: "Quand un ami te demande <strong>\"How are you?\"</strong>, réponds avec le sourire : <strong>\"I am fine, thank you!\"</strong>",
         exampleEn: "I am fine, thank you!",
         exampleFr: "Je vais bien, merci !",
+        exampleAr: "أنا بخير، شكراً لك!",
         board: "👋 How are you? → \"I am fine!\""
       },
       grammarBuilder: {
         promptFr: "Comment vas-tu ?",
+        promptAr: "كيف حالك؟",
         emoji: "👋",
         bank: ["you?", "are", "How", "hello"],
         answer: "How are you?",
-        hint: "Le mot interrogatif 'How' se place en premier."
+        hint: "Place le mot interrogatif 'Comment' tout au début."
       },
       speaking: [
-        "Hello! Good morning.",
-        "How are you today?",
-        "I am fine, thank you!",
-        "Nice to meet you.",
-        "Goodbye, see you soon!"
+        { en: "Hello! Good morning.", fr: "Bonjour ! Bon matin.", ar: "مرحباً! صباح الخير." }
       ]
     },
     "1.3": {
       vocab: [
-        { emoji: "🔴", en: "Red", phon: "/red/", fr: "Rouge", sub: "Rouge • Comme une pomme" },
-        { emoji: "🔵", en: "Blue", phon: "/bluː/", fr: "Bleu", sub: "Bleu • Comme le ciel" },
-        { emoji: "🟡", en: "Yellow", phon: "/ˈjel.əʊ/", fr: "Jaune", sub: "Jaune • Comme le soleil" },
-        { emoji: "🟢", en: "Green", phon: "/ɡriːn/", fr: "Vert", sub: "Vert • Comme l'herbe" },
-        { emoji: "⭕", en: "Circle", phon: "/ˈsɜː.kəl/", fr: "Un cercle", sub: "Un cercle • Forme ronde" }
+        { emoji: "🔴", en: "Red", fr: "Rouge", ar: "أحمر" },
+        { emoji: "🔵", en: "Blue", fr: "Bleu", ar: "أزرق" },
+        { emoji: "🟡", en: "Yellow", fr: "Jaune", ar: "أصفر" },
+        { emoji: "🟢", en: "Green", fr: "Vert", ar: "أخضر" },
+        { emoji: "⭕", en: "Circle", fr: "Un cercle", ar: "دائرة" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : La couleur avant le nom",
         text: "En anglais, la couleur se place <strong>avant</strong> le nom de l'objet : <strong>a red apple</strong> (une pomme rouge).",
         exampleEn: "The sun is yellow.",
         exampleFr: "Le soleil est jaune.",
+        exampleAr: "الشمس صفراء.",
         board: "☀️ → \"The sun is yellow.\""
       },
       grammarBuilder: {
         promptFr: "Le soleil est jaune",
+        promptAr: "الشمس صفراء",
         img: "assets/vocab_sun.png",
         bank: ["yellow", "is", "sun", "The", "blue"],
         answer: "The sun is yellow",
-        hint: "Commence par 'The sun' (Le soleil)."
+        hint: "Commence par l'article 'The' et l'astre qui brille dans le ciel."
       },
       speaking: [
-        "The sun is yellow.",
-        "The sky is blue.",
-        "I have a red apple.",
-        "The grass is green.",
-        "It is a big circle."
+        { en: "The sun is yellow.", fr: "Le soleil est jaune.", ar: "الشمس صفراء." }
       ]
     },
     "2.1": {
       vocab: [
-        { emoji: "🎒", en: "Schoolbag", phon: "/ˈskuːl.bæɡ/", fr: "Un cartable", sub: "Un cartable" },
-        { emoji: "✏️", en: "Pencil", phon: "/ˈpen.səl/", fr: "Un crayon", sub: "Un crayon" },
-        { emoji: "🖊️", en: "Pen", phon: "/pen/", fr: "Un stylo", sub: "Un stylo" },
-        { emoji: "📏", en: "Ruler", phon: "/ˈruː.lər/", fr: "Une règle", sub: "Une règle" },
-        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", fr: "Un livre", sub: "Un livre" }
+        { emoji: "🎒", en: "Schoolbag", fr: "Un cartable", ar: "حقيبة مدرسية" },
+        { emoji: "✏️", en: "Pencil", fr: "Un crayon", ar: "قلم رصاص" },
+        { emoji: "🖊️", en: "Pen", fr: "Un stylo", ar: "قلم حبر" },
+        { emoji: "📏", en: "Ruler", fr: "Une règle", ar: "مسطرة" },
+        { img: "assets/vocab_book.png", en: "Book", fr: "Un livre", ar: "كتاب" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : I have a...",
         text: "Pour dire ce que tu as dans ton cartable, utilise <strong>\"I have a...\"</strong> (J'ai un/une...).",
         exampleEn: "I have a blue pen.",
         exampleFr: "J'ai un stylo bleu.",
+        exampleAr: "لدي قلم أزرق.",
         board: "🖊️ → \"I have a blue pen.\""
       },
       grammarBuilder: {
         promptFr: "J'ai un livre",
+        promptAr: "لدي كتاب",
         img: "assets/vocab_book.png",
         bank: ["book", "have", "I", "a", "pen"],
         answer: "I have a book",
-        hint: "'I' (Je) + 'have' (ai) + 'a' (un) + 'book'."
+        hint: "Utilise le pronom 'Je' suivi du verbe 'avoir'."
       },
       speaking: [
-        "I have a red schoolbag.",
-        "This is my yellow pencil.",
-        "I have a blue pen.",
-        "My book is on the desk.",
-        "I like my school!"
+        { en: "I have a red schoolbag.", fr: "J'ai un cartable rouge.", ar: "لدي حقيبة حمراء." }
       ]
     },
     "2.2": {
       vocab: [
-        { emoji: "🧍", en: "Stand up", phon: "/stænd ʌp/", fr: "Lève-toi", sub: "Lève-toi" },
-        { emoji: "🪑", en: "Sit down", phon: "/sɪt daʊn/", fr: "Assieds-toi", sub: "Assieds-toi" },
-        { emoji: "👂", en: "Listen", phon: "/ˈlɪs.ən/", fr: "Écoute", sub: "Écoute" },
-        { emoji: "📖", en: "Open your book", phon: "/ˈəʊ.pən jɔː bʊk/", fr: "Ouvre ton livre", sub: "Ouvre ton livre" },
-        { emoji: "✋", en: "Raise your hand", phon: "/reɪz jɔː hænd/", fr: "Lève la main", sub: "Lève la main" }
+        { emoji: "🧍", en: "Stand up", fr: "Lève-toi", ar: "قف" },
+        { emoji: "🪑", en: "Sit down", fr: "Assieds-toi", ar: "اجلس" },
+        { emoji: "👂", en: "Listen", fr: "Écoute", ar: "استمع" },
+        { emoji: "📖", en: "Open your book", fr: "Ouvre ton livre", ar: "افتح كتابك" },
+        { emoji: "✋", en: "Raise your hand", fr: "Lève la main", ar: "ارفع يدك" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Les consignes en classe",
         text: "En anglais, pour donner une consigne polie en classe, on utilise le verbe directement : <strong>Listen!</strong> / <strong>Open your book!</strong>",
         exampleEn: "Please, open your book.",
         exampleFr: "S'il te plaît, ouvre ton livre.",
+        exampleAr: "من فضلك، افتح كتابك.",
         board: "📖 → \"Open your book!\""
       },
       grammarBuilder: {
         promptFr: "Ouvre ton livre",
+        promptAr: "افتح كتابك",
         img: "assets/vocab_book.png",
         bank: ["book", "your", "Open", "pen"],
         answer: "Open your book",
-        hint: "Commence par le verbe 'Open' (Ouvre)."
+        hint: "Commence par le verbe d'action qui signifie 'Ouvrir'."
       },
       speaking: [
-        "Stand up, please!",
-        "Sit down on your chair.",
-        "Listen to the teacher.",
-        "Open your English book.",
-        "Raise your hand to speak."
+        { en: "Open your English book.", fr: "Ouvre ton livre d'anglais.", ar: "افتح كتاب اللغة الإنجليزية." }
       ]
     },
     "2.3": {
       vocab: [
-        { emoji: "📅", en: "Monday", phon: "/ˈmʌn.deɪ/", fr: "Lundi", sub: "Lundi" },
-        { emoji: "📅", en: "Tuesday", phon: "/ˈtjuːz.deɪ/", fr: "Mardi", sub: "Mardi" },
-        { emoji: "📅", en: "Wednesday", phon: "/ˈwenz.deɪ/", fr: "Mercredi", sub: "Mercredi" },
-        { emoji: "📅", en: "Friday", phon: "/ˈfraɪ.deɪ/", fr: "Vendredi", sub: "Vendredi" },
-        { emoji: "🌞", en: "Sunday", phon: "/ˈsʌn.deɪ/", fr: "Dimanche", sub: "Dimanche" }
+        { emoji: "📅", en: "Monday", fr: "Lundi", ar: "الإثنين" },
+        { emoji: "📅", en: "Tuesday", fr: "Mardi", ar: "الثلاثاء" },
+        { emoji: "📅", en: "Wednesday", fr: "Mercredi", ar: "الأربعاء" },
+        { emoji: "📅", en: "Friday", fr: "Vendredi", ar: "الجمعة" },
+        { emoji: "🌞", en: "Sunday", fr: "Dimanche", ar: "الأحد" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Les jours de la semaine",
         text: "En anglais, les jours de la semaine commencent toujours par une <strong>majuscule</strong> (Monday, Friday, Sunday).",
         exampleEn: "Today is Monday.",
         exampleFr: "Aujourd'hui c'est lundi.",
+        exampleAr: "اليوم هو الإثنين.",
         board: "📅 → \"Today is Monday.\""
       },
       grammarBuilder: {
         promptFr: "Aujourd'hui c'est lundi",
+        promptAr: "اليوم هو الإثنين",
         emoji: "📅",
         bank: ["Monday", "is", "Today", "Sunday"],
         answer: "Today is Monday",
-        hint: "Commence par 'Today' (Aujourd'hui)."
+        hint: "Place le mot 'Aujourd'hui' au début de la phrase."
       },
       speaking: [
-        "Today is Monday.",
-        "Tomorrow is Tuesday.",
-        "I go to school on Wednesday.",
-        "I love Friday!",
-        "Sunday is a sunny day."
+        { en: "Today is Monday.", fr: "Aujourd'hui c'est lundi.", ar: "اليوم هو الإثنين." }
       ]
     },
     "3.1": {
       vocab: [
-        { emoji: "👩", en: "Mother", phon: "/ˈmʌð.ər/", fr: "Maman", sub: "Maman / La mère" },
-        { emoji: "👨", en: "Father", phon: "/ˈfɑː.ðər/", fr: "Papa", sub: "Papa / Le père" },
-        { emoji: "👧", en: "Sister", phon: "/ˈsɪs.tər/", fr: "La sœur", sub: "La sœur" },
-        { img: "assets/vocab_boy.png", en: "Brother", phon: "/ˈbrʌð.ər/", fr: "Le frère", sub: "Le frère" },
-        { emoji: "👵", en: "Grandma", phon: "/ˈɡræn.mɑː/", fr: "Grand-mère", sub: "Grand-mère" }
+        { emoji: "👩", en: "Mother", fr: "Maman", ar: "الأم" },
+        { emoji: "👨", en: "Father", fr: "Papa", ar: "الأب" },
+        { emoji: "👧", en: "Sister", fr: "La sœur", ar: "الأخت" },
+        { img: "assets/vocab_boy.png", en: "Brother", fr: "Le frère", ar: "الأخ" },
+        { emoji: "👵", en: "Grandma", fr: "Grand-mère", ar: "الجدة" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : She is / He is",
         text: "Pour présenter une fille ou une femme, utilise <strong>She is</strong>. Pour un garçon ou un homme, utilise <strong>He is</strong>.",
         exampleEn: "She is my mother.",
         exampleFr: "Elle est ma mère.",
+        exampleAr: "هي أمي.",
         board: "👩 → \"She is my mother.\""
       },
       grammarBuilder: {
         promptFr: "Il est mon frère",
+        promptAr: "هو أخي",
         img: "assets/vocab_boy.png",
         bank: ["brother", "my", "is", "He", "She"],
         answer: "He is my brother",
-        hint: "Pour un garçon, on commence par 'He'."
+        hint: "Choisis le pronom masculin 'Il' pour commencer."
       },
       speaking: [
-        "I love my family!",
-        "She is my mother.",
-        "He is my father.",
-        "My brother is eight years old.",
-        "My sister is very kind."
+        { en: "She is my mother.", fr: "Elle est ma mère.", ar: "هي أمي." }
       ]
     },
     "3.2": {
       vocab: [
-        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", fr: "Un chat", sub: "Un chat" },
-        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", fr: "Un chien", sub: "Un chien" },
-        { emoji: "🐄", en: "Cow", phon: "/kaʊ/", fr: "Une vache", sub: "Une vache" },
-        { emoji: "🐑", en: "Sheep", phon: "/ʃiːp/", fr: "Un mouton", sub: "Un mouton" },
-        { emoji: "🦆", en: "Duck", phon: "/dʌk/", fr: "Un canard", sub: "Un canard" }
+        { img: "assets/vocab_cat.png", en: "Cat", fr: "Un chat", ar: "قطة" },
+        { img: "assets/vocab_dog.png", en: "Dog", fr: "Un chien", ar: "كلب" },
+        { emoji: "🐄", en: "Cow", fr: "Une vache", ar: "بقرة" },
+        { emoji: "🐑", en: "Sheep", fr: "Un mouton", ar: "خروف" },
+        { emoji: "🦆", en: "Duck", fr: "Un canard", ar: "بطة" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : It is a...",
         text: "Pour parler d'un animal en anglais, on utilise le pronom <strong>\"It is a...\"</strong> : <strong>It is a cat.</strong>",
         exampleEn: "It is a small cat.",
         exampleFr: "C'est un petit chat.",
+        exampleAr: "إنها قطة صغيرة.",
         board: "🐱 → \"It is a cat.\""
       },
       grammarBuilder: {
         promptFr: "C'est un chien",
+        promptAr: "إنه كلب",
         img: "assets/vocab_dog.png",
         bank: ["dog", "a", "is", "It", "cat"],
         answer: "It is a dog",
-        hint: "Commence par 'It' suivi de 'is'."
+        hint: "Pour un animal, on commence par le pronom neutre suivi de 'is'."
       },
       speaking: [
-        "It is a cute cat.",
-        "I have a brown dog.",
-        "The cow is on the farm.",
-        "The yellow duck can swim.",
-        "I love farm animals!"
+        { en: "It is a cute cat.", fr: "C'est un chat mignon.", ar: "إنها قطة لطيفة." }
       ]
     },
     "3.3": {
       vocab: [
-        { img: "assets/vocab_apple.png", en: "Apple", phon: "/ˈæp.əl/", fr: "Une pomme", sub: "Une pomme" },
-        { emoji: "🍌", en: "Banana", phon: "/bəˈnɑː.nə/", fr: "Une banane", sub: "Une banane" },
-        { emoji: "🥛", en: "Milk", phon: "/mɪlk/", fr: "Du lait", sub: "Du lait" },
-        { emoji: "👍", en: "I like", phon: "/aɪ laɪk/", fr: "J'aime", sub: "J'aime" },
-        { emoji: "👎", en: "I don't like", phon: "/aɪ dəʊnt laɪk/", fr: "Je n'aime pas", sub: "Je n'aime pas" }
+        { img: "assets/vocab_apple.png", en: "Apple", fr: "Une pomme", ar: "تفاحة" },
+        { emoji: "🍌", en: "Banana", fr: "Une banane", ar: "موزة" },
+        { emoji: "🥛", en: "Milk", fr: "Du lait", ar: "حليب" },
+        { emoji: "👍", en: "I like", fr: "J'aime", ar: "أنا أحب" },
+        { emoji: "👎", en: "I don't like", fr: "Je n'aime pas", ar: "أنا لا أحب" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : I like / I don't like",
         text: "Pour dire ce que tu aimes, dis <strong>\"I like...\"</strong>. Pour dire ce que tu n'aimes pas, dis <strong>\"I don't like...\"</strong>.",
         exampleEn: "I like red apples!",
         exampleFr: "J'aime les pommes rouges !",
+        exampleAr: "أنا أحب التفاح الأحمر!",
         board: "🍎👍 → \"I like apples!\""
       },
       grammarBuilder: {
         promptFr: "J'aime les pommes",
+        promptAr: "أنا أحب التفاح",
         img: "assets/vocab_apple.png",
         bank: ["apples", "like", "I", "bananas"],
         answer: "I like apples",
-        hint: "'I' + 'like' + 'apples'."
+        hint: "Commence par 'Je', puis le verbe 'aimer', puis le fruit rouge."
       },
       speaking: [
-        "I like red apples.",
-        "I like yellow bananas.",
-        "I drink milk every morning.",
-        "I have a green apple.",
-        "English is fun!"
+        { en: "I like red apples.", fr: "J'aime les pommes rouges.", ar: "أنا أحب التفاح الأحمر." }
       ]
     }
   };
@@ -616,7 +610,7 @@
       leaves_label: "Feuilles",
       balls_label: "Ballons",
       profile_label: "Profil",
-      level_subtitle: "NIVEAU 1 : DÉBUTANT",
+      level_subtitle: "PARCOURS FUNGLISH",
       page_title: "Mes Chapitres d'Anglais",
       chap_prefix: "CHAPITRE",
       status_open: "OUVERT",
@@ -627,7 +621,7 @@
       unlock_hint: (prev) => `Termine le Chapitre ${prev} pour débloquer`,
       modal_profile_title: "Mon Profil & Paramètres",
       label_student_name: "Prénom de l'élève",
-      label_lang: "Langue d'interface (FR / AR RTL / EN)",
+      label_lang: "Langue d'interface (FR / AR / EN)",
       label_universe: "Univers & Récompenses",
       label_avatar: "Avatar personnalisé",
       btn_save: "Enregistrer"
@@ -739,7 +733,7 @@
       leaves_label: "أوراق",
       balls_label: "كرات",
       profile_label: "الملف",
-      level_subtitle: "المستوى 1 : مبتدئ",
+      level_subtitle: "مسار FUNGLISH",
       page_title: "فصول اللغة الإنجليزية",
       chap_prefix: "الفصل",
       status_open: "مفتوح",
@@ -862,7 +856,7 @@
       leaves_label: "Leaves",
       balls_label: "Balls",
       profile_label: "Profile",
-      level_subtitle: "LEVEL 1: BEGINNER",
+      level_subtitle: "FUNGLISH JOURNEY",
       page_title: "My English Chapters",
       chap_prefix: "CHAPTER",
       status_open: "OPEN",
@@ -880,8 +874,9 @@
     }
   };
 
+  const savedUnlocked = JSON.parse(localStorage.getItem("funglish_unlocked") || '["1.1"]');
   const state = {
-    lang: "fr",
+    lang: localStorage.getItem("funglish_lang") || "fr",
     currentUser: JSON.parse(localStorage.getItem("funglish_user") || "null"),
     pendingEmail: "",
     resetEmail: "",
@@ -893,22 +888,32 @@
     xp: 120,
     rewards: 4,
     avatar: AVATARS[0],
-    activeLevelNum: 1,
+    activeLevelNum: Number(localStorage.getItem("funglish_level") || "1"),
     activeChapterNum: 1,
     activeLesson: CHAPTERS_DATA[0].lessons[0],
-    unlockedLessons: new Set(["1.1", "2.1", "3.1"]),
+    unlockedLessons: new Set(savedUnlocked.length ? savedUnlocked : ["1.1"]),
     completedLessons: new Set(JSON.parse(localStorage.getItem("funglish_completed") || "[]")),
-    skill: "vocabulary",
-    slideIdx: 1,
-    mistakeSlides: [],
+    lessonQueue: [],
+    queueCursor: 0,
+    remediationMode: false,
     usedHint: false,
     listenedWords: new Set(),
     slideAnswered: false,
+    dynamicPackCache: {},
     mediaRecorder: null,
-    audioChunks: []
+    audioChunks: [],
+    currentAudio: null
   };
 
   let verifyPollTimer = null;
+
+  function getTranslationForCurrentLang(item) {
+    if (!item) return "";
+    if (state.lang === "ar") {
+      return item.ar || item.tr || item.fr || "";
+    }
+    return item.fr || item.tr || item.ar || "";
+  }
 
   function setNextButtonState(enabled, customLabel) {
     const nextBtn = document.getElementById("btn-next-slide");
@@ -922,13 +927,12 @@
   }
 
   function hideUnwantedLessonBars() {
-    document.querySelectorAll(".skill-pill, .skills-bar, .skills-tabs, #skills-bar, #skill-tabs").forEach((el) => {
+    document.querySelectorAll(".skill-pill, .skills-bar, .skills-tabs, .skills-switcher, #skills-bar, #skill-tabs").forEach((el) => {
       el.style.display = "none";
     });
-    const counterEl = document.getElementById("slide-counter-label");
-    if (counterEl) {
-      counterEl.textContent = "Vocabulaire";
-    }
+    document.querySelectorAll(".level-subtitle, .intro-green-tag").forEach((el) => {
+      el.textContent = state.lang === "ar" ? "مسار FUNGLISH" : "PARCOURS FUNGLISH";
+    });
   }
 
   function getChapterBackground(chapterNumber, levelNumber = state.activeLevelNum) {
@@ -939,16 +943,130 @@
   function persistLessonProgress() {
     localStorage.setItem("funglish_unlocked", JSON.stringify([...state.unlockedLessons]));
     localStorage.setItem("funglish_completed", JSON.stringify([...state.completedLessons]));
+    localStorage.setItem("funglish_level", String(state.activeLevelNum));
   }
 
-  function speak(text) {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
+  function speak(text, slow = false) {
+    if (!text) return;
+    if (state.currentAudio) {
+      state.currentAudio.pause();
+      state.currentAudio = null;
     }
+    const charId = state.avatar && state.avatar.id === "boy_smile" ? "boy_smile" : "girl_pigtails";
+    const ttsUrl = `${API_BASE}/api/ai/tts?text=${encodeURIComponent(text)}&character_id=${encodeURIComponent(charId)}&lang=en&slow=${slow}`;
+    const audio = new Audio(ttsUrl);
+    state.currentAudio = audio;
+    audio.play().catch(() => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.pitch = charId === "boy_smile" ? 1.12 : 1.35;
+        utter.rate = slow ? 0.82 : 0.98;
+        window.speechSynthesis.speak(utter);
+      }
+    });
+  }
+
+  // Rend un mot/phrase anglais souligné(e) : au clic sur le mot, affiche sa traduction dans la langue choisie sans sélectionner la case ni parler
+  function renderClickableEnglish(enText, trText, extraStyle = "") {
+    const safeEn = String(enText || "");
+    const safeTr = String(trText || "");
+    if (!safeTr) {
+      return `<span class="clickable-en-word" style="${extraStyle}">${safeEn}</span>`;
+    }
+    const dirAttr = state.lang === "ar" ? 'dir="rtl"' : 'dir="ltr"';
+    return `
+      <span class="translatable-block" style="display:inline-flex;flex-direction:column;align-items:flex-start;">
+        <span class="clickable-en-word" style="${extraStyle}" title="Clique sur le mot pour voir sa traduction">${safeEn}</span>
+        <span class="word-tr-sub hidden" ${dirAttr}>${safeTr}</span>
+      </span>
+    `;
+  }
+
+  function bindClickablePhrases(container) {
+    container.querySelectorAll(".translatable-block").forEach((block) => {
+      const phraseEl = block.querySelector(".clickable-en-word");
+      const bubbleEl = block.querySelector(".word-tr-sub");
+      if (!phraseEl || !bubbleEl) return;
+      phraseEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        bubbleEl.classList.toggle("hidden");
+      });
+    });
+  }
+
+  // Rend une liste de propositions QCM avec le même design encadré (.mcq-option-row) :
+  // - Cliquer sur le mot souligné -> affiche la traduction
+  // - Cliquer sur le baffle 🔊 -> joue le son anglais
+  // - Cliquer sur la case encadrée -> sélectionne la case, puis bouton "Valider" confirme
+  function renderFramedMcqExercise({ container, optionsList, correctAnswer, onValidated }) {
+    const letters = ["A", "B", "C", "D"];
+    let selectedWord = null;
+    let locked = false;
+
+    const listHtml = optionsList
+      .map((opt, i) => {
+        const wordEn = typeof opt === "string" ? opt : opt.en;
+        const wordTr = typeof opt === "string" ? "" : getTranslationForCurrentLang(opt);
+        return `
+          <div class="mcq-option-row" data-word="${wordEn}" dir="ltr">
+            <span class="mcq-option-left">
+              <span class="letter-circle">${letters[i]}</span>
+              ${renderClickableEnglish(wordEn, wordTr)}
+            </span>
+            <button type="button" class="inline-speaker-btn" data-listen="${wordEn}" title="Écouter en anglais">🔊</button>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="framed-options-wrap">${listHtml}</div>
+      <button type="button" class="validate-choice-btn" id="btn-validate-mcq" disabled>Valider ma réponse</button>
+    `;
+
+    bindClickablePhrases(container);
+
+    const rows = container.querySelectorAll(".mcq-option-row");
+    const validateBtn = container.querySelector("#btn-validate-mcq");
+
+    // 1. Clic sur le baffle -> joue uniquement le son anglais
+    container.querySelectorAll(".inline-speaker-btn").forEach((spkBtn) => {
+      spkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        speak(spkBtn.dataset.listen);
+      });
+    });
+
+    // 2. Clic sur la case encadrée -> sélectionne la case
+    rows.forEach((row) => {
+      row.addEventListener("click", () => {
+        if (locked) return;
+        rows.forEach((r) => r.classList.remove("selected-row"));
+        row.classList.add("selected-row");
+        selectedWord = row.dataset.word;
+        validateBtn.disabled = false;
+      });
+    });
+
+    // 3. Clic sur "Valider ma réponse" -> affiche vert si juste, rouge si faux
+    validateBtn.addEventListener("click", () => {
+      if (locked || !selectedWord) return;
+      locked = true;
+      validateBtn.disabled = true;
+      rows.forEach((r) => r.classList.add("locked-row"));
+
+      const chosenRow = Array.from(rows).find((r) => r.dataset.word === selectedWord);
+      const isCorrect = selectedWord.toLowerCase() === correctAnswer.toLowerCase();
+
+      if (chosenRow) {
+        chosenRow.classList.remove("selected-row");
+        chosenRow.classList.add(isCorrect ? "ok" : "wrong");
+      }
+
+      onValidated(isCorrect, selectedWord);
+    });
   }
 
   function saveProgressToServer() {
@@ -980,14 +1098,14 @@
     modalCard.innerHTML = `
       <div class="modal-header">
         <div>
-          <div class="palace-modal-tag">Niveau ${levelNumber} • Chapitre ${chapterNumber}</div>
+          <div class="palace-modal-tag">Chapitre ${chapterNumber}</div>
           <h3>${cfg.badge} — ${cfg.title}</h3>
         </div>
         <button type="button" class="close-btn" id="close-palace-challenge" aria-label="Fermer">✕</button>
       </div>
       <p class="palace-question">${cfg.question}</p>
       <div id="palace-options-box" class="palace-options"></div>
-      <div id="palace-feedback-box" class="hidden"></div>
+      <div id="palace-feedback-box" class="hidden" style="margin-top:10px;"></div>
     `;
 
     overlay.appendChild(modalCard);
@@ -1001,25 +1119,14 @@
 
     const optionsBox = document.getElementById("palace-options-box");
     const feedbackBox = document.getElementById("palace-feedback-box");
-    const letters = ["A", "B", "C"];
 
-    cfg.options.forEach((opt, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mcq-option-row";
-      btn.innerHTML = `
-        <span class="mcq-option-left">
-          <span class="letter-circle">${letters[idx]}</span>
-          <span>${opt}</span>
-        </span>
-      `;
-      btn.addEventListener("click", () => {
-        optionsBox.querySelectorAll("button").forEach((b) => {
-          b.disabled = true;
-        });
+    renderFramedMcqExercise({
+      container: optionsBox,
+      optionsList: cfg.options,
+      correctAnswer: cfg.answer,
+      onValidated: (isCorrect) => {
         feedbackBox.classList.remove("hidden");
-        if (opt === cfg.answer) {
-          btn.classList.add("ok");
+        if (isCorrect) {
           state.xp += cfg.xp;
           state.rewards += 1;
           updateHud();
@@ -1027,12 +1134,10 @@
           feedbackBox.className = "feedback-banner";
           feedbackBox.textContent = `Bravo ! +${cfg.xp} XP gagnés dans ${cfg.title} !`;
         } else {
-          btn.classList.add("wrong");
           feedbackBox.className = "feedback-banner error";
           feedbackBox.textContent = `Bonne réponse : ${cfg.answer}`;
         }
-      });
-      optionsBox.appendChild(btn);
+      }
     });
   }
 
@@ -1040,7 +1145,8 @@
     const dict = I18N[state.lang];
     document.getElementById("hud-streak-text").textContent = `${state.streakDays} ${dict.days_suffix}`;
     document.getElementById("hud-xp").textContent = `${state.xp} XP`;
-    const unitLabel = state.gender === "boy" ? dict.balls_label : dict.leaves_label;
+    const isBoy = state.avatar && state.avatar.id === "boy_smile";
+    const unitLabel = isBoy ? dict.balls_label : dict.leaves_label;
     document.getElementById("hud-rewards").textContent = `${state.rewards} ${unitLabel}`;
     document.getElementById("hud-profile-name").textContent = state.studentName || dict.profile_label;
     document.getElementById("hud-avatar-svg").innerHTML = state.avatar.img;
@@ -1052,10 +1158,22 @@
     ["screen-chapters", "screen-city", "screen-intro", "screen-lesson"].forEach((id) => {
       document.getElementById(id).classList.toggle("hidden", id !== screenId);
     });
-    if (screenId === "screen-lesson") {
-      hideUnwantedLessonBars();
-    }
+    hideUnwantedLessonBars();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function isChapterUnlocked(chapterNumber) {
+    if (chapterNumber === 1) return true;
+    const prevChapter = CHAPTERS_DATA.find((c) => c.number === chapterNumber - 1);
+    if (!prevChapter) return false;
+    return prevChapter.lessons.every((l) => state.completedLessons.has(l.id));
+  }
+
+  function isLessonUnlocked(chapter, lessonIndex) {
+    if (!isChapterUnlocked(chapter.number)) return false;
+    if (lessonIndex === 0) return true;
+    const prevLesson = chapter.lessons[lessonIndex - 1];
+    return Boolean(prevLesson && state.completedLessons.has(prevLesson.id));
   }
 
   function renderChapters() {
@@ -1068,45 +1186,86 @@
       ch.cityBg = getChapterBackground(ch.number, state.activeLevelNum);
       const doneInChap = ch.lessons.filter((l) => state.completedLessons.has(l.id)).length;
       ch.progressPercent = Math.round((doneInChap / ch.lessons.length) * 100);
-      ch.unlocked = true;
-      state.unlockedLessons.add(`${ch.number}.1`);
+      ch.unlocked = isChapterUnlocked(ch.number);
+      if (ch.unlocked) {
+        state.unlockedLessons.add(ch.lessons[0].id);
+      }
     });
 
-    container.innerHTML = CHAPTERS_DATA.map((ch) => {
-      const badgeHtml = `<span class="badge-status open">${dict.status_open}</span>`;
-      const rightInfoHtml = `<span class="commencer-cta">${dict.cta_start}</span>`;
+    const allThreeChaptersDone = CHAPTERS_DATA.every((ch) =>
+      ch.lessons.every((l) => state.completedLessons.has(l.id))
+    );
 
-      return `
-        <article class="chapter-card is-open" data-chap-num="${ch.number}">
-          <div class="card-illustration-zone">
-            ${CHAPTER_ILLUSTRATIONS[ch.artKey]}
-          </div>
+    const levelTestBannerHtml = allThreeChaptersDone
+      ? `
+        <article class="chapter-card is-open" id="btn-open-level-test" style="border:2.5px solid #2563eb;background:linear-gradient(135deg,#eff6ff 0%,#fefce8 100%);">
           <div class="card-info-zone">
             <div class="card-top-line">
-              <span class="chap-label">${dict.chap_prefix} ${ch.number}</span>
-              ${badgeHtml}
+              <span class="chap-label">BILAN DES 3 CHAPITRES</span>
+              <span class="badge-status open">DISPONIBLE 🌟</span>
             </div>
             <div class="chap-title-row">
-              <h2 class="chap-title">${ch.title}</h2>
+              <h2 class="chap-title">Grand Test de Passage</h2>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${ch.progressPercent}%"></div>
-            </div>
+            <p style="color:#334155;font-weight:600;margin-bottom:12px;">
+              Tu as terminé toutes les leçons des 3 chapitres ! Passe ce défi avec ${state.avatar.name} pour débloquer la suite de ton parcours.
+            </p>
             <div class="card-bottom-line">
-              <span class="lessons-meta">📖 ${ch.lessonsCount} ${dict.lessons_word} • ${ch.progressPercent}% ${dict.completed_word}</span>
-              ${rightInfoHtml}
+              <span class="lessons-meta">🌟 5 questions • +50 XP</span>
+              <span class="commencer-cta">Passer le test ></span>
             </div>
           </div>
         </article>
-      `;
-    }).join("");
+      `
+      : "";
 
-    container.querySelectorAll(".chapter-card.is-open").forEach((card) => {
+    container.innerHTML =
+      CHAPTERS_DATA.map((ch) => {
+        const isOpen = ch.unlocked;
+        const badgeHtml = isOpen
+          ? `<span class="badge-status open">${dict.status_open}</span>`
+          : `<span class="badge-status locked">${dict.status_locked}</span>`;
+        const rightInfoHtml = isOpen
+          ? `<span class="commencer-cta">${dict.cta_start}</span>`
+          : `<span class="unlock-instruction">${dict.unlock_hint(ch.number - 1)}</span>`;
+
+        return `
+          <article class="chapter-card ${isOpen ? "is-open" : ""}" data-chap-num="${ch.number}" style="${isOpen ? "" : "opacity:0.78;"}">
+            <div class="card-illustration-zone">
+              ${CHAPTER_ILLUSTRATIONS[ch.artKey]}
+              ${isOpen ? "" : PADLOCK_SVG}
+            </div>
+            <div class="card-info-zone">
+              <div class="card-top-line">
+                <span class="chap-label">${dict.chap_prefix} ${ch.number}</span>
+                ${badgeHtml}
+              </div>
+              <div class="chap-title-row">
+                <h2 class="chap-title">${ch.title}</h2>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${ch.progressPercent}%"></div>
+              </div>
+              <div class="card-bottom-line">
+                <span class="lessons-meta">📖 ${ch.lessonsCount} ${dict.lessons_word} • ${ch.progressPercent}% ${dict.completed_word}</span>
+                ${rightInfoHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("") + levelTestBannerHtml;
+
+    container.querySelectorAll(".chapter-card.is-open[data-chap-num]").forEach((card) => {
       card.addEventListener("click", () => {
         const num = Number(card.dataset.chapNum);
         openChapterCity(num, state.activeLevelNum);
       });
     });
+
+    const levelTestCard = document.getElementById("btn-open-level-test");
+    if (levelTestCard) {
+      levelTestCard.addEventListener("click", () => openLevelAssessmentModal());
+    }
   }
 
   function openChapterCity(chapterNumber, levelNumber = state.activeLevelNum) {
@@ -1116,14 +1275,7 @@
     const bgSrc = getChapterBackground(chapter.number, levelNumber);
     chapter.cityBg = bgSrc;
 
-    const levelLabels = {
-      1: "NIVEAU 1 : DÉBUTANT",
-      2: "NIVEAU 2 : INTERMÉDIAIRE",
-      3: "NIVEAU 3 : AVANCÉ"
-    };
-
-    document.getElementById("city-level-subtitle").textContent =
-      `${levelLabels[levelNumber] || levelLabels[1]} • CHAPITRE ${chapter.number}`;
+    document.getElementById("city-level-subtitle").textContent = `PARCOURS FUNGLISH • CHAPITRE ${chapter.number}`;
     document.getElementById("city-screen-title").textContent = `Mon Parcours : ${chapter.title}`;
 
     const bgImg = document.getElementById("city-bg-image");
@@ -1154,8 +1306,7 @@
     let currentAvatarPos = firstLesson.avatarPos;
 
     chapter.lessons.forEach((lesson, idx) => {
-      const prevLessonDone = idx === 0 || state.completedLessons.has(chapter.lessons[idx - 1].id);
-      const isUnlocked = idx === 0 ? true : (state.unlockedLessons.has(lesson.id) && prevLessonDone);
+      const isUnlocked = isLessonUnlocked(chapter, idx);
       const isDone = state.completedLessons.has(lesson.id);
 
       if (isUnlocked && !isDone) {
@@ -1180,7 +1331,7 @@
         lockedCard.style.cssText = lesson.lockedPos;
         lockedCard.innerHTML = `
           <strong>${lesson.title}</strong>
-          <span>Bloqué 🔒</span>
+          <span>Termine ${chapter.lessons[idx - 1].id} 🔒</span>
         `;
         layer.appendChild(lockedCard);
       }
@@ -1202,6 +1353,135 @@
     showScreen("screen-intro");
   }
 
+  async function fetchAILessonPack(lesson) {
+    const cacheKey = `${state.activeLevelNum}_${lesson.id}_${state.lang}`;
+    if (state.dynamicPackCache[cacheKey]) {
+      return state.dynamicPackCache[cacheKey];
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/ai/lesson-pack`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chapter_id: state.activeChapterNum,
+          lesson_order: lesson.order || 1,
+          lesson_title: lesson.title,
+          level_order: state.activeLevelNum || 1,
+          age: state.studentAge || 8,
+          language: state.lang
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        state.dynamicPackCache[cacheKey] = data;
+        return data;
+      }
+    } catch {}
+    return null;
+  }
+
+  function buildLessonExercises(lesson, aiPack) {
+    const local = LESSON_CONTENT[lesson.id] || LESSON_CONTENT["1.1"];
+    const vocabList = local.vocab;
+    const exercises = [];
+
+    // 1. Cartes vocabulaire
+    exercises.push({
+      id: "vocab_cards",
+      type: "vocab_cards",
+      skillLabel: "Vocabulaire",
+      vocab: vocabList
+    });
+
+    // 2. QCM Image -> Mot (design encadré d'origine + mot souligné traduisible + baffle séparé + bouton Valider)
+    const target1 = vocabList[1] || vocabList[0];
+    const dist1 = vocabList.filter((v) => v.en !== target1.en).slice(0, 2);
+    exercises.push({
+      id: "mcq_img_1",
+      type: "mcq_no_spoiler",
+      skillLabel: "Observation",
+      target: target1,
+      options: [target1, ...dist1].sort((a, b) => a.en.localeCompare(b.en))
+    });
+
+    // 3. Matching (Anglais à gauche / Traduction à droite, vert si juste / rouge si faux)
+    const pairs = (aiPack && Array.isArray(aiPack.matching_pairs) && aiPack.matching_pairs.length >= 3)
+      ? aiPack.matching_pairs.slice(0, 4)
+      : vocabList.slice(0, 4).map((v) => ({ en: v.en, fr: v.fr, ar: v.ar }));
+    exercises.push({
+      id: "matching_1",
+      type: "matching",
+      skillLabel: "Association",
+      pairs
+    });
+
+    // 4. Écoute et choisis
+    const targetAudio = vocabList[2] || vocabList[0];
+    const distAudio = vocabList.filter((v) => v.en !== targetAudio.en).slice(0, 2);
+    exercises.push({
+      id: "listen_1",
+      type: "listen_choose",
+      skillLabel: "Écoute",
+      target: targetAudio,
+      options: [targetAudio, ...distAudio].sort((a, b) => a.en.localeCompare(b.en))
+    });
+
+    // 5. Intrus logique
+    const oddData = (aiPack && aiPack.odd_one_out && Array.isArray(aiPack.odd_one_out.items))
+      ? aiPack.odd_one_out
+      : {
+          question_fr: "Trouve le mot intrus qui n'appartient pas au même groupe !",
+          question_ar: "اكتشف الكلمة الدخيلة التي لا تنتمي إلى نفس المجموعة!",
+          items: [
+            vocabList[0],
+            vocabList[1],
+            vocabList[2],
+            { en: "Blue", fr: "Bleu", ar: "أزرق" }
+          ],
+          answer: "Blue",
+          hint_fr: "Trois mots appartiennent au thème de la leçon, et un seul est une couleur.",
+          hint_ar: "ثلاث كلمات تنتمي لموضوع الدرس، وكلمة واحدة فقط هي لون.",
+          explanation_fr: "« Blue » est une couleur, alors que les autres mots sont du thème.",
+          explanation_ar: "كلمة « Blue » تعني أزرق (لون)، بينما الكلمات الأخرى من موضوع الدرس."
+        };
+    exercises.push({
+      id: "odd_1",
+      type: "odd_one_out",
+      skillLabel: "Logique",
+      data: oddData
+    });
+
+    // 6. Règle de grammaire
+    exercises.push({
+      id: "grammar_rule",
+      type: "grammar_rule",
+      skillLabel: "Grammaire",
+      rule: local.grammarRule
+    });
+
+    // 7. Construction de phrase dans l'ordre
+    exercises.push({
+      id: "word_order_1",
+      type: "word_order",
+      skillLabel: "Construction",
+      builder: local.grammarBuilder
+    });
+
+    // 8. Expression orale
+    const speakItem = local.speaking[0];
+    const avatarName = state.avatar.name;
+    exercises.push({
+      id: "speaking_1",
+      type: "speaking",
+      skillLabel: "Expression Orale",
+      phraseEn: speakItem.en.replace("Lina", avatarName),
+      phraseFr: speakItem.fr.replace("Lina", avatarName),
+      phraseAr: (speakItem.ar || speakItem.fr).replace("لينا", avatarName)
+    });
+
+    return exercises;
+  }
+
   async function evaluateAnswerWithAI(question, studentAnswer, expectedAnswer, fallbackTip) {
     try {
       const res = await fetch(`${API_BASE}/api/ai/evaluate-text`, {
@@ -1214,7 +1494,7 @@
           language: state.lang,
           age: state.studentAge || 8,
           level_order: state.activeLevelNum || 1,
-          mode: "normal",
+          mode: state.remediationMode ? "remediation" : "normal",
           used_hint: state.usedHint
         })
       });
@@ -1233,28 +1513,41 @@
     fbEl.classList.remove("hidden");
   }
 
+  function recordMistakeForEndOfLesson(exercise) {
+    const alreadyQueued = state.lessonQueue
+      .slice(state.queueCursor + 1)
+      .some((item) => item.id === exercise.id);
+    if (!alreadyQueued) {
+      state.lessonQueue.push({ ...exercise, isRetry: true });
+    }
+  }
+
   function renderSlide() {
     hideUnwantedLessonBars();
+    const currentExercise = state.lessonQueue[state.queueCursor];
+    if (!currentExercise) return;
+
+    const totalSteps = state.lessonQueue.length;
+    const currentStepNum = state.queueCursor + 1;
     const lessonId = state.activeLesson ? state.activeLesson.id : "1.1";
-    const pack = LESSON_CONTENT[lessonId] || LESSON_CONTENT["1.1"];
     const chapterObj = CHAPTERS_DATA.find((c) => c.number === state.activeChapterNum) || CHAPTERS_DATA[0];
-    const levelNames = {
-      1: "NIVEAU 1 : DÉBUTANT",
-      2: "NIVEAU 2 : INTERMÉDIAIRE",
-      3: "NIVEAU 3 : AVANCÉ"
-    };
-    const breadcrumbText = `${levelNames[state.activeLevelNum] || levelNames[1]} \u00a0›\u00a0 CHAPITRE ${chapterObj.number} : ${chapterObj.title.toUpperCase()} \u00a0›\u00a0 LEÇON ${lessonId}`;
 
-    document.getElementById("slide-counter-label").textContent = "Vocabulaire";
+    const breadcrumbText = `CHAPITRE ${chapterObj.number} : ${chapterObj.title.toUpperCase()} \u00a0›\u00a0 LEÇON ${lessonId}`;
+    const counterLabel = document.getElementById("slide-counter-label");
+    counterLabel.textContent = currentExercise.isRetry
+      ? `🔁 Correction d'erreur • ${currentExercise.skillLabel} (${currentStepNum}/${totalSteps})`
+      : `${currentExercise.skillLabel} (${currentStepNum}/${totalSteps})`;
 
-    document.getElementById("slide-dots-row").innerHTML = [1, 2, 3, 4, 5]
-      .map((n) => `<span class="s-dot ${n <= state.slideIdx ? "on" : ""}"></span>`)
+    document.getElementById("slide-dots-row").innerHTML = state.lessonQueue
+      .map((_, idx) => `<span class="s-dot ${idx <= state.queueCursor ? "on" : ""}"></span>`)
       .join("");
 
     const stage = document.getElementById("slide-stage-card");
     const fb = document.getElementById("slide-feedback");
     const hintBox = document.getElementById("ai-hint-box");
     const hintContent = document.getElementById("ai-hint-content");
+    const hintBtn = document.getElementById("btn-ai-hint");
+    if (hintBtn) hintBtn.textContent = `💡 Indice de ${state.avatar.name}`;
 
     state.usedHint = false;
     state.slideAnswered = false;
@@ -1262,307 +1555,499 @@
     hintBox.classList.add("hidden");
     hintContent.classList.add("hidden");
 
-    const defaultNextLabel =
-      state.mistakeSlides.length > 0 && state.slideIdx >= 5
-        ? "Revoir mes erreurs 🔁"
-        : "Suivant →";
+    const isLastStep = state.queueCursor >= totalSteps - 1;
+    const nextLabel = isLastStep ? "Terminer la leçon ✓" : "Suivant →";
 
-    if (state.skill === "vocabulary") {
-      if (state.slideIdx === 1) {
-        state.listenedWords = new Set();
-        const totalWords = pack.vocab.length;
+    // === TYPE 1 : CARTES VOCABULAIRE ===
+    if (currentExercise.type === "vocab_cards") {
+      state.listenedWords = new Set();
+      const totalWords = currentExercise.vocab.length;
 
-        const refreshListenProgress = () => {
-          const heardCount = state.listenedWords.size;
-          const allHeard = heardCount >= totalWords;
-          const statusEl = document.getElementById("vocab-listen-status");
-          if (statusEl) {
-            statusEl.textContent = allHeard
-              ? `✅ Tous les mots écoutés (${heardCount}/${totalWords})`
-              : `🔊 Écoute chaque mot (${heardCount}/${totalWords})`;
+      const refreshListenProgress = () => {
+        const heardCount = state.listenedWords.size;
+        const allHeard = heardCount >= totalWords;
+        const statusEl = document.getElementById("vocab-listen-status");
+        if (statusEl) {
+          statusEl.textContent = allHeard
+            ? `✅ Tous les mots écoutés (${heardCount}/${totalWords})`
+            : `🔊 Écoute chaque mot avec la voix de ${state.avatar.name} (${heardCount}/${totalWords})`;
+        }
+        setNextButtonState(allHeard, nextLabel);
+      };
+
+      stage.innerHTML = `
+        <div style="text-align:left;padding:2px 4px 10px;">
+          <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;color:#64748b;margin-bottom:4px;">
+            ${breadcrumbText}
+          </div>
+          <h2 style="margin:0 0 8px;font-size:1.4rem;font-weight:900;color:#0f172a;">
+            Mes Mots de Vocabulaire
+          </h2>
+          <div id="vocab-listen-status" style="background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:10px;font-size:0.84rem;font-weight:800;">
+            🔊 Écoute chaque mot (0/${totalWords})
+          </div>
+        </div>
+        <div class="vocab-list-cards" style="gap:10px;">
+          ${currentExercise.vocab
+            .map((w) => {
+              const translation = getTranslationForCurrentLang(w);
+              return `
+              <div class="vocab-row-card" data-word="${w.en}" style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;cursor:pointer;">
+                ${
+                  w.img
+                    ? `<img src="${w.img}" alt="${w.en}" class="vocab-row-img" style="width:44px;height:44px;object-fit:contain;border-radius:10px;flex-shrink:0;" />`
+                    : `<div class="vocab-row-emoji" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.85rem;flex-shrink:0;">${w.emoji || "📘"}</div>`
+                }
+                <div style="min-width:120px;font-size:1.12rem;font-weight:900;color:#0f172a;">
+                  ${w.en}
+                </div>
+                <button type="button" class="vocab-audio-icon-btn" data-audio-word="${w.en}" aria-label="Écouter ${w.en}" style="width:36px;height:36px;border-radius:10px;border:none;background:#2563eb;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;flex-shrink:0;">
+                  🔊
+                </button>
+                <div style="font-size:1rem;font-weight:600;color:#334155;">
+                  ${translation}
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      `;
+
+      refreshListenProgress();
+
+      const markWordHeard = (word, rowEl) => {
+        speak(word);
+        state.listenedWords.add(word);
+        if (rowEl) {
+          rowEl.style.borderColor = "#22c55e";
+          rowEl.style.background = "#f0fdf4";
+          const audioBtn = rowEl.querySelector(".vocab-audio-icon-btn");
+          if (audioBtn) {
+            audioBtn.style.background = "#16a34a";
+            audioBtn.textContent = "✓";
           }
-          setNextButtonState(allHeard, defaultNextLabel);
-        };
+        }
+        refreshListenProgress();
+      };
+
+      stage.querySelectorAll(".vocab-row-card").forEach((row) => {
+        const word = row.dataset.word;
+        row.addEventListener("click", () => markWordHeard(word, row));
+        const btn = row.querySelector(".vocab-audio-icon-btn");
+        if (btn) {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            markWordHeard(word, row);
+          });
+        }
+      });
+      return;
+    }
+
+    // === TYPE 2 : QCM IMAGE -> MOT (DESIGN ENCADRÉ D'ORIGINE + BOUTON VALIDER) ===
+    if (currentExercise.type === "mcq_no_spoiler") {
+      setNextButtonState(false, nextLabel);
+      const targetItem = currentExercise.target;
+
+      hintBox.classList.remove("hidden");
+      hintBtn.onclick = () => {
+        state.usedHint = true;
+        const firstLetter = targetItem.en.charAt(0).toUpperCase();
+        hintContent.textContent = `💡 Indice de ${state.avatar.name} : Le mot anglais commence par la lettre « ${firstLetter} » et compte ${targetItem.en.length} lettres.`;
+        hintContent.classList.remove("hidden");
+      };
+
+      stage.innerHTML = `
+        <h3 style="text-align:center">Observe bien et choisis le bon mot en anglais !</h3>
+        ${
+          targetItem.img
+            ? `<img src="${targetItem.img}" alt="Illustration" class="mcq-hero-img" />`
+            : `<div class="mcq-hero-emoji">${targetItem.emoji || "🌟"}</div>`
+        }
+        <div id="mcq-framed-box"></div>
+      `;
+
+      renderFramedMcqExercise({
+        container: document.getElementById("mcq-framed-box"),
+        optionsList: currentExercise.options,
+        correctAnswer: targetItem.en,
+        onValidated: async (isCorrect, chosen) => {
+          state.slideAnswered = true;
+          setNextButtonState(true, nextLabel);
+
+          if (isCorrect) {
+            state.xp += 10;
+            updateHud();
+            saveProgressToServer();
+            renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+          } else {
+            recordMistakeForEndOfLesson(currentExercise);
+            renderFeedback(fb, false, `❌ Ce n'est pas le bon mot ! ${state.avatar.name} t'explique...`);
+            const aiRes = await evaluateAnswerWithAI(
+              "Associer l'image au bon mot anglais",
+              chosen,
+              targetItem.en,
+              `La bonne réponse est « ${targetItem.en} » (${getTranslationForCurrentLang(targetItem)}). Nous reverrons cette question à la fin de la leçon !`
+            );
+            renderFeedback(
+              fb,
+              false,
+              `❌ Ce n'est pas « ${chosen} ». Tu la referas à la fin de la leçon pour valider !`,
+              aiRes.explanation,
+              aiRes.visual_schema
+            );
+          }
+        }
+      });
+      return;
+    }
+
+    // === TYPE 3 : MATCHING (VERT AVEC VERT / ROUGE SI FAUX, ANGLAIS À GAUCHE) ===
+    if (currentExercise.type === "matching") {
+      setNextButtonState(false, nextLabel);
+      const pairs = currentExercise.pairs;
+      const leftItems = [...pairs].sort(() => Math.random() - 0.5);
+      const rightItems = [...pairs].sort(() => Math.random() - 0.5);
+
+      let selectedEn = null;
+      let matchedCount = 0;
+      let hadError = false;
+
+      stage.innerHTML = `
+        <h3 style="text-align:center">Relie chaque mot anglais à sa traduction !</h3>
+        <div class="matching-grid" dir="ltr">
+          <div class="matching-col" id="match-left">
+            ${leftItems
+              .map(
+                (p) => `
+                <div class="match-card-btn" data-en="${p.en}">
+                  <span>${p.en}</span>
+                  <button type="button" class="inline-speaker-btn" data-listen="${p.en}" title="Écouter en anglais">🔊</button>
+                </div>`
+              )
+              .join("")}
+          </div>
+          <div class="matching-col" id="match-right">
+            ${rightItems
+              .map((p) => {
+                const tr = getTranslationForCurrentLang(p);
+                return `<button type="button" class="match-card-btn" data-tr="${tr}" style="justify-content:center;">${tr}</button>`;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      const leftCards = stage.querySelectorAll("#match-left .match-card-btn");
+      const rightBtns = stage.querySelectorAll("#match-right .match-card-btn");
+
+      // Baffle dans la case de gauche -> joue uniquement l'anglais
+      stage.querySelectorAll("#match-left .inline-speaker-btn").forEach((spk) => {
+        spk.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speak(spk.dataset.listen);
+        });
+      });
+
+      // Sélection de la case anglaise à gauche
+      leftCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          if (card.classList.contains("matched")) return;
+          leftCards.forEach((c) => c.classList.remove("selected"));
+          card.classList.add("selected");
+          selectedEn = card.dataset.en;
+        });
+      });
+
+      // Association avec la case à droite (vert si juste, rouge si faux)
+      rightBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!selectedEn || btn.classList.contains("matched")) return;
+          const expectedPair = pairs.find((p) => p.en === selectedEn);
+          const expectedTr = getTranslationForCurrentLang(expectedPair);
+          const leftCard = Array.from(leftCards).find((c) => c.dataset.en === selectedEn);
+
+          if (expectedPair && expectedTr === btn.dataset.tr) {
+            btn.classList.add("matched");
+            if (leftCard) {
+              leftCard.classList.remove("selected");
+              leftCard.classList.add("matched");
+            }
+            selectedEn = null;
+            matchedCount++;
+
+            if (matchedCount === pairs.length) {
+              state.slideAnswered = true;
+              setNextButtonState(true, nextLabel);
+              state.xp += 12;
+              updateHud();
+              saveProgressToServer();
+              renderFeedback(fb, true, `✅ Excellent travail d'association, ${state.studentName} ! +12 XP`);
+            }
+          } else {
+            btn.classList.add("wrong");
+            if (leftCard) leftCard.classList.add("wrong");
+            if (!hadError) {
+              hadError = true;
+              recordMistakeForEndOfLesson(currentExercise);
+            }
+            renderFeedback(
+              fb,
+              false,
+              `❌ « ${selectedEn} » ne correspond pas à « ${btn.dataset.tr} ». Réessaie !`
+            );
+            setTimeout(() => {
+              btn.classList.remove("wrong");
+              if (leftCard) leftCard.classList.remove("wrong");
+            }, 650);
+          }
+        });
+      });
+      return;
+    }
+
+    // === TYPE 4 : ÉCOUTE ET CHOISIS (DESIGN ENCADRÉ + BOUTON VALIDER) ===
+    if (currentExercise.type === "listen_choose") {
+      setNextButtonState(false, nextLabel);
+      const target = currentExercise.target;
+
+      hintBox.classList.remove("hidden");
+      hintBtn.onclick = () => {
+        state.usedHint = true;
+        speak(target.en, true);
+        hintContent.textContent = `💡 Indice de ${state.avatar.name} : Écoute bien la prononciation lente qui vient d'être jouée !`;
+        hintContent.classList.remove("hidden");
+      };
+
+      stage.innerHTML = `
+        <h3 style="text-align:center">Écoute attentivement et choisis le bon mot !</h3>
+        <div style="text-align:center;margin:16px 0;">
+          <button type="button" id="btn-play-target-audio" class="fg-cta-btn" style="border-radius:999px;padding:14px 28px;">
+            🔊 Écouter la voix de ${state.avatar.name}
+          </button>
+        </div>
+        <div id="listen-framed-box"></div>
+      `;
+
+      document.getElementById("btn-play-target-audio").addEventListener("click", () => speak(target.en));
+      setTimeout(() => speak(target.en), 250);
+
+      renderFramedMcqExercise({
+        container: document.getElementById("listen-framed-box"),
+        optionsList: currentExercise.options,
+        correctAnswer: target.en,
+        onValidated: (isCorrect, chosen) => {
+          state.slideAnswered = true;
+          setNextButtonState(true, nextLabel);
+
+          if (isCorrect) {
+            state.xp += 10;
+            updateHud();
+            saveProgressToServer();
+            renderFeedback(fb, true, `✅ Parfait ! Tu as bien reconnu « ${target.en} » (${getTranslationForCurrentLang(target)}). +10 XP`);
+          } else {
+            recordMistakeForEndOfLesson(currentExercise);
+            renderFeedback(
+              fb,
+              false,
+              `❌ Tu as choisi « ${chosen} », mais le mot prononcé était « ${target.en} » (${getTranslationForCurrentLang(target)}). Nous le referons à la fin !`
+            );
+          }
+        }
+      });
+      return;
+    }
+
+    // === TYPE 5 : INTRUS LOGIQUE (DESIGN ENCADRÉ + BOUTON VALIDER) ===
+    if (currentExercise.type === "odd_one_out") {
+      setNextButtonState(false, nextLabel);
+      const odd = currentExercise.data;
+      const qText = state.lang === "ar" ? (odd.question_ar || odd.question_fr) : odd.question_fr;
+      const hintText = state.lang === "ar" ? (odd.hint_ar || odd.hint_fr) : odd.hint_fr;
+      const explText = state.lang === "ar" ? (odd.explanation_ar || odd.explanation_fr) : odd.explanation_fr;
+
+      hintBox.classList.remove("hidden");
+      hintBtn.onclick = () => {
+        state.usedHint = true;
+        hintContent.textContent = `💡 Indice de ${state.avatar.name} : ${hintText}`;
+        hintContent.classList.remove("hidden");
+      };
+
+      stage.innerHTML = `
+        <h3 style="text-align:center">${qText}</h3>
+        <div id="odd-framed-box"></div>
+      `;
+
+      renderFramedMcqExercise({
+        container: document.getElementById("odd-framed-box"),
+        optionsList: odd.items,
+        correctAnswer: odd.answer,
+        onValidated: (isCorrect, chosen) => {
+          state.slideAnswered = true;
+          setNextButtonState(true, nextLabel);
+
+          if (isCorrect) {
+            state.xp += 12;
+            updateHud();
+            saveProgressToServer();
+            renderFeedback(fb, true, `✅ Bravo, quel esprit logique ! +12 XP`, explText);
+          } else {
+            recordMistakeForEndOfLesson(currentExercise);
+            renderFeedback(
+              fb,
+              false,
+              `❌ « ${chosen} » fait bien partie du groupe. L'intrus était « ${odd.answer} ». Nous la reverrons à la fin !`,
+              explText
+            );
+          }
+        }
+      });
+      return;
+    }
+
+    // === TYPE 6 : RÈGLE DE GRAMMAIRE (AVATAR DYNAMIQUE LINA OU SAMI + PHRASE SOULIGNÉE TRADUISIBLE) ===
+    if (currentExercise.type === "grammar_rule") {
+      setNextButtonState(true, nextLabel);
+      const isBoy = state.avatar && state.avatar.id === "boy_smile";
+      const teacherImg = isBoy ? "assets/avatar_sami.png" : "assets/grammar_teacher_lina.png";
+      const trExample = state.lang === "ar"
+        ? (currentExercise.rule.exampleAr || currentExercise.rule.exampleFr)
+        : currentExercise.rule.exampleFr;
+
+      stage.innerHTML = `
+        <h3 style="text-align:center">${currentExercise.rule.title}</h3>
+        <div class="grammar-layout">
+          <img src="${teacherImg}" alt="${state.avatar.name}" class="grammar-avatar-full" style="border-radius:18px;object-fit:cover;" />
+          <div>
+            <div class="grammar-bubble-box">
+              <p>${currentExercise.rule.text}</p>
+              <p style="margin-top:8px">
+                <strong>Exemple avec ${state.avatar.name} :</strong><br/>
+                ${renderClickableEnglish(currentExercise.rule.exampleEn, trExample)}
+              </p>
+            </div>
+            <div class="chalkboard-card">${currentExercise.rule.board}</div>
+            <button type="button" id="btn-listen-avatar" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer">
+              🔊 Écouter ${state.avatar.name}
+            </button>
+          </div>
+        </div>
+      `;
+      bindClickablePhrases(stage);
+      document.getElementById("btn-listen-avatar").addEventListener("click", () => speak(currentExercise.rule.exampleEn));
+      return;
+    }
+
+    // === TYPE 7 : CONSTRUCTION DE PHRASE ===
+    if (currentExercise.type === "word_order") {
+      setNextButtonState(false, nextLabel);
+      const gb = currentExercise.builder;
+      const expectedWords = gb.answer.split(" ");
+      const promptTarget = state.lang === "ar" ? (gb.promptAr || gb.promptFr) : gb.promptFr;
+      let built = [];
+
+      hintBox.classList.remove("hidden");
+      hintBtn.onclick = () => {
+        state.usedHint = true;
+        hintContent.textContent = `💡 Indice de ${state.avatar.name} : ${gb.hint}`;
+        hintContent.classList.remove("hidden");
+      };
+
+      const drawSentenceBuilder = () => {
+        const visualHtml = gb.img
+          ? `<img src="${gb.img}" alt="Illustration" style="width:95px;height:95px;object-fit:cover;border-radius:50%;margin:10px auto;display:block;border:2px solid #cbd5e1" />`
+          : `<div style="font-size:3.5rem;text-align:center;margin:8px 0">${gb.emoji || "🧩"}</div>`;
 
         stage.innerHTML = `
-          <div style="text-align:left;padding:2px 4px 10px;">
-            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;color:#64748b;margin-bottom:4px;">
-              ${breadcrumbText}
-            </div>
-            <h2 style="margin:0 0 8px;font-size:1.45rem;font-weight:900;color:#0f172a;">
-              Mes Mots de Vocabulaire
-            </h2>
-            <div id="vocab-listen-status" style="background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:10px;font-size:0.84rem;font-weight:800;">
-              🔊 Écoute chaque mot (0/${totalWords})
-            </div>
+          <h3 style="text-align:center">Construis la phrase !</h3>
+          ${visualHtml}
+          <p style="text-align:center;font-size:0.9rem;color:#475569">Remets les mots dans l'ordre pour dire <strong>"${promptTarget}"</strong> :</p>
+          <div class="slots-row" dir="ltr">
+            ${expectedWords.map((_, pos) => `<span class="slot-box" data-pos="${pos}">${built[pos] || ""}</span>`).join("")}
           </div>
-          <div class="vocab-list-cards" style="gap:10px;">
-            ${pack.vocab
-              .map((w) => {
-                const frTranslation = w.fr || (w.sub && w.sub.includes("•") ? w.sub.split("•")[1].trim() : w.sub || "");
-                return `
-                <div class="vocab-row-card" data-word="${w.en}" style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;cursor:pointer;">
-                  ${
-                    w.img
-                      ? `<img src="${w.img}" alt="${w.en}" class="vocab-row-img" style="width:44px;height:44px;object-fit:contain;border-radius:10px;flex-shrink:0;" />`
-                      : `<div class="vocab-row-emoji" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.85rem;flex-shrink:0;">${w.emoji || "📘"}</div>`
-                  }
-                  <div style="min-width:110px;font-size:1.12rem;font-weight:900;color:#0f172a;">
-                    ${w.en}
-                  </div>
-                  <button type="button" class="vocab-audio-icon-btn" data-audio-word="${w.en}" aria-label="Écouter ${w.en}" style="width:36px;height:36px;border-radius:10px;border:none;background:#2563eb;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;flex-shrink:0;">
-                    🔊
-                  </button>
-                  <div style="font-size:1rem;font-weight:600;color:#334155;">
-                    ${frTranslation}
-                  </div>
-                </div>`;
-              })
+          <div class="word-bank-row" dir="ltr">
+            ${gb.bank
+              .filter((w) => !built.includes(w))
+              .map((w) => `<button type="button" class="word-chip-btn" data-word="${w}">${w}</button>`)
               .join("")}
           </div>
         `;
 
-        refreshListenProgress();
-
-        const markWordHeard = (word, rowEl) => {
-          speak(word);
-          state.listenedWords.add(word);
-          if (rowEl) {
-            rowEl.style.borderColor = "#22c55e";
-            rowEl.style.background = "#f0fdf4";
-            const audioBtn = rowEl.querySelector(".vocab-audio-icon-btn");
-            if (audioBtn) {
-              audioBtn.style.background = "#16a34a";
-              audioBtn.textContent = "✓";
+        stage.querySelectorAll(".word-chip-btn").forEach((b) => {
+          b.addEventListener("click", async () => {
+            if (state.slideAnswered) return;
+            if (built.length < expectedWords.length) {
+              speak(b.dataset.word);
+              built.push(b.dataset.word);
             }
-          }
-          refreshListenProgress();
-        };
+            drawSentenceBuilder();
 
-        stage.querySelectorAll(".vocab-row-card").forEach((row) => {
-          const word = row.dataset.word;
-          row.addEventListener("click", () => markWordHeard(word, row));
-          const btn = row.querySelector(".vocab-audio-icon-btn");
-          if (btn) {
-            btn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              markWordHeard(word, row);
-            });
-          }
-        });
-      } else {
-        setNextButtonState(false, defaultNextLabel);
-
-        const items = pack.vocab;
-        const targetItem = items[(state.slideIdx - 2) % items.length];
-        const distractors = items.filter((it) => it.en !== targetItem.en).slice(0, 2);
-        const options = [targetItem, ...distractors].sort((a, b) => a.en.localeCompare(b.en));
-        const letters = ["A", "B", "C"];
-
-        hintBox.classList.remove("hidden");
-        document.getElementById("btn-ai-hint").onclick = () => {
-          state.usedHint = true;
-          const frHint = targetItem.fr || (targetItem.sub && targetItem.sub.includes("•") ? targetItem.sub.split("•")[1].trim() : targetItem.sub);
-          hintContent.textContent = `💡 Indice : En français, cela signifie « ${frHint} ».`;
-          hintContent.classList.remove("hidden");
-        };
-
-        stage.innerHTML = `
-          <h3 style="text-align:center">Associe l'image au bon mot !</h3>
-          ${
-            targetItem.img
-              ? `<img src="${targetItem.img}" alt="Illustration" class="mcq-hero-img" />`
-              : `<div class="mcq-hero-emoji">${targetItem.emoji || "🌟"}</div>`
-          }
-          ${options
-            .map(
-              (o, i) => `
-              <button type="button" class="mcq-option-row" data-word="${o.en}">
-                <span class="mcq-option-left">
-                  <span class="letter-circle">${letters[i]}</span>
-                  ${
-                    o.img
-                      ? `<img src="${o.img}" alt="${o.en}" class="mini-opt-thumb" />`
-                      : `<span>${o.emoji || "📘"}</span>`
-                  }
-                  <span>${o.en}</span>
-                </span>
-                <span>🔊</span>
-              </button>`
-            )
-            .join("")}
-        `;
-
-        stage.querySelectorAll(".mcq-option-row").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const chosen = btn.dataset.word;
-            speak(chosen);
-            stage.querySelectorAll(".mcq-option-row").forEach((b) => (b.disabled = true));
-            state.slideAnswered = true;
-            setNextButtonState(true, defaultNextLabel);
-
-            if (chosen === targetItem.en) {
-              btn.classList.add("ok");
-              state.xp += 10;
-              updateHud();
-              saveProgressToServer();
-              renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
-            } else {
-              btn.classList.add("wrong");
-              if (!state.mistakeSlides.includes(state.slideIdx)) {
-                state.mistakeSlides.push(state.slideIdx);
+            if (built.length === expectedWords.length) {
+              state.slideAnswered = true;
+              setNextButtonState(true, nextLabel);
+              const candidate = built.join(" ");
+              if (candidate === gb.answer) {
+                state.xp += 10;
+                updateHud();
+                saveProgressToServer();
+                renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+                speak(gb.answer);
+              } else {
+                recordMistakeForEndOfLesson(currentExercise);
+                const aiRes = await evaluateAnswerWithAI(
+                  `Construire la phrase anglaise pour : ${promptTarget}`,
+                  candidate,
+                  gb.answer,
+                  `L'ordre exact est : « ${gb.answer} ». Nous la referons à la fin de la leçon !`
+                );
+                renderFeedback(
+                  fb,
+                  false,
+                  `❌ Pas tout à fait ! La phrase correcte est « ${gb.answer} ». Nous la reverrons à la fin !`,
+                  aiRes.explanation,
+                  aiRes.visual_schema
+                );
               }
-              renderFeedback(fb, false, "❌ Ce n'est pas le bon mot ! Le coach IA t'explique...");
-              const aiRes = await evaluateAnswerWithAI(
-                "Associer l'image au bon mot anglais",
-                chosen,
-                targetItem.en,
-                `La bonne réponse est « ${targetItem.en} » (${targetItem.fr || targetItem.sub}).`
-              );
-              renderFeedback(
-                fb,
-                false,
-                `❌ Ce n'est pas « ${chosen} » (c'est « ${targetItem.en} »). Nous le reverrons ensemble !`,
-                aiRes.explanation,
-                aiRes.visual_schema
-              );
             }
           });
         });
-      }
-      return;
-    }
 
-    if (state.skill === "grammar") {
-      if (state.slideIdx === 1) {
-        setNextButtonState(true, "Continuer →");
-        const teacherImg = state.gender === "boy" ? "assets/avatar_sami.png" : "assets/grammar_teacher_lina.png";
-        stage.innerHTML = `
-          <h3 style="text-align:center">${pack.grammarRule.title}</h3>
-          <div class="grammar-layout">
-            <img src="${teacherImg}" alt="Avatar" class="grammar-avatar-full" />
-            <div>
-              <div class="grammar-bubble-box">
-                <p>${pack.grammarRule.text}</p>
-                <p style="margin-top:8px"><strong>Exemple :</strong><br/><strong>${pack.grammarRule.exampleEn}</strong><br/><small>(${pack.grammarRule.exampleFr})</small></p>
-              </div>
-              <div class="chalkboard-card">${pack.grammarRule.board}</div>
-              <button type="button" id="btn-listen-avatar" style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer">
-                🔊 Écouter l'avatar
-              </button>
-            </div>
-          </div>
-        `;
-        document.getElementById("btn-listen-avatar").addEventListener("click", () => speak(pack.grammarRule.exampleEn));
-      } else {
-        setNextButtonState(false, defaultNextLabel);
-
-        const gb = pack.grammarBuilder;
-        const expectedWords = gb.answer.split(" ");
-        let built = [];
-
-        hintBox.classList.remove("hidden");
-        document.getElementById("btn-ai-hint").onclick = () => {
-          state.usedHint = true;
-          hintContent.textContent = `💡 Indice : ${gb.hint}`;
-          hintContent.classList.remove("hidden");
-        };
-
-        const drawSentenceBuilder = () => {
-          const visualHtml = gb.img
-            ? `<img src="${gb.img}" alt="Illustration" style="width:95px;height:95px;object-fit:cover;border-radius:50%;margin:10px auto;display:block;border:2px solid #cbd5e1" />`
-            : `<div style="font-size:3.5rem;text-align:center;margin:8px 0">${gb.emoji || "🧩"}</div>`;
-
-          stage.innerHTML = `
-            <h3 style="text-align:center">Construis la phrase !</h3>
-            ${visualHtml}
-            <p style="text-align:center;font-size:0.9rem;color:#475569">Complète pour dire <strong>"${gb.promptFr}"</strong> :</p>
-            <div class="slots-row">
-              ${expectedWords.map((_, pos) => `<span class="slot-box" data-pos="${pos}">${built[pos] || ""}</span>`).join("")}
-            </div>
-            <div class="word-bank-row">
-              ${gb.bank
-                .filter((w) => !built.includes(w))
-                .map((w) => `<button type="button" class="word-chip-btn" data-word="${w}">${w}</button>`)
-                .join("")}
-            </div>
-          `;
-
-          stage.querySelectorAll(".word-chip-btn").forEach((b) => {
-            b.addEventListener("click", async () => {
-              if (state.slideAnswered) return;
-              if (built.length < expectedWords.length) {
-                speak(b.dataset.word);
-                built.push(b.dataset.word);
-              }
+        stage.querySelectorAll(".slot-box").forEach((s) => {
+          s.addEventListener("click", () => {
+            if (state.slideAnswered) return;
+            const p = Number(s.dataset.pos);
+            if (built[p]) {
+              built.splice(p, 1);
               drawSentenceBuilder();
-
-              if (built.length === expectedWords.length) {
-                state.slideAnswered = true;
-                setNextButtonState(true, defaultNextLabel);
-                const candidate = built.join(" ");
-                if (candidate === gb.answer) {
-                  state.xp += 10;
-                  updateHud();
-                  saveProgressToServer();
-                  renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
-                  speak(gb.answer);
-                } else {
-                  if (!state.mistakeSlides.includes(state.slideIdx)) {
-                    state.mistakeSlides.push(state.slideIdx);
-                  }
-                  const aiRes = await evaluateAnswerWithAI(
-                    `Construire la phrase anglaise pour : ${gb.promptFr}`,
-                    candidate,
-                    gb.answer,
-                    `L'ordre exact est : « ${gb.answer} ».`
-                  );
-                  renderFeedback(
-                    fb,
-                    false,
-                    `❌ Pas tout à fait ! La phrase correcte est « ${gb.answer} ».`,
-                    aiRes.explanation,
-                    aiRes.visual_schema
-                  );
-                }
-              }
-            });
+            }
           });
-
-          stage.querySelectorAll(".slot-box").forEach((s) => {
-            s.addEventListener("click", () => {
-              if (state.slideAnswered) return;
-              const p = Number(s.dataset.pos);
-              if (built[p]) {
-                built.splice(p, 1);
-                drawSentenceBuilder();
-              }
-            });
-          });
-        };
-        drawSentenceBuilder();
-      }
+        });
+      };
+      drawSentenceBuilder();
       return;
     }
 
-    setNextButtonState(false, defaultNextLabel);
-
-    const rawPhrase = pack.speaking[state.slideIdx - 1] || pack.speaking[0];
-    const phrase = rawPhrase.replace("Lina", state.studentName || "Lina");
+    // === TYPE 8 : EXPRESSION ORALE AVEC TRADUCTION AU CLIC ===
+    setNextButtonState(false, nextLabel);
+    const phrase = currentExercise.phraseEn;
+    const translation = state.lang === "ar" ? currentExercise.phraseAr : currentExercise.phraseFr;
 
     stage.innerHTML = `
       <div style="text-align:center;padding:12px 0">
         <p class="level-subtitle">EXPRESSION ORALE</p>
-        <h2 style="margin:14px 0;color:#1d4ed8">${phrase}</h2>
-        <p style="font-size:0.86rem;color:#475569;margin-bottom:10px;">Clique sur le micro pour répondre et débloquer Suivant.</p>
+        <div style="margin:14px 0;">
+          ${renderClickableEnglish(phrase, translation, "font-size:1.5rem;font-weight:900;")}
+        </div>
+        <p style="font-size:0.86rem;color:#475569;margin-bottom:12px;">Clique sur le micro pour répéter à voix haute.</p>
         <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
-          <button type="button" id="btn-listen-phrase" style="background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer">🔊 Écouter la phrase</button>
+          <button type="button" id="btn-listen-phrase" style="background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer">🔊 Écouter ${state.avatar.name}</button>
           <button type="button" id="btn-mic-speak" style="background:#ef4444;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer">🎤 Répéter la phrase</button>
         </div>
         <div id="speech-words-alignment" style="margin-top:12px;font-size:1.1rem"></div>
       </div>
     `;
 
+    bindClickablePhrases(stage);
     document.getElementById("btn-listen-phrase").addEventListener("click", () => speak(phrase));
 
     const micBtn = document.getElementById("btn-mic-speak");
@@ -1571,14 +2056,14 @@
     micBtn.addEventListener("click", async () => {
       if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
         state.mediaRecorder.stop();
-        micBtn.textContent = "Analyse vocale IA en cours... ⏳";
+        micBtn.textContent = "Analyse vocale en cours... ⏳";
         return;
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         speak(phrase);
         state.slideAnswered = true;
-        setNextButtonState(true, defaultNextLabel);
+        setNextButtonState(true, nextLabel);
         state.xp += 10;
         updateHud();
         saveProgressToServer();
@@ -1599,7 +2084,7 @@
         recorder.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
           state.slideAnswered = true;
-          setNextButtonState(true, defaultNextLabel);
+          setNextButtonState(true, nextLabel);
 
           const blob = new Blob(state.audioChunks, { type: "audio/webm" });
           const formData = new FormData();
@@ -1625,6 +2110,7 @@
               saveProgressToServer();
               renderFeedback(fb, true, aiData.feedback, aiData.explanation);
             } else {
+              recordMistakeForEndOfLesson(currentExercise);
               renderFeedback(fb, false, aiData.feedback, aiData.explanation);
             }
           } catch {
@@ -1642,10 +2128,207 @@
       } catch {
         speak(phrase);
         state.slideAnswered = true;
-        setNextButtonState(true, defaultNextLabel);
+        setNextButtonState(true, nextLabel);
         renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
       }
     });
+  }
+
+  // === TEST DE FIN DES 3 CHAPITRES ===
+  async function openLevelAssessmentModal() {
+    const existing = document.getElementById("level-assessment-modal");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "level-assessment-modal";
+    overlay.className = "modal-overlay";
+
+    const card = document.createElement("div");
+    card.className = "modal-card";
+    card.style.maxWidth = "520px";
+    card.innerHTML = `<div style="text-align:center;padding:24px;font-weight:800;">🌟 ${state.avatar.name} prépare ton défi personnalisé sur les 3 chapitres...</div>`;
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    let testData = null;
+    try {
+      const res = await fetch(`${API_BASE}/api/ai/level-test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          completed_level: state.activeLevelNum,
+          age: state.studentAge || 8,
+          language: state.lang
+        })
+      });
+      if (res.ok) testData = await res.json();
+    } catch {}
+
+    if (!testData || !Array.isArray(testData.questions) || testData.questions.length === 0) {
+      testData = {
+        title: "Défi Final des 3 Chapitres 🌟",
+        pass_score: 4,
+        questions: [
+          {
+            id: 1,
+            prompt: "Comment dit-on « Bonjour » le matin en anglais ?",
+            english_sentence: "Good morning!",
+            translation: state.lang === "ar" ? "صباح الخير!" : "Bonjour (le matin) !",
+            options: [
+              { en: "Good morning", tr: state.lang === "ar" ? "صباح الخير" : "Bonjour (matin)" },
+              { en: "Goodbye", tr: state.lang === "ar" ? "إلى اللقاء" : "Au revoir" },
+              { en: "Thank you", tr: state.lang === "ar" ? "شكراً لك" : "Merci" }
+            ],
+            answer: "Good morning",
+            hint: "On utilise le mot 'morning' qui signifie matin.",
+            explanation: "« Good morning » sert à saluer le matin."
+          },
+          {
+            id: 2,
+            prompt: "Quel mot désigne un animal domestique qui aboie ?",
+            options: [
+              { en: "Dog", tr: state.lang === "ar" ? "كلب" : "Chien" },
+              { en: "Book", tr: state.lang === "ar" ? "كتاب" : "Livre" },
+              { en: "Sun", tr: state.lang === "ar" ? "شمس" : "Soleil" }
+            ],
+            answer: "Dog",
+            hint: "Ce mot commence par D et a 3 lettres.",
+            explanation: "« Dog » signifie chien."
+          },
+          {
+            id: 3,
+            prompt: "Complète la phrase : « She ___ my mother. »",
+            english_sentence: "She is my mother.",
+            translation: state.lang === "ar" ? "هي أمي." : "Elle est ma mère.",
+            options: [
+              { en: "is", tr: state.lang === "ar" ? "تكون" : "est" },
+              { en: "are", tr: state.lang === "ar" ? "يكونون" : "sont" },
+              { en: "am", tr: state.lang === "ar" ? "أكون" : "suis" }
+            ],
+            answer: "is",
+            hint: "Avec 'She', on utilise la 3e personne du singulier du verbe être.",
+            explanation: "On dit toujours « She is »."
+          },
+          {
+            id: 4,
+            prompt: "Quel jour de la semaine vient après Tuesday ?",
+            options: [
+              { en: "Wednesday", tr: state.lang === "ar" ? "الأربعاء" : "Mercredi" },
+              { en: "Monday", tr: state.lang === "ar" ? "الإثنين" : "Lundi" },
+              { en: "Sunday", tr: state.lang === "ar" ? "الأحد" : "Dimanche" }
+            ],
+            answer: "Wednesday",
+            hint: "C'est le milieu de la semaine (mercredi).",
+            explanation: "L'ordre est Monday, Tuesday, Wednesday."
+          },
+          {
+            id: 5,
+            prompt: "Comment exprimer que tu aimes les pommes ?",
+            english_sentence: "I like apples.",
+            translation: state.lang === "ar" ? "أنا أحب التفاح." : "J'aime les pommes.",
+            options: [
+              { en: "I like apples", tr: state.lang === "ar" ? "أنا أحب التفاح" : "J'aime les pommes" },
+              { en: "I don't like apples", tr: state.lang === "ar" ? "أنا لا أحب التفاح" : "Je n'aime pas les pommes" },
+              { en: "Open your book", tr: state.lang === "ar" ? "افتح كتابك" : "Ouvre ton livre" }
+            ],
+            answer: "I like apples",
+            hint: "Utilise le verbe 'like'.",
+            explanation: "« I like apples » signifie « J'aime les pommes »."
+          }
+        ]
+      };
+    }
+
+    let qIdx = 0;
+    let score = 0;
+
+    const renderQuestion = () => {
+      if (qIdx >= testData.questions.length) {
+        const passed = score >= (testData.pass_score || 4);
+        if (passed) {
+          state.activeLevelNum = Math.min(3, state.activeLevelNum + 1);
+          state.completedLessons.clear();
+          state.unlockedLessons = new Set(["1.1"]);
+          state.xp += 50;
+          state.rewards += 5;
+          persistLessonProgress();
+          updateHud();
+          saveProgressToServer();
+          renderChapters();
+        }
+        card.innerHTML = `
+          <div style="text-align:center;padding:12px;">
+            <div style="font-size:3rem;margin-bottom:8px;">${passed ? "🏆" : "💪"}</div>
+            <h2 style="margin-bottom:8px;">${passed ? "Félicitations ! Parcours validé !" : "Presque réussi !"}</h2>
+            <p style="font-size:1rem;color:#334155;margin-bottom:16px;">
+              Score obtenu : <strong>${score} / ${testData.questions.length}</strong><br/>
+              ${
+                passed
+                  ? `${state.avatar.name} a débloqué la nouvelle étape de ton aventure avec de nouveaux décors !`
+                  : "Révise encore un petit peu tes chapitres et retente le défi !"
+              }
+            </p>
+            <button type="button" id="btn-close-level-result" class="save-cta">Continuer →</button>
+          </div>
+        `;
+        document.getElementById("btn-close-level-result").addEventListener("click", () => overlay.remove());
+        return;
+      }
+
+      const q = testData.questions[qIdx];
+      card.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <div class="palace-modal-tag">Question ${qIdx + 1} / ${testData.questions.length}</div>
+            <h3>${testData.title}</h3>
+          </div>
+          <button type="button" class="close-btn" id="btn-close-test">✕</button>
+        </div>
+        <p style="font-weight:800;font-size:1rem;margin-bottom:8px;">${q.prompt}</p>
+        ${q.english_sentence ? `<div style="margin-bottom:10px;">${renderClickableEnglish(q.english_sentence, q.translation || "")}</div>` : ""}
+        <div id="test-options-list"></div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-test-hint" class="ai-hint-btn">💡 Indice de ${state.avatar.name}</button>
+          <p id="test-hint-txt" class="ai-hint-content hidden">${q.hint || ""}</p>
+        </div>
+        <div id="test-fb" class="hidden" style="margin-top:10px;"></div>
+        <button type="button" id="btn-test-next" class="save-cta hidden" style="margin-top:10px;">Question suivante →</button>
+      `;
+
+      bindClickablePhrases(card);
+      document.getElementById("btn-close-test").addEventListener("click", () => overlay.remove());
+      document.getElementById("btn-test-hint").addEventListener("click", () => {
+        document.getElementById("test-hint-txt").classList.remove("hidden");
+      });
+
+      const fbEl = document.getElementById("test-fb");
+      const nextEl = document.getElementById("btn-test-next");
+
+      renderFramedMcqExercise({
+        container: document.getElementById("test-options-list"),
+        optionsList: q.options,
+        correctAnswer: q.answer,
+        onValidated: (isCorrect) => {
+          fbEl.classList.remove("hidden");
+          nextEl.classList.remove("hidden");
+          if (isCorrect) {
+            score++;
+            fbEl.className = "feedback-banner";
+            fbEl.textContent = `✅ Bonne réponse ! ${q.explanation || ""}`;
+          } else {
+            fbEl.className = "feedback-banner error";
+            fbEl.textContent = `❌ La bonne réponse était « ${q.answer} ». ${q.explanation || ""}`;
+          }
+        }
+      });
+
+      nextEl.addEventListener("click", () => {
+        qIdx++;
+        renderQuestion();
+      });
+    };
+
+    renderQuestion();
   }
 
   function openPublicPage(pageId) {
@@ -2086,12 +2769,15 @@
   document.getElementById("link-to-register").addEventListener("click", () => openPublicPage("inscription"));
 
   function applyLanguage(lang) {
-    state.lang = lang;
-    const dict = I18N[lang];
-    document.documentElement.lang = lang;
+    state.lang = lang || "fr";
+    localStorage.setItem("funglish_lang", state.lang);
+    const dict = I18N[state.lang] || I18N.fr;
+    document.documentElement.lang = state.lang;
     document.documentElement.dir = dict.dir;
-    document.getElementById("public-lang-select").value = lang;
-    document.getElementById("field-lang").value = lang;
+    const pubSel = document.getElementById("public-lang-select");
+    if (pubSel) pubSel.value = state.lang;
+    const fieldSel = document.getElementById("field-lang");
+    if (fieldSel) fieldSel.value = state.lang;
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
@@ -2101,52 +2787,50 @@
       const k = el.getAttribute("data-i18n-ph");
       if (dict[k]) el.setAttribute("placeholder", dict[k]);
     });
+
     updateHud();
     renderChapters();
+
+    const lessonScreen = document.getElementById("screen-lesson");
+    if (lessonScreen && !lessonScreen.classList.contains("hidden") && state.lessonQueue.length > 0) {
+      renderSlide();
+    }
   }
 
   document.getElementById("btn-exit-dashboard").addEventListener("click", () => openPublicPage("home"));
-  document.getElementById("btn-back-chapters").addEventListener("click", () => showScreen("screen-chapters"));
+  document.getElementById("btn-back-chapters").addEventListener("click", () => {
+    renderChapters();
+    showScreen("screen-chapters");
+  });
   document.getElementById("btn-back-city").addEventListener("click", () => openChapterCity(state.activeChapterNum, state.activeLevelNum));
   document.getElementById("btn-back-intro").addEventListener("click", () => showScreen("screen-intro"));
   document.getElementById("btn-audio-hint").addEventListener("click", () => {
     if (state.activeLesson) speak(state.activeLesson.title.replace(/^\d+\.\d+\s*/, ""));
   });
 
-  document.getElementById("btn-start-slides").addEventListener("click", () => {
-    state.skill = "vocabulary";
-    state.slideIdx = 1;
-    state.mistakeSlides = [];
+  document.getElementById("btn-start-slides").addEventListener("click", async () => {
+    const startBtn = document.getElementById("btn-start-slides");
+    const prevTxt = startBtn.textContent;
+    startBtn.textContent = `${state.avatar.name} prépare ta leçon... ✨`;
+    startBtn.disabled = true;
+
+    const aiPack = await fetchAILessonPack(state.activeLesson);
+    state.lessonQueue = buildLessonExercises(state.activeLesson, aiPack);
+    state.queueCursor = 0;
+
+    startBtn.textContent = prevTxt;
+    startBtn.disabled = false;
+
     renderSlide();
     showScreen("screen-lesson");
-  });
-
-  document.querySelectorAll(".skill-pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      state.skill = pill.dataset.skill;
-      state.slideIdx = 1;
-      state.mistakeSlides = [];
-      renderSlide();
-    });
   });
 
   document.getElementById("btn-next-slide").addEventListener("click", () => {
     const nextBtn = document.getElementById("btn-next-slide");
     if (nextBtn && nextBtn.disabled) return;
 
-    if (state.slideIdx < 5) {
-      state.slideIdx++;
-      renderSlide();
-    } else if (state.mistakeSlides.length > 0) {
-      state.slideIdx = state.mistakeSlides.shift();
-      renderSlide();
-    } else if (state.skill === "vocabulary") {
-      state.skill = "grammar";
-      state.slideIdx = 1;
-      renderSlide();
-    } else if (state.skill === "grammar") {
-      state.skill = "speaking";
-      state.slideIdx = 1;
+    if (state.queueCursor + 1 < state.lessonQueue.length) {
+      state.queueCursor++;
       renderSlide();
     } else {
       const currentChapter = CHAPTERS_DATA.find((c) => c.number === state.activeChapterNum) || CHAPTERS_DATA[0];
@@ -2170,7 +2854,16 @@
       updateHud();
       saveProgressToServer();
       renderChapters();
-      openChapterCity(state.activeChapterNum, state.activeLevelNum);
+
+      const allChaptersDone = CHAPTERS_DATA.every((ch) =>
+        ch.lessons.every((l) => state.completedLessons.has(l.id))
+      );
+      if (allChaptersDone) {
+        showScreen("screen-chapters");
+        openLevelAssessmentModal();
+      } else {
+        openChapterCity(state.activeChapterNum, state.activeLevelNum);
+      }
     }
   });
 
@@ -2180,6 +2873,9 @@
 
   document.getElementById("btn-profile").addEventListener("click", () => {
     document.getElementById("field-name").value = state.studentName;
+    const fieldLangEl = document.getElementById("field-lang");
+    if (fieldLangEl) fieldLangEl.value = state.lang;
+
     const picker = document.getElementById("avatar-choices");
     picker.innerHTML = AVATARS.map(
       (av) => `
@@ -2194,6 +2890,7 @@
         picker.querySelectorAll(".avatar-option").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         state.avatar = AVATARS.find((a) => a.id === btn.dataset.avId);
+        state.gender = state.avatar.id === "boy_smile" ? "boy" : "girl";
       });
     });
 
@@ -2216,12 +2913,13 @@
       document.querySelectorAll(".univ-choice").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.gender = btn.dataset.gender;
+      state.avatar = state.gender === "boy" ? AVATARS[1] : AVATARS[0];
     });
   });
 
   document.getElementById("profile-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.studentName = document.getElementById("field-name").value.trim() || "Lina";
+    state.studentName = document.getElementById("field-name").value.trim() || state.avatar.name;
     const chosenLang = document.getElementById("field-lang").value;
     document.getElementById("profile-modal").classList.add("hidden");
     applyLanguage(chosenLang);
@@ -2233,9 +2931,8 @@
   if (state.currentUser) {
     hydrateUserSession(state.currentUser);
   }
+  applyLanguage(state.lang);
   updateHeaderAuthButtons();
-  updateHud();
-  renderChapters();
   hideUnwantedLessonBars();
 
   if (verifiedEmail) {
