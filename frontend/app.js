@@ -33,7 +33,7 @@
     ch3: `<img src="assets/ch3_banner.png" alt="Family & Animals" style="width:100%;height:100%;object-fit:cover;display:block;" />`
   };
 
-  // Correspondance des 9 photos envoyées (triées en ordre inverse : N3 C1..C3, N2 C1..C3, N1 C1..C3)
+  // Correspondance exacte des 9 images (.jpeg) par niveau et chapitre
   const CHAPTER_BACKGROUNDS_BY_LEVEL = {
     1: {
       1: "assets/WhatsApp Image 2026-12-12 at 00.08.12.jpeg",
@@ -52,11 +52,38 @@
     }
   };
 
+  const PALACE_CHALLENGES_BY_LEVEL = {
+    1: {
+      badge: "Palais Défi 👑",
+      title: "Le Palais des Mots Magiques",
+      question: "Comment dit-on « Bonjour » en anglais ?",
+      options: ["Hello", "Goodbye", "Blue"],
+      answer: "Hello",
+      xp: 25
+    },
+    2: {
+      badge: "Palais Défi 👑",
+      title: "Le Palais de la Ville Animée",
+      question: "Quelle phrase est correcte pour dire « J'aime l'école » ?",
+      options: ["I like school.", "She liking school.", "We is school."],
+      answer: "I like school.",
+      xp: 35
+    },
+    3: {
+      badge: "Palais Défi 👑",
+      title: "Le Palais des Grands Explorateurs",
+      question: "Complète : « Yesterday, we ___ to the park. »",
+      options: ["went", "go", "going"],
+      answer: "went",
+      xp: 50
+    }
+  };
+
   const CHAPTERS_DATA = [
     {
       number: 1,
       level: 1,
-      title: "Greetings, Numbers & Colors",
+      title: "Greetings & Alphabet",
       unlocked: true,
       lessonsCount: 3,
       progressPercent: 0,
@@ -71,10 +98,10 @@
           desc: "Apprends à prononcer les lettres de l'alphabet de A à Z et à compter de 1 à 10 en anglais !",
           houseImg: "assets/lessons/lesson_1_1.svg",
           fallbackImg: "assets/lesson_1_1.png",
-          activePos: "bottom: 24px; right: 16px;",
-          lockedPos: "bottom: 36px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "bottom: 58px; left: 36%;"
+          activePos: "bottom: 18px; right: 16px;",
+          lockedPos: "bottom: 18px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "bottom: 34px; right: 215px;"
         },
         {
           id: "1.2",
@@ -84,10 +111,10 @@
           desc: "Apprends à saluer tes amis le matin, dire merci et au revoir en anglais !",
           houseImg: "assets/lessons/lesson_1_2.svg",
           fallbackImg: "assets/ch1_banner.png",
-          activePos: "top: 250px; left: 16px;",
-          lockedPos: "top: 325px; left: 18px;",
-          pointClass: "point-right",
-          avatarPos: "top: 315px; right: 34%;"
+          activePos: "bottom: 175px; left: 16px;",
+          lockedPos: "bottom: 175px; left: 16px;",
+          pointClass: "point-left",
+          avatarPos: "bottom: 195px; left: 205px;"
         },
         {
           id: "1.3",
@@ -97,10 +124,10 @@
           desc: "Découvre la maison arc-en-ciel des couleurs (Red, Blue, Yellow, Green) et des formes !",
           houseImg: "assets/lessons/lesson_1_3.svg",
           fallbackImg: "assets/vocab_sun.png",
-          activePos: "top: 90px; right: 16px;",
-          lockedPos: "top: 215px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "top: 155px; left: 36%;"
+          activePos: "top: 92px; right: 16px;",
+          lockedPos: "top: 92px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "top: 112px; right: 215px;"
         }
       ]
     },
@@ -122,10 +149,10 @@
           desc: "Découvre le vocabulaire du cartable : pen, pencil, ruler, eraser et notebook !",
           houseImg: "assets/lessons/lesson_2_1.svg",
           fallbackImg: "assets/vocab_book.png",
-          activePos: "bottom: 24px; right: 16px;",
-          lockedPos: "bottom: 36px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "bottom: 58px; left: 36%;"
+          activePos: "bottom: 18px; right: 16px;",
+          lockedPos: "bottom: 18px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "bottom: 34px; right: 215px;"
         },
         {
           id: "2.2",
@@ -135,10 +162,10 @@
           desc: "Apprends les consignes de la classe : stand up, sit down, open your book, listen !",
           houseImg: "assets/lessons/lesson_2_2.svg",
           fallbackImg: "assets/ch2_banner.png",
-          activePos: "top: 250px; left: 16px;",
-          lockedPos: "top: 325px; left: 18px;",
-          pointClass: "point-right",
-          avatarPos: "top: 315px; right: 34%;"
+          activePos: "bottom: 175px; left: 16px;",
+          lockedPos: "bottom: 175px; left: 16px;",
+          pointClass: "point-left",
+          avatarPos: "bottom: 195px; left: 205px;"
         },
         {
           id: "2.3",
@@ -148,10 +175,10 @@
           desc: "Chante et retiens les 7 jours de la semaine de Monday à Sunday !",
           houseImg: "assets/lessons/lesson_2_3.svg",
           fallbackImg: "assets/ch2_banner.png",
-          activePos: "top: 90px; right: 16px;",
-          lockedPos: "top: 215px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "top: 155px; left: 36%;"
+          activePos: "top: 92px; right: 16px;",
+          lockedPos: "top: 92px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "top: 112px; right: 215px;"
         }
       ]
     },
@@ -173,10 +200,10 @@
           desc: "Présente les membres de ta famille : mother, father, sister, brother, grandma !",
           houseImg: "assets/lessons/lesson_3_1.svg",
           fallbackImg: "assets/ch3_banner.png",
-          activePos: "bottom: 24px; right: 16px;",
-          lockedPos: "bottom: 36px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "bottom: 58px; left: 36%;"
+          activePos: "bottom: 18px; right: 16px;",
+          lockedPos: "bottom: 18px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "bottom: 34px; right: 215px;"
         },
         {
           id: "3.2",
@@ -186,10 +213,10 @@
           desc: "Visite la ferme des animaux : cat, dog, cow, sheep, horse et duck !",
           houseImg: "assets/lessons/lesson_3_2.svg",
           fallbackImg: "assets/vocab_cat.png",
-          activePos: "top: 250px; left: 16px;",
-          lockedPos: "top: 325px; left: 18px;",
-          pointClass: "point-right",
-          avatarPos: "top: 315px; right: 34%;"
+          activePos: "bottom: 175px; left: 16px;",
+          lockedPos: "bottom: 175px; left: 16px;",
+          pointClass: "point-left",
+          avatarPos: "bottom: 195px; left: 205px;"
         },
         {
           id: "3.3",
@@ -199,10 +226,10 @@
           desc: "Exprime tes goûts en anglais avec I like et I don't like !",
           houseImg: "assets/lessons/lesson_3_3.svg",
           fallbackImg: "assets/vocab_apple.png",
-          activePos: "top: 90px; right: 16px;",
-          lockedPos: "top: 215px; right: 18px;",
-          pointClass: "point-left",
-          avatarPos: "top: 155px; left: 36%;"
+          activePos: "top: 92px; right: 16px;",
+          lockedPos: "top: 92px; right: 16px;",
+          pointClass: "point-right",
+          avatarPos: "top: 112px; right: 215px;"
         }
       ]
     }
@@ -211,12 +238,11 @@
   const LESSON_CONTENT = {
     "1.1": {
       vocab: [
-        { img: "assets/vocab_apple.png", en: "Apple", phon: "/ˈæp.əl/", sub: "An apple • Une pomme" },
-        { img: "assets/vocab_boy.png", en: "Boy", phon: "/bɔɪ/", sub: "A boy • Un garçon" },
-        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", sub: "A cat • Un chat" },
-        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", sub: "A dog • Un chien" },
-        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", sub: "A book • Un livre" },
-        { img: "assets/vocab_sun.png", en: "Sun", phon: "/sʌn/", sub: "The sun • Le soleil" }
+        { img: "assets/vocab_boy.png", en: "Boy", phon: "/bɔɪ/", fr: "Un garçon", sub: "A boy • Un garçon" },
+        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", fr: "Un chat", sub: "A cat • Un chat" },
+        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", fr: "Un chien", sub: "A dog • Un chien" },
+        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", fr: "Un livre", sub: "A book • Un livre" },
+        { img: "assets/vocab_sun.png", en: "Sun", phon: "/sʌn/", fr: "Le soleil", sub: "The sun • Le soleil" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : This is...",
@@ -242,11 +268,11 @@
     },
     "1.2": {
       vocab: [
-        { emoji: "👋", en: "Hello", phon: "/həˈləʊ/", sub: "Bonjour • Pour saluer un ami" },
-        { emoji: "🌅", en: "Good morning", phon: "/ɡʊd ˈmɔː.nɪŋ/", sub: "Bonjour • Le matin" },
-        { emoji: "😊", en: "How are you?", phon: "/haʊ ɑː juː/", sub: "Comment vas-tu ?" },
-        { emoji: "🙏", en: "Thank you", phon: "/θæŋk juː/", sub: "Merci • Mot de politesse" },
-        { emoji: "🚪", en: "Goodbye", phon: "/ɡʊdˈbaɪ/", sub: "Au revoir • Quand on part" }
+        { emoji: "👋", en: "Hello", phon: "/həˈləʊ/", fr: "Bonjour", sub: "Bonjour • Pour saluer un ami" },
+        { emoji: "🌅", en: "Good morning", phon: "/ɡʊd ˈmɔː.nɪŋ/", fr: "Bonjour (matin)", sub: "Bonjour • Le matin" },
+        { emoji: "😊", en: "How are you?", phon: "/haʊ ɑː juː/", fr: "Comment vas-tu ?", sub: "Comment vas-tu ?" },
+        { emoji: "🙏", en: "Thank you", phon: "/θæŋk juː/", fr: "Merci", sub: "Merci • Mot de politesse" },
+        { emoji: "🚪", en: "Goodbye", phon: "/ɡʊdˈbaɪ/", fr: "Au revoir", sub: "Au revoir • Quand on part" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Saluer et répondre",
@@ -272,11 +298,11 @@
     },
     "1.3": {
       vocab: [
-        { emoji: "🔴", en: "Red", phon: "/red/", sub: "Rouge • Comme une pomme" },
-        { emoji: "🔵", en: "Blue", phon: "/bluː/", sub: "Bleu • Comme le ciel" },
-        { emoji: "🟡", en: "Yellow", phon: "/ˈjel.əʊ/", sub: "Jaune • Comme le soleil" },
-        { emoji: "🟢", en: "Green", phon: "/ɡriːn/", sub: "Vert • Comme l'herbe" },
-        { emoji: "⭕", en: "Circle", phon: "/ˈsɜː.kəl/", sub: "Un cercle • Forme ronde" }
+        { emoji: "🔴", en: "Red", phon: "/red/", fr: "Rouge", sub: "Rouge • Comme une pomme" },
+        { emoji: "🔵", en: "Blue", phon: "/bluː/", fr: "Bleu", sub: "Bleu • Comme le ciel" },
+        { emoji: "🟡", en: "Yellow", phon: "/ˈjel.əʊ/", fr: "Jaune", sub: "Jaune • Comme le soleil" },
+        { emoji: "🟢", en: "Green", phon: "/ɡriːn/", fr: "Vert", sub: "Vert • Comme l'herbe" },
+        { emoji: "⭕", en: "Circle", phon: "/ˈsɜː.kəl/", fr: "Un cercle", sub: "Un cercle • Forme ronde" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : La couleur avant le nom",
@@ -302,11 +328,11 @@
     },
     "2.1": {
       vocab: [
-        { emoji: "🎒", en: "Schoolbag", phon: "/ˈskuːl.bæɡ/", sub: "Un cartable" },
-        { emoji: "✏️", en: "Pencil", phon: "/ˈpen.səl/", sub: "Un crayon" },
-        { emoji: "🖊️", en: "Pen", phon: "/pen/", sub: "Un stylo" },
-        { emoji: "📏", en: "Ruler", phon: "/ˈruː.lər/", sub: "Une règle" },
-        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", sub: "Un livre" }
+        { emoji: "🎒", en: "Schoolbag", phon: "/ˈskuːl.bæɡ/", fr: "Un cartable", sub: "Un cartable" },
+        { emoji: "✏️", en: "Pencil", phon: "/ˈpen.səl/", fr: "Un crayon", sub: "Un crayon" },
+        { emoji: "🖊️", en: "Pen", phon: "/pen/", fr: "Un stylo", sub: "Un stylo" },
+        { emoji: "📏", en: "Ruler", phon: "/ˈruː.lər/", fr: "Une règle", sub: "Une règle" },
+        { img: "assets/vocab_book.png", en: "Book", phon: "/bʊk/", fr: "Un livre", sub: "Un livre" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : I have a...",
@@ -332,11 +358,11 @@
     },
     "2.2": {
       vocab: [
-        { emoji: "🧍", en: "Stand up", phon: "/stænd ʌp/", sub: "Lève-toi" },
-        { emoji: "🪑", en: "Sit down", phon: "/sɪt daʊn/", sub: "Assieds-toi" },
-        { emoji: "👂", en: "Listen", phon: "/ˈlɪs.ən/", sub: "Écoute" },
-        { emoji: "📖", en: "Open your book", phon: "/ˈəʊ.pən jɔː bʊk/", sub: "Ouvre ton livre" },
-        { emoji: "✋", en: "Raise your hand", phon: "/reɪz jɔː hænd/", sub: "Lève la main" }
+        { emoji: "🧍", en: "Stand up", phon: "/stænd ʌp/", fr: "Lève-toi", sub: "Lève-toi" },
+        { emoji: "🪑", en: "Sit down", phon: "/sɪt daʊn/", fr: "Assieds-toi", sub: "Assieds-toi" },
+        { emoji: "👂", en: "Listen", phon: "/ˈlɪs.ən/", fr: "Écoute", sub: "Écoute" },
+        { emoji: "📖", en: "Open your book", phon: "/ˈəʊ.pən jɔː bʊk/", fr: "Ouvre ton livre", sub: "Ouvre ton livre" },
+        { emoji: "✋", en: "Raise your hand", phon: "/reɪz jɔː hænd/", fr: "Lève la main", sub: "Lève la main" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Les consignes en classe",
@@ -362,11 +388,11 @@
     },
     "2.3": {
       vocab: [
-        { emoji: "📅", en: "Monday", phon: "/ˈmʌn.deɪ/", sub: "Lundi" },
-        { emoji: "📅", en: "Tuesday", phon: "/ˈtjuːz.deɪ/", sub: "Mardi" },
-        { emoji: "📅", en: "Wednesday", phon: "/ˈwenz.deɪ/", sub: "Mercredi" },
-        { emoji: "📅", en: "Friday", phon: "/ˈfraɪ.deɪ/", sub: "Vendredi" },
-        { emoji: "🌞", en: "Sunday", phon: "/ˈsʌn.deɪ/", sub: "Dimanche" }
+        { emoji: "📅", en: "Monday", phon: "/ˈmʌn.deɪ/", fr: "Lundi", sub: "Lundi" },
+        { emoji: "📅", en: "Tuesday", phon: "/ˈtjuːz.deɪ/", fr: "Mardi", sub: "Mardi" },
+        { emoji: "📅", en: "Wednesday", phon: "/ˈwenz.deɪ/", fr: "Mercredi", sub: "Mercredi" },
+        { emoji: "📅", en: "Friday", phon: "/ˈfraɪ.deɪ/", fr: "Vendredi", sub: "Vendredi" },
+        { emoji: "🌞", en: "Sunday", phon: "/ˈsʌn.deɪ/", fr: "Dimanche", sub: "Dimanche" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : Les jours de la semaine",
@@ -392,11 +418,11 @@
     },
     "3.1": {
       vocab: [
-        { emoji: "👩", en: "Mother", phon: "/ˈmʌð.ər/", sub: "Maman / La mère" },
-        { emoji: "👨", en: "Father", phon: "/ˈfɑː.ðər/", sub: "Papa / Le père" },
-        { emoji: "👧", en: "Sister", phon: "/ˈsɪs.tər/", sub: "La sœur" },
-        { img: "assets/vocab_boy.png", en: "Brother", phon: "/ˈbrʌð.ər/", sub: "Le frère" },
-        { emoji: "👵", en: "Grandma", phon: "/ˈɡræn.mɑː/", sub: "Grand-mère" }
+        { emoji: "👩", en: "Mother", phon: "/ˈmʌð.ər/", fr: "Maman", sub: "Maman / La mère" },
+        { emoji: "👨", en: "Father", phon: "/ˈfɑː.ðər/", fr: "Papa", sub: "Papa / Le père" },
+        { emoji: "👧", en: "Sister", phon: "/ˈsɪs.tər/", fr: "La sœur", sub: "La sœur" },
+        { img: "assets/vocab_boy.png", en: "Brother", phon: "/ˈbrʌð.ər/", fr: "Le frère", sub: "Le frère" },
+        { emoji: "👵", en: "Grandma", phon: "/ˈɡræn.mɑː/", fr: "Grand-mère", sub: "Grand-mère" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : She is / He is",
@@ -422,11 +448,11 @@
     },
     "3.2": {
       vocab: [
-        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", sub: "Un chat" },
-        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", sub: "Un chien" },
-        { emoji: "🐄", en: "Cow", phon: "/kaʊ/", sub: "Une vache" },
-        { emoji: "🐑", en: "Sheep", phon: "/ʃiːp/", sub: "Un mouton" },
-        { emoji: "🦆", en: "Duck", phon: "/dʌk/", sub: "Un canard" }
+        { img: "assets/vocab_cat.png", en: "Cat", phon: "/kæt/", fr: "Un chat", sub: "Un chat" },
+        { img: "assets/vocab_dog.png", en: "Dog", phon: "/dɒɡ/", fr: "Un chien", sub: "Un chien" },
+        { emoji: "🐄", en: "Cow", phon: "/kaʊ/", fr: "Une vache", sub: "Une vache" },
+        { emoji: "🐑", en: "Sheep", phon: "/ʃiːp/", fr: "Un mouton", sub: "Un mouton" },
+        { emoji: "🦆", en: "Duck", phon: "/dʌk/", fr: "Un canard", sub: "Un canard" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : It is a...",
@@ -452,11 +478,11 @@
     },
     "3.3": {
       vocab: [
-        { img: "assets/vocab_apple.png", en: "Apple", phon: "/ˈæp.əl/", sub: "Une pomme" },
-        { emoji: "🍌", en: "Banana", phon: "/bəˈnɑː.nə/", sub: "Une banane" },
-        { emoji: "🥛", en: "Milk", phon: "/mɪlk/", sub: "Du lait" },
-        { emoji: "👍", en: "I like", phon: "/aɪ laɪk/", sub: "J'aime" },
-        { emoji: "👎", en: "I don't like", phon: "/aɪ dəʊnt laɪk/", sub: "Je n'aime pas" }
+        { img: "assets/vocab_apple.png", en: "Apple", phon: "/ˈæp.əl/", fr: "Une pomme", sub: "Une pomme" },
+        { emoji: "🍌", en: "Banana", phon: "/bəˈnɑː.nə/", fr: "Une banane", sub: "Une banane" },
+        { emoji: "🥛", en: "Milk", phon: "/mɪlk/", fr: "Du lait", sub: "Du lait" },
+        { emoji: "👍", en: "I like", phon: "/aɪ laɪk/", fr: "J'aime", sub: "J'aime" },
+        { emoji: "👎", en: "I don't like", phon: "/aɪ dəʊnt laɪk/", fr: "Je n'aime pas", sub: "Je n'aime pas" }
       ],
       grammarRule: {
         title: "Règle de Grammaire : I like / I don't like",
@@ -869,17 +895,40 @@
     activeLevelNum: 1,
     activeChapterNum: 1,
     activeLesson: CHAPTERS_DATA[0].lessons[0],
-    unlockedLessons: new Set(JSON.parse(localStorage.getItem("funglish_unlocked") || '["1.1"]')),
+    unlockedLessons: new Set(["1.1", "2.1", "3.1"]),
     completedLessons: new Set(JSON.parse(localStorage.getItem("funglish_completed") || "[]")),
     skill: "vocabulary",
     slideIdx: 1,
     mistakeSlides: [],
     usedHint: false,
+    listenedWords: new Set(),
+    slideAnswered: false,
     mediaRecorder: null,
     audioChunks: []
   };
 
   let verifyPollTimer = null;
+
+  function setNextButtonState(enabled, customLabel) {
+    const nextBtn = document.getElementById("btn-next-slide");
+    if (!nextBtn) return;
+    nextBtn.disabled = !enabled;
+    nextBtn.style.opacity = enabled ? "1" : "0.45";
+    nextBtn.style.cursor = enabled ? "pointer" : "not-allowed";
+    if (customLabel) {
+      nextBtn.textContent = customLabel;
+    }
+  }
+
+  function hideUnwantedLessonBars() {
+    document.querySelectorAll(".skill-pill, .skills-bar, .skills-tabs, #skills-bar, #skill-tabs").forEach((el) => {
+      el.style.display = "none";
+    });
+    const counterEl = document.getElementById("slide-counter-label");
+    if (counterEl) {
+      counterEl.textContent = "Vocabulaire";
+    }
+  }
 
   function getChapterBackground(chapterNumber, levelNumber = state.activeLevelNum) {
     const levelMap = CHAPTER_BACKGROUNDS_BY_LEVEL[levelNumber] || CHAPTER_BACKGROUNDS_BY_LEVEL[1];
@@ -916,6 +965,76 @@
     }).catch(() => {});
   }
 
+  function openPalaceChallenge(levelNumber, chapterNumber) {
+    const cfg = PALACE_CHALLENGES_BY_LEVEL[levelNumber] || PALACE_CHALLENGES_BY_LEVEL[1];
+    const existing = document.getElementById("palace-challenge-modal");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "palace-challenge-modal";
+    overlay.className = "modal-overlay";
+
+    const modalCard = document.createElement("div");
+    modalCard.className = "modal-card palace-modal-card";
+    modalCard.innerHTML = `
+      <div class="modal-header">
+        <div>
+          <div class="palace-modal-tag">Niveau ${levelNumber} • Chapitre ${chapterNumber}</div>
+          <h3>${cfg.badge} — ${cfg.title}</h3>
+        </div>
+        <button type="button" class="close-btn" id="close-palace-challenge" aria-label="Fermer">✕</button>
+      </div>
+      <p class="palace-question">${cfg.question}</p>
+      <div id="palace-options-box" class="palace-options"></div>
+      <div id="palace-feedback-box" class="hidden"></div>
+    `;
+
+    overlay.appendChild(modalCard);
+    document.body.appendChild(overlay);
+
+    const close = () => overlay.remove();
+    document.getElementById("close-palace-challenge").addEventListener("click", close);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) close();
+    });
+
+    const optionsBox = document.getElementById("palace-options-box");
+    const feedbackBox = document.getElementById("palace-feedback-box");
+    const letters = ["A", "B", "C"];
+
+    cfg.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mcq-option-row";
+      btn.innerHTML = `
+        <span class="mcq-option-left">
+          <span class="letter-circle">${letters[idx]}</span>
+          <span>${opt}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => {
+        optionsBox.querySelectorAll("button").forEach((b) => {
+          b.disabled = true;
+        });
+        feedbackBox.classList.remove("hidden");
+        if (opt === cfg.answer) {
+          btn.classList.add("ok");
+          state.xp += cfg.xp;
+          state.rewards += 1;
+          updateHud();
+          saveProgressToServer();
+          feedbackBox.className = "feedback-banner";
+          feedbackBox.textContent = `Bravo ! +${cfg.xp} XP gagnés dans ${cfg.title} !`;
+        } else {
+          btn.classList.add("wrong");
+          feedbackBox.className = "feedback-banner error";
+          feedbackBox.textContent = `Bonne réponse : ${cfg.answer}`;
+        }
+      });
+      optionsBox.appendChild(btn);
+    });
+  }
+
   function updateHud() {
     const dict = I18N[state.lang];
     document.getElementById("hud-streak-text").textContent = `${state.streakDays} ${dict.days_suffix}`;
@@ -932,6 +1051,9 @@
     ["screen-chapters", "screen-city", "screen-intro", "screen-lesson"].forEach((id) => {
       document.getElementById(id).classList.toggle("hidden", id !== screenId);
     });
+    if (screenId === "screen-lesson") {
+      hideUnwantedLessonBars();
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -940,34 +1062,23 @@
     const container = document.getElementById("chapters-container");
     if (!container) return;
 
-    CHAPTERS_DATA.forEach((ch, idx) => {
+    CHAPTERS_DATA.forEach((ch) => {
       ch.level = state.activeLevelNum;
       ch.cityBg = getChapterBackground(ch.number, state.activeLevelNum);
       const doneInChap = ch.lessons.filter((l) => state.completedLessons.has(l.id)).length;
       ch.progressPercent = Math.round((doneInChap / ch.lessons.length) * 100);
-      if (idx === 0) {
-        ch.unlocked = true;
-      } else {
-        const prevChap = CHAPTERS_DATA[idx - 1];
-        const prevAllDone = prevChap.lessons.every((l) => state.completedLessons.has(l.id));
-        ch.unlocked = prevAllDone || ch.lessons.some((l) => state.unlockedLessons.has(l.id));
-      }
+      ch.unlocked = true;
+      state.unlockedLessons.add(`${ch.number}.1`);
     });
 
     container.innerHTML = CHAPTERS_DATA.map((ch) => {
-      const badgeHtml = ch.unlocked
-        ? `<span class="badge-status open">${dict.status_open}</span>`
-        : `<span class="badge-status locked">${dict.status_locked}</span>`;
-
-      const rightInfoHtml = ch.unlocked
-        ? `<span class="commencer-cta">${dict.cta_start}</span>`
-        : `<span class="unlock-instruction">${dict.unlock_hint(ch.number - 1)}</span>`;
+      const badgeHtml = `<span class="badge-status open">${dict.status_open}</span>`;
+      const rightInfoHtml = `<span class="commencer-cta">${dict.cta_start}</span>`;
 
       return `
-        <article class="chapter-card ${ch.unlocked ? "is-open" : ""}" data-chap-num="${ch.number}">
+        <article class="chapter-card is-open" data-chap-num="${ch.number}">
           <div class="card-illustration-zone">
             ${CHAPTER_ILLUSTRATIONS[ch.artKey]}
-            ${ch.unlocked ? "" : PADLOCK_SVG}
           </div>
           <div class="card-info-zone">
             <div class="card-top-line">
@@ -976,14 +1087,13 @@
             </div>
             <div class="chap-title-row">
               <h2 class="chap-title">${ch.title}</h2>
-              ${ch.unlocked ? "" : rightInfoHtml}
             </div>
             <div class="progress-track">
               <div class="progress-fill" style="width:${ch.progressPercent}%"></div>
             </div>
             <div class="card-bottom-line">
               <span class="lessons-meta">📖 ${ch.lessonsCount} ${dict.lessons_word} • ${ch.progressPercent}% ${dict.completed_word}</span>
-              ${ch.unlocked ? rightInfoHtml : ""}
+              ${rightInfoHtml}
             </div>
           </div>
         </article>
@@ -1019,19 +1129,34 @@
     bgImg.src = bgSrc;
     const mapContainer = document.getElementById("city-map-container");
     if (mapContainer) {
-      mapContainer.style.backgroundImage = `url("${bgSrc}")`;
-      mapContainer.style.backgroundSize = "cover";
-      mapContainer.style.backgroundPosition = "center";
+      mapContainer.style.backgroundImage = "none";
+      mapContainer.style.backgroundColor = "#e8f5e9";
+
+      const oldPalace = mapContainer.querySelector(".palace-challenge-btn");
+      if (oldPalace) oldPalace.remove();
+
+      const palaceBtn = document.createElement("button");
+      palaceBtn.type = "button";
+      palaceBtn.className = "palace-challenge-btn";
+      palaceBtn.innerHTML = `<span class="palace-crown">👑</span><span>Palais Défi 👑</span>`;
+      palaceBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPalaceChallenge(levelNumber, chapter.number);
+      });
+      mapContainer.appendChild(palaceBtn);
     }
 
     const layer = document.getElementById("city-nodes-layer");
     layer.innerHTML = "";
 
-    let currentAvatarPos = chapter.lessons[0].avatarPos;
+    const firstLesson = chapter.lessons[0];
+    let currentAvatarPos = firstLesson.avatarPos;
 
-    chapter.lessons.forEach((lesson) => {
-      const isUnlocked = state.unlockedLessons.has(lesson.id);
+    chapter.lessons.forEach((lesson, idx) => {
+      const prevLessonDone = idx === 0 || state.completedLessons.has(chapter.lessons[idx - 1].id);
+      const isUnlocked = idx === 0 ? true : (state.unlockedLessons.has(lesson.id) && prevLessonDone);
       const isDone = state.completedLessons.has(lesson.id);
+
       if (isUnlocked && !isDone) {
         currentAvatarPos = lesson.avatarPos;
       }
@@ -1108,15 +1233,18 @@
   }
 
   function renderSlide() {
+    hideUnwantedLessonBars();
     const lessonId = state.activeLesson ? state.activeLesson.id : "1.1";
     const pack = LESSON_CONTENT[lessonId] || LESSON_CONTENT["1.1"];
+    const chapterObj = CHAPTERS_DATA.find((c) => c.number === state.activeChapterNum) || CHAPTERS_DATA[0];
+    const levelNames = {
+      1: "NIVEAU 1 : DÉBUTANT",
+      2: "NIVEAU 2 : INTERMÉDIAIRE",
+      3: "NIVEAU 3 : AVANCÉ"
+    };
+    const breadcrumbText = `${levelNames[state.activeLevelNum] || levelNames[1]}  ›  CHAPITRE ${chapterObj.number} : ${chapterObj.title.toUpperCase()}  ›  LEÇON ${lessonId}`;
 
-    document.querySelectorAll(".skill-pill").forEach((pill) => {
-      pill.classList.toggle("active", pill.dataset.skill === state.skill);
-    });
-
-    document.getElementById("slide-counter-label").textContent =
-      `Slide ${state.slideIdx}/5 • ${state.skill.toUpperCase()}`;
+    document.getElementById("slide-counter-label").textContent = "Vocabulaire";
 
     document.getElementById("slide-dots-row").innerHTML = [1, 2, 3, 4, 5]
       .map((n) => `<span class="s-dot ${n <= state.slideIdx ? "on" : ""}"></span>`)
@@ -1124,52 +1252,109 @@
 
     const stage = document.getElementById("slide-stage-card");
     const fb = document.getElementById("slide-feedback");
-    const nextBtn = document.getElementById("btn-next-slide");
     const hintBox = document.getElementById("ai-hint-box");
     const hintContent = document.getElementById("ai-hint-content");
 
     state.usedHint = false;
+    state.slideAnswered = false;
     fb.classList.add("hidden");
     hintBox.classList.add("hidden");
     hintContent.classList.add("hidden");
 
-    nextBtn.textContent =
-      state.slideIdx < 5
-        ? `Suivant (${state.slideIdx + 1}/5) →`
-        : state.mistakeSlides.length > 0
-        ? `Revoir mes erreurs (${state.mistakeSlides.length}) 🔁`
-        : "Compétence suivante →";
+    const defaultNextLabel =
+      state.mistakeSlides.length > 0 && state.slideIdx >= 5
+        ? "Revoir mes erreurs 🔁"
+        : "Suivant →";
 
+    // =====================================================================
+    // 1. VOCABULAIRE - DÉFINITION (SLIDE 1) & EXERCICES (SLIDES 2..5)
+    // =====================================================================
     if (state.skill === "vocabulary") {
       if (state.slideIdx === 1) {
+        state.listenedWords = new Set();
+        const totalWords = pack.vocab.length;
+
+        const refreshListenProgress = () => {
+          const heardCount = state.listenedWords.size;
+          const allHeard = heardCount >= totalWords;
+          const statusEl = document.getElementById("vocab-listen-status");
+          if (statusEl) {
+            statusEl.textContent = allHeard
+              ? `✅ Tous les mots écoutés (${heardCount}/${totalWords})`
+              : `🔊 Écoute chaque mot (${heardCount}/${totalWords})`;
+          }
+          setNextButtonState(allHeard, defaultNextLabel);
+        };
+
         stage.innerHTML = `
-          <div style="background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:10px;font-size:0.86rem;font-weight:700">
-            🔊 Découvre les mots clés de la leçon ! Tapote pour écouter.
+          <div style="text-align:left;padding:2px 4px 10px;">
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;color:#64748b;margin-bottom:4px;">
+              ${breadcrumbText}
+            </div>
+            <h2 style="margin:0 0 8px;font-size:1.45rem;font-weight:900;color:#0f172a;">
+              Mes Mots de Vocabulaire
+            </h2>
+            <div id="vocab-listen-status" style="background:#eff6ff;color:#1d4ed8;padding:8px 12px;border-radius:10px;font-size:0.84rem;font-weight:800;">
+              🔊 Écoute chaque mot (0/${totalWords})
+            </div>
           </div>
-          <div class="vocab-list-cards">
+          <div class="vocab-list-cards" style="gap:10px;">
             ${pack.vocab
-              .map(
-                (w) => `
-              <button type="button" class="vocab-row-card" data-word="${w.en}">
-                ${
-                  w.img
-                    ? `<img src="${w.img}" alt="${w.en}" class="vocab-row-img" />`
-                    : `<div class="vocab-row-emoji">${w.emoji || "📘"}</div>`
-                }
-                <div>
-                  <div style="font-size:1.12rem;font-weight:800;color:#111827">${w.en}</div>
-                  <div style="font-size:0.84rem;color:#2563eb;font-weight:700">🔊 ${w.phon}</div>
-                  <div style="font-size:0.82rem;color:#475569">${w.sub}</div>
-                </div>
-              </button>`
-              )
+              .map((w) => {
+                const frTranslation = w.fr || (w.sub && w.sub.includes("•") ? w.sub.split("•")[1].trim() : w.sub || "");
+                return `
+                <div class="vocab-row-card" data-word="${w.en}" style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;cursor:pointer;">
+                  ${
+                    w.img
+                      ? `<img src="${w.img}" alt="${w.en}" class="vocab-row-img" style="width:44px;height:44px;object-fit:contain;border-radius:10px;flex-shrink:0;" />`
+                      : `<div class="vocab-row-emoji" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.85rem;flex-shrink:0;">${w.emoji || "📘"}</div>`
+                  }
+                  <div style="min-width:110px;font-size:1.12rem;font-weight:900;color:#0f172a;">
+                    ${w.en}
+                  </div>
+                  <button type="button" class="vocab-audio-icon-btn" data-audio-word="${w.en}" aria-label="Écouter ${w.en}" style="width:36px;height:36px;border-radius:10px;border:none;background:#2563eb;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;flex-shrink:0;">
+                    🔊
+                  </button>
+                  <div style="font-size:1rem;font-weight:600;color:#334155;">
+                    ${frTranslation}
+                  </div>
+                </div>`;
+              })
               .join("")}
           </div>
         `;
-        stage.querySelectorAll(".vocab-row-card").forEach((btn) => {
-          btn.addEventListener("click", () => speak(btn.dataset.word));
+
+        refreshListenProgress();
+
+        const markWordHeard = (word, rowEl) => {
+          speak(word);
+          state.listenedWords.add(word);
+          if (rowEl) {
+            rowEl.style.borderColor = "#22c55e";
+            rowEl.style.background = "#f0fdf4";
+            const audioBtn = rowEl.querySelector(".vocab-audio-icon-btn");
+            if (audioBtn) {
+              audioBtn.style.background = "#16a34a";
+              audioBtn.textContent = "✓";
+            }
+          }
+          refreshListenProgress();
+        };
+
+        stage.querySelectorAll(".vocab-row-card").forEach((row) => {
+          const word = row.dataset.word;
+          row.addEventListener("click", () => markWordHeard(word, row));
+          const btn = row.querySelector(".vocab-audio-icon-btn");
+          if (btn) {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              markWordHeard(word, row);
+            });
+          }
         });
       } else {
+        setNextButtonState(false, defaultNextLabel);
+
         const items = pack.vocab;
         const targetItem = items[(state.slideIdx - 2) % items.length];
         const distractors = items.filter((it) => it.en !== targetItem.en).slice(0, 2);
@@ -1179,7 +1364,8 @@
         hintBox.classList.remove("hidden");
         document.getElementById("btn-ai-hint").onclick = () => {
           state.usedHint = true;
-          hintContent.textContent = `💡 Indice : Regarde bien l'indice en français : « ${targetItem.sub.split("•")[1]?.trim() || targetItem.sub} ».`;
+          const frHint = targetItem.fr || (targetItem.sub && targetItem.sub.includes("•") ? targetItem.sub.split("•")[1].trim() : targetItem.sub);
+          hintContent.textContent = `💡 Indice : En français, cela signifie « ${frHint} ».`;
           hintContent.classList.remove("hidden");
         };
 
@@ -1214,6 +1400,8 @@
             const chosen = btn.dataset.word;
             speak(chosen);
             stage.querySelectorAll(".mcq-option-row").forEach((b) => (b.disabled = true));
+            state.slideAnswered = true;
+            setNextButtonState(true, defaultNextLabel);
 
             if (chosen === targetItem.en) {
               btn.classList.add("ok");
@@ -1231,7 +1419,7 @@
                 "Associer l'image au bon mot anglais",
                 chosen,
                 targetItem.en,
-                `La bonne réponse est « ${targetItem.en} » (${targetItem.sub}).`
+                `La bonne réponse est « ${targetItem.en} » (${targetItem.fr || targetItem.sub}).`
               );
               renderFeedback(
                 fb,
@@ -1247,9 +1435,12 @@
       return;
     }
 
+    // =====================================================================
+    // 2. GRAMMAIRE - RÈGLE (SLIDE 1) & EXERCICE DE CONSTRUCTION (SLIDES 2..5)
+    // =====================================================================
     if (state.skill === "grammar") {
       if (state.slideIdx === 1) {
-        nextBtn.textContent = "J'ai compris ! Continuer →";
+        setNextButtonState(true, "Continuer →");
         const teacherImg = state.gender === "boy" ? "assets/avatar_sami.png" : "assets/grammar_teacher_lina.png";
         stage.innerHTML = `
           <h3 style="text-align:center">${pack.grammarRule.title}</h3>
@@ -1269,6 +1460,8 @@
         `;
         document.getElementById("btn-listen-avatar").addEventListener("click", () => speak(pack.grammarRule.exampleEn));
       } else {
+        setNextButtonState(false, defaultNextLabel);
+
         const gb = pack.grammarBuilder;
         const expectedWords = gb.answer.split(" ");
         let built = [];
@@ -1302,6 +1495,7 @@
 
           stage.querySelectorAll(".word-chip-btn").forEach((b) => {
             b.addEventListener("click", async () => {
+              if (state.slideAnswered) return;
               if (built.length < expectedWords.length) {
                 speak(b.dataset.word);
                 built.push(b.dataset.word);
@@ -1309,6 +1503,8 @@
               drawSentenceBuilder();
 
               if (built.length === expectedWords.length) {
+                state.slideAnswered = true;
+                setNextButtonState(true, defaultNextLabel);
                 const candidate = built.join(" ");
                 if (candidate === gb.answer) {
                   state.xp += 10;
@@ -1340,6 +1536,7 @@
 
           stage.querySelectorAll(".slot-box").forEach((s) => {
             s.addEventListener("click", () => {
+              if (state.slideAnswered) return;
               const p = Number(s.dataset.pos);
               if (built[p]) {
                 built.splice(p, 1);
@@ -1353,13 +1550,19 @@
       return;
     }
 
+    // =====================================================================
+    // 3. EXPRESSION ORALE - SUIVANT BLOQUÉ TANT QUE L'ÉLÈVE N'A PAS RÉPONDU
+    // =====================================================================
+    setNextButtonState(false, defaultNextLabel);
+
     const rawPhrase = pack.speaking[state.slideIdx - 1] || pack.speaking[0];
     const phrase = rawPhrase.replace("Lina", state.studentName || "Lina");
 
     stage.innerHTML = `
       <div style="text-align:center;padding:12px 0">
-        <p class="level-subtitle">EXPRESSION ORALE • SLIDE ${state.slideIdx}/5</p>
+        <p class="level-subtitle">EXPRESSION ORALE</p>
         <h2 style="margin:14px 0;color:#1d4ed8">${phrase}</h2>
+        <p style="font-size:0.86rem;color:#475569;margin-bottom:10px;">Clique sur le micro pour répondre et débloquer Suivant.</p>
         <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
           <button type="button" id="btn-listen-phrase" style="background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer">🔊 Écouter la phrase</button>
           <button type="button" id="btn-mic-speak" style="background:#ef4444;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer">🎤 Répéter la phrase</button>
@@ -1382,6 +1585,8 @@
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         speak(phrase);
+        state.slideAnswered = true;
+        setNextButtonState(true, defaultNextLabel);
         state.xp += 10;
         updateHud();
         saveProgressToServer();
@@ -1401,6 +1606,9 @@
 
         recorder.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
+          state.slideAnswered = true;
+          setNextButtonState(true, defaultNextLabel);
+
           const blob = new Blob(state.audioChunks, { type: "audio/webm" });
           const formData = new FormData();
           formData.append("audio", blob, "speaking.webm");
@@ -1441,7 +1649,9 @@
         micBtn.textContent = "⏹️ Parle maintenant... (Clique pour valider)";
       } catch {
         speak(phrase);
-        renderFeedback(fb, false, "🎤 Autorise le micro dans ton navigateur pour tester ta prononciation !");
+        state.slideAnswered = true;
+        setNextButtonState(true, defaultNextLabel);
+        renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
       }
     });
   }
@@ -1796,6 +2006,9 @@
   });
 
   document.getElementById("btn-next-slide").addEventListener("click", () => {
+    const nextBtn = document.getElementById("btn-next-slide");
+    if (nextBtn && nextBtn.disabled) return;
+
     if (state.slideIdx < 5) {
       state.slideIdx++;
       renderSlide();
@@ -1898,6 +2111,7 @@
   updateHeaderAuthButtons();
   updateHud();
   renderChapters();
+  hideUnwantedLessonBars();
 
   if (verifiedEmail) {
     state.pendingEmail = verifiedEmail;
