@@ -96,6 +96,8 @@ def init_db():
             is_verified INTEGER DEFAULT 0,
             verification_token TEXT,
             token_expires_at TEXT,
+            reset_code TEXT,
+            reset_expires_at TEXT,
             full_name TEXT DEFAULT '',
             gender TEXT DEFAULT '',
             age INTEGER DEFAULT NULL,
@@ -107,6 +109,14 @@ def init_db():
         )
         """
     )
+
+    # Migration douce si la table users existait déjà sans ces colonnes
+    existing_cols = {row["name"] for row in cur.execute("PRAGMA table_info(users)").fetchall()}
+    if "reset_code" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN reset_code TEXT")
+    if "reset_expires_at" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN reset_expires_at TEXT")
+
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS contact_messages (
@@ -176,6 +186,27 @@ def send_verification_email(to_email: str, token: str, base_url: str) -> bool:
     return True
 
 
+def send_reset_code_email(to_email: str, code: str) -> bool:
+    smtp_user = os.getenv("SMTP_EMAIL")
+    smtp_pass = os.getenv("SMTP_APP_PASSWORD")
+
+    if not smtp_user or not smtp_pass:
+        print(f"\n[SMTP NON CONFIGURÉ DANS .env] Code de réinitialisation pour {to_email} : {code}\n")
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = "Funglish - Code de réinitialisation (6 chiffres)"
+    msg["From"] = smtp_user
+    msg["To"] = to_email
+    msg.set_content(
+        f"Bonjour !\n\nVoici ton code à 6 chiffres pour réinitialiser ton mot de passe Funglish :\n\n{code}\n\nCe code est valable 15 minutes."
+    )
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(smtp_user, smtp_pass)
+        server.send_message(msg)
+    return True
+
+
 class RegisterRequest(BaseModel):
     email: str
     password: str
@@ -200,6 +231,17 @@ class ProfileRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    email: str
+    code: str
+    new_password: str
+    confirm_password: str
 
 
 class ProgressRequest(BaseModel):
@@ -421,6 +463,92 @@ def login(payload: LoginRequest):
         raise HTTPException(status_code=403, detail="email_not_verified")
 
     return {"status": "logged_in", "user": format_user(user)}
+
+
+@app.post("/api/auth/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest):
+    email = payload.email.strip().lower()
+    if not email or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(status_code=400, detail="invalid_email")
+
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="account_not_found")
+
+    if user["password_hash"] == "GOOGLE_OAUTH_VERIFIED":
+        conn.close()
+        raise HTTPException(status_code=400, detail="google_account_no_password")
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    expires = (datetime.utcnow() + timedelta(minutes=15)).isoformat()
+
+    conn.execute(
+        "UPDATE users SET reset_code = ?, reset_expires_at = ? WHERE id = ?",
+        (code, expires, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    try:
+        sent = send_reset_code_email(email, code)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"smtp_error: {str(e)}")
+
+    return {
+        "status": "reset_code_sent",
+        "email": email,
+        "smtp_sent": sent,
+        "dev_reset_code": None if sent else code,
+    }
+
+
+@app.post("/api/auth/reset-password")
+def reset_password(payload: ResetPasswordRequest):
+    email = payload.email.strip().lower()
+    code = payload.code.strip()
+
+    if not re.match(r"^\d{6}$", code):
+        raise HTTPException(status_code=400, detail="invalid_code")
+    if len(payload.new_password) < 6:
+        raise HTTPException(status_code=400, detail="weak_password")
+    if payload.new_password != payload.confirm_password:
+        raise HTTPException(status_code=400, detail="password_mismatch")
+
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="account_not_found")
+
+    if not user["reset_code"] or not user["reset_expires_at"]:
+        conn.close()
+        raise HTTPException(status_code=400, detail="invalid_or_wrong_code")
+
+    if datetime.utcnow() > datetime.fromisoformat(user["reset_expires_at"]):
+        conn.execute("UPDATE users SET reset_code = NULL, reset_expires_at = NULL WHERE id = ?", (user["id"],))
+        conn.commit()
+        conn.close()
+        raise HTTPException(status_code=400, detail="code_expired")
+
+    if not hmac.compare_digest(code, str(user["reset_code"])):
+        conn.close()
+        raise HTTPException(status_code=400, detail="invalid_or_wrong_code")
+
+    new_hash = hash_password(payload.new_password)
+    conn.execute(
+        """
+        UPDATE users
+        SET password_hash = ?, is_verified = 1, reset_code = NULL, reset_expires_at = NULL
+        WHERE id = ?
+        """,
+        (new_hash, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return {"status": "password_reset_ok", "email": email}
 
 
 @app.post("/api/auth/progress")

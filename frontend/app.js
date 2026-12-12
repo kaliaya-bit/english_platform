@@ -884,6 +884,7 @@
     lang: "fr",
     currentUser: JSON.parse(localStorage.getItem("funglish_user") || "null"),
     pendingEmail: "",
+    resetEmail: "",
     selectedProfileGender: "",
     studentName: "Lina",
     studentAge: 8,
@@ -1242,7 +1243,7 @@
       2: "NIVEAU 2 : INTERMÉDIAIRE",
       3: "NIVEAU 3 : AVANCÉ"
     };
-    const breadcrumbText = `${levelNames[state.activeLevelNum] || levelNames[1]}  ›  CHAPITRE ${chapterObj.number} : ${chapterObj.title.toUpperCase()}  ›  LEÇON ${lessonId}`;
+    const breadcrumbText = `${levelNames[state.activeLevelNum] || levelNames[1]} \u00a0›\u00a0 CHAPITRE ${chapterObj.number} : ${chapterObj.title.toUpperCase()} \u00a0›\u00a0 LEÇON ${lessonId}`;
 
     document.getElementById("slide-counter-label").textContent = "Vocabulaire";
 
@@ -1266,9 +1267,6 @@
         ? "Revoir mes erreurs 🔁"
         : "Suivant →";
 
-    // =====================================================================
-    // 1. VOCABULAIRE - DÉFINITION (SLIDE 1) & EXERCICES (SLIDES 2..5)
-    // =====================================================================
     if (state.skill === "vocabulary") {
       if (state.slideIdx === 1) {
         state.listenedWords = new Set();
@@ -1435,9 +1433,6 @@
       return;
     }
 
-    // =====================================================================
-    // 2. GRAMMAIRE - RÈGLE (SLIDE 1) & EXERCICE DE CONSTRUCTION (SLIDES 2..5)
-    // =====================================================================
     if (state.skill === "grammar") {
       if (state.slideIdx === 1) {
         setNextButtonState(true, "Continuer →");
@@ -1550,9 +1545,6 @@
       return;
     }
 
-    // =====================================================================
-    // 3. EXPRESSION ORALE - SUIVANT BLOQUÉ TANT QUE L'ÉLÈVE N'A PAS RÉPONDU
-    // =====================================================================
     setNextButtonState(false, defaultNextLabel);
 
     const rawPhrase = pack.speaking[state.slideIdx - 1] || pack.speaking[0];
@@ -1956,6 +1948,139 @@
 
     hydrateUserSession(data.user);
     enterLearningSpace();
+  });
+
+  function showForgotFeedback(isOk, text) {
+    const fb = document.getElementById("fp-feedback");
+    fb.classList.remove("hidden");
+    fb.style.background = isOk ? "#dcfce7" : "#fee2e2";
+    fb.style.color = isOk ? "#166534" : "#991b1b";
+    fb.textContent = text;
+  }
+
+  document.getElementById("link-forgot-password").addEventListener("click", () => {
+    const box = document.getElementById("forgot-password-box");
+    const isHidden = box.classList.contains("hidden");
+    box.classList.toggle("hidden", !isHidden);
+    if (isHidden) {
+      const currentLoginEmail = document.getElementById("log-email").value.trim();
+      if (currentLoginEmail) {
+        document.getElementById("fp-email").value = currentLoginEmail;
+      }
+      document.getElementById("forgot-step-email").classList.remove("hidden");
+      document.getElementById("forgot-step-code").classList.add("hidden");
+      document.getElementById("fp-feedback").classList.add("hidden");
+    }
+  });
+
+  document.getElementById("btn-send-reset-code").addEventListener("click", async () => {
+    const emailInput = document.getElementById("fp-email");
+    const errEl = document.getElementById("err-fp-email");
+    const email = emailInput.value.trim().toLowerCase();
+
+    errEl.textContent = "";
+    document.getElementById("fp-feedback").classList.add("hidden");
+
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      errEl.textContent = "Veuillez saisir une adresse e-mail valide.";
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.detail === "account_not_found") {
+          showForgotFeedback(false, "Aucun compte trouvé avec cette adresse e-mail.");
+        } else if (data.detail === "google_account_no_password") {
+          showForgotFeedback(false, "Ce compte utilise la connexion Google sans mot de passe.");
+        } else {
+          showForgotFeedback(false, "Impossible d'envoyer le code pour le moment.");
+        }
+        return;
+      }
+
+      state.resetEmail = email;
+      document.getElementById("forgot-step-code").classList.remove("hidden");
+
+      if (data.dev_reset_code) {
+        showForgotFeedback(
+          true,
+          `Code à 6 chiffres généré (SMTP non configuré) : ${data.dev_reset_code}. Entre-le ci-dessous.`
+        );
+      } else {
+        showForgotFeedback(
+          true,
+          `Un code à 6 chiffres a été envoyé à ${email}. Vérifie ta boîte mail.`
+        );
+      }
+    } catch {
+      showForgotFeedback(false, "Erreur réseau lors de l'envoi du code.");
+    }
+  });
+
+  document.getElementById("btn-confirm-reset-pwd").addEventListener("click", async () => {
+    const email = (state.resetEmail || document.getElementById("fp-email").value.trim().toLowerCase());
+    const code = document.getElementById("fp-code").value.trim();
+    const newPassword = document.getElementById("fp-new-pwd").value;
+    const confirmPassword = document.getElementById("fp-confirm-pwd").value;
+
+    if (!/^\d{6}$/.test(code)) {
+      showForgotFeedback(false, "Le code doit contenir exactement 6 chiffres.");
+      return;
+    }
+    if (newPassword.length < 6) {
+      showForgotFeedback(false, "Le mot de passe doit contenir au moins 6 caractères.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showForgotFeedback(false, "Les deux mots de passe ne correspondent pas.");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          code,
+          new_password: newPassword,
+          confirm_password: confirmPassword
+        })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.detail === "invalid_or_wrong_code" || data.detail === "invalid_code") {
+          showForgotFeedback(false, "Code incorrect.");
+        } else if (data.detail === "code_expired") {
+          showForgotFeedback(false, "Ce code a expiré. Demande un nouveau code.");
+        } else if (data.detail === "password_mismatch") {
+          showForgotFeedback(false, "Les deux mots de passe ne correspondent pas.");
+        } else if (data.detail === "weak_password") {
+          showForgotFeedback(false, "Le mot de passe doit contenir au moins 6 caractères.");
+        } else {
+          showForgotFeedback(false, "Impossible de réinitialiser le mot de passe.");
+        }
+        return;
+      }
+
+      document.getElementById("log-email").value = email;
+      document.getElementById("log-pwd").value = "";
+      document.getElementById("fp-code").value = "";
+      document.getElementById("fp-new-pwd").value = "";
+      document.getElementById("fp-confirm-pwd").value = "";
+      document.getElementById("forgot-step-code").classList.add("hidden");
+      showForgotFeedback(true, "✅ Mot de passe modifié ! Tu peux maintenant te connecter.");
+    } catch {
+      showForgotFeedback(false, "Erreur réseau lors de la réinitialisation.");
+    }
   });
 
   document.getElementById("link-to-register").addEventListener("click", () => openPublicPage("inscription"));

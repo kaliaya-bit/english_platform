@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Funglish — Learn Practice Grow</title>
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -376,7 +376,7 @@
         </div>
 
         <div class="fg-forgot-row">
-          <button type="button" id="btn-forgot-pwd" class="fg-inline-link" data-i18n="log_forgot">
+          <button type="button" id="link-forgot-password" class="fg-inline-link" data-i18n="log_forgot">
             Mot de passe oublié ?
           </button>
         </div>
@@ -385,6 +385,43 @@
 
         <button type="submit" class="fg-cta-btn fg-full-btn" data-i18n="log_submit">Se connecter →</button>
       </form>
+
+      <div id="forgot-password-box" class="hidden" style="margin-top:16px;padding:16px;border-radius:14px;border:1.5px solid #cbd5e1;background:#f8fafc;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#0f172a;">Réinitialiser mon mot de passe</h3>
+        <p style="margin:0 0 10px;font-size:0.86rem;color:#475569;">
+          Reçois un code à 6 chiffres par e-mail pour choisir un nouveau mot de passe.
+        </p>
+
+        <div id="forgot-step-email" class="fg-vertical-form">
+          <div class="fg-field-group">
+            <input type="email" id="fp-email" placeholder="Entre ton adresse e-mail" />
+            <span id="err-fp-email" class="fg-err-txt"></span>
+          </div>
+          <button type="button" id="btn-send-reset-code" class="fg-cta-btn fg-full-btn">
+            Envoyer le code à 6 chiffres
+          </button>
+        </div>
+
+        <div id="forgot-step-code" class="fg-vertical-form hidden" style="margin-top:10px;">
+          <div class="fg-field-group">
+            <label for="fp-code">Code à 6 chiffres</label>
+            <input type="text" id="fp-code" maxlength="6" inputmode="numeric" placeholder="••••••" />
+          </div>
+          <div class="fg-field-group">
+            <label for="fp-new-pwd">Nouveau mot de passe</label>
+            <input type="password" id="fp-new-pwd" placeholder="Au moins 6 caractères" />
+          </div>
+          <div class="fg-field-group">
+            <label for="fp-confirm-pwd">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="fp-confirm-pwd" placeholder="Répète le nouveau mot de passe" />
+          </div>
+          <button type="button" id="btn-confirm-reset-pwd" class="fg-cta-btn fg-full-btn">
+            Valider le nouveau mot de passe
+          </button>
+        </div>
+
+        <div id="fp-feedback" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;font-size:0.86rem;font-weight:700;"></div>
+      </div>
 
       <p class="fg-auth-switch">
         <span data-i18n="no_account">Tu n'as pas encore de compte ?</span>
@@ -568,6 +605,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>
+```[cite: 3]
