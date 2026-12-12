@@ -103,6 +103,7 @@ def init_db():
             gender TEXT DEFAULT '',
             age INTEGER DEFAULT NULL,
             xp INTEGER DEFAULT 0,
+            stars INTEGER DEFAULT 0,
             streak_days INTEGER DEFAULT 1,
             rewards INTEGER DEFAULT 0,
             progress_percent INTEGER DEFAULT 0,
@@ -116,7 +117,23 @@ def init_db():
         cur.execute("ALTER TABLE users ADD COLUMN reset_code TEXT")
     if "reset_expires_at" not in existing_cols:
         cur.execute("ALTER TABLE users ADD COLUMN reset_expires_at TEXT")
+    if "stars" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN stars INTEGER DEFAULT 0")
+        cur.execute("UPDATE users SET stars = COALESCE(xp, 0) % 50")
+        cur.execute("UPDATE users SET rewards = MAX(COALESCE(rewards, 0), CAST(COALESCE(xp, 0) / 50 AS INTEGER))")
+    else:
+        cur.execute("UPDATE users SET stars = stars % 50 WHERE stars >= 50")
 
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS user_activity (
+            email TEXT NOT NULL,
+            activity_date TEXT NOT NULL,
+            PRIMARY KEY (email, activity_date),
+            FOREIGN KEY (email) REFERENCES users(email) ON DELETE CASCADE
+        )
+        """
+    )
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS contact_messages (
@@ -158,6 +175,7 @@ def format_user(row):
         "gender": row["gender"],
         "age": row["age"],
         "xp": row["xp"],
+        "stars": row["stars"],
         "streak_days": row["streak_days"],
         "rewards": row["rewards"],
         "progress_percent": row["progress_percent"],
@@ -247,6 +265,7 @@ class ResetPasswordRequest(BaseModel):
 class ProgressRequest(BaseModel):
     email: str
     xp: int
+    stars: int = 0
     rewards: int
     progress_percent: int
 
@@ -562,13 +581,68 @@ def update_progress(payload: ProgressRequest):
     email = payload.email.strip().lower()
     conn = get_db()
     conn.execute(
-        "UPDATE users SET xp = ?, rewards = ?, progress_percent = ? WHERE email = ?",
-        (payload.xp, payload.rewards, payload.progress_percent, email),
+        "UPDATE users SET xp = ?, stars = ?, rewards = ?, progress_percent = ? WHERE email = ?",
+        (payload.xp, payload.stars, payload.rewards, payload.progress_percent, email),
     )
     conn.commit()
     conn.close()
     return {"status": "saved"}
 
+
+class ActivityRequest(BaseModel):
+    email: str
+    activity_date: str
+
+
+@app.get("/api/auth/activity")
+def get_activity(email: str, year: int, month: int, today: str | None = None):
+    normalized_email = email.strip().lower()
+    try:
+        month_start = datetime(year, month, 1).date()
+        next_month = datetime(year + (month == 12), 1 if month == 12 else month + 1, 1).date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid_month")
+    conn = get_db()
+    user = conn.execute("SELECT email FROM users WHERE email = ? AND is_verified = 1", (normalized_email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="user_not_found")
+    dates = [row[0] for row in conn.execute(
+        "SELECT activity_date FROM user_activity WHERE email = ? AND activity_date >= ? AND activity_date < ? ORDER BY activity_date",
+        (normalized_email, month_start.isoformat(), next_month.isoformat()),
+    ).fetchall()]
+    all_dates = {row[0] for row in conn.execute("SELECT activity_date FROM user_activity WHERE email = ?", (normalized_email,)).fetchall()}
+    conn.close()
+    try:
+        current_day = datetime.strptime(today, "%Y-%m-%d").date() if today else datetime.now().date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid_today")
+    streak = 0
+    cursor = current_day if current_day.isoformat() in all_dates else current_day - timedelta(days=1)
+    while cursor.isoformat() in all_dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return {"email": normalized_email, "year": year, "month": month, "activity_dates": dates, "streak_days": streak}
+
+
+@app.post("/api/auth/activity")
+def record_activity(payload: ActivityRequest):
+    email = payload.email.strip().lower()
+    try:
+        activity_date = datetime.strptime(payload.activity_date, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid_activity_date")
+    if activity_date > datetime.now().date():
+        raise HTTPException(status_code=400, detail="activity_date_in_future")
+    conn = get_db()
+    user = conn.execute("SELECT email FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="user_not_found")
+    conn.execute("INSERT OR IGNORE INTO user_activity (email, activity_date) VALUES (?, ?)", (email, activity_date.isoformat()))
+    conn.commit()
+    conn.close()
+    return {"status": "recorded", "activity_date": activity_date.isoformat()}
 
 @app.post("/api/contact")
 def submit_contact(payload: ContactRequest):
@@ -652,3 +726,14 @@ def level_test_endpoint(payload: LevelTestRequest):
 
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+
+
+
+
+
+
+
+
+
+
+

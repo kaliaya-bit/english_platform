@@ -606,6 +606,7 @@
       log_err_unverified: "Ton adresse Gmail n'est pas encore vérifiée. Consulte ta boîte de réception.",
       no_account: "Tu n'as pas encore de compte ?",
       days_suffix: "Jours",
+      stars_label: "Étoiles",
       streak_consecutive: "7 Jours consécutifs",
       leaves_label: "Feuilles",
       balls_label: "Ballons",
@@ -624,6 +625,8 @@
       label_lang: "Langue d'interface (FR / AR / EN)",
       label_universe: "Univers & Récompenses",
       label_avatar: "Avatar personnalisé",
+      sound_title: "🎵 Sons & Effets",
+      sound_description: "🔊 Effets sonores & voix",
       btn_save: "Enregistrer"
     },
     ar: {
@@ -729,6 +732,7 @@
       log_err_unverified: "لم يتم تفعيل عنوان Gmail الخاص بك بعد. تفقد بريدك الوارد.",
       no_account: "ليس لديك حساب بعد؟",
       days_suffix: "أيام",
+      stars_label: "نجوم",
       streak_consecutive: "7 أيام متتالية",
       leaves_label: "أوراق",
       balls_label: "كرات",
@@ -747,6 +751,8 @@
       label_lang: "لغة الواجهة (FR / AR / EN)",
       label_universe: "العالم والمكافآت",
       label_avatar: "الشخصية المفضلة",
+      sound_title: "🎵 الأصوات والمؤثرات",
+      sound_description: "🔊 المؤثرات الصوتية والصوت",
       btn_save: "حفظ"
     },
     en: {
@@ -852,6 +858,7 @@
       log_err_unverified: "Your Gmail address is not verified yet. Please check your inbox.",
       no_account: "Don't have an account yet?",
       days_suffix: "Days",
+      stars_label: "Stars",
       streak_consecutive: "7 Consecutive Days",
       leaves_label: "Leaves",
       balls_label: "Balls",
@@ -870,6 +877,8 @@
       label_lang: "Interface Language (FR / AR / EN)",
       label_universe: "Universe & Rewards",
       label_avatar: "Custom Avatar",
+      sound_title: "🎵 Sounds & Effects",
+      sound_description: "🔊 Sound effects & voice",
       btn_save: "Save"
     }
   };
@@ -884,9 +893,11 @@
     studentName: "Lina",
     studentAge: 8,
     gender: "girl",
-    streakDays: 7,
-    xp: 120,
-    rewards: 4,
+    streakDays: 0,
+    pendingLeafGains: 0,
+    xp: 0,
+    stars: 0,
+    rewards: 0,
     avatar: AVATARS[0],
     activeLevelNum: Number(localStorage.getItem("funglish_level") || "1"),
     activeChapterNum: 1,
@@ -902,7 +913,8 @@
     dynamicPackCache: {},
     mediaRecorder: null,
     audioChunks: [],
-    currentAudio: null
+    currentAudio: null,
+    audioEnabled: localStorage.getItem("funglish_audio_enabled") !== "false"
   };
 
   let verifyPollTimer = null;
@@ -947,7 +959,7 @@
   }
 
   function speak(text, slow = false) {
-    if (!text) return;
+    if (!text || !state.audioEnabled) return;
     if (state.currentAudio) {
       state.currentAudio.pause();
       state.currentAudio = null;
@@ -1078,6 +1090,7 @@
       body: JSON.stringify({
         email: state.currentUser.email,
         xp: state.xp,
+        stars: state.stars,
         rewards: state.rewards,
         progress_percent: pct
       })
@@ -1127,12 +1140,14 @@
       onValidated: (isCorrect) => {
         feedbackBox.classList.remove("hidden");
         if (isCorrect) {
-          state.xp += cfg.xp;
-          state.rewards += 1;
+          awardStars(cfg.xp);
+          const leavesToCelebrate = state.pendingLeafGains;
+          state.pendingLeafGains = 0;
           updateHud();
           saveProgressToServer();
           feedbackBox.className = "feedback-banner";
-          feedbackBox.textContent = `Bravo ! +${cfg.xp} XP gagnés dans ${cfg.title} !`;
+          feedbackBox.textContent = `Bravo ! +${cfg.xp} étoiles gagnées dans ${cfg.title} !`;
+          if (leavesToCelebrate > 0) showRewardCelebration(leavesToCelebrate);
         } else {
           feedbackBox.className = "feedback-banner error";
           feedbackBox.textContent = `Bonne réponse : ${cfg.answer}`;
@@ -1141,12 +1156,68 @@
     });
   }
 
+  let streakCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const localDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+  async function loadStreakCalendar(year, month) {
+    if (!state.currentUser?.email) return;
+    const query = new URLSearchParams({ email: state.currentUser.email, year: String(year), month: String(month), today: localDateKey(new Date()) });
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/activity?${query}`);
+      if (!response.ok) throw new Error("activity_load_failed");
+      const data = await response.json();
+      state.streakDays = data.streak_days || 0;
+      document.getElementById("streak-calendar-title").textContent = `${state.streakDays} ${state.streakDays === 1 ? "day" : "days"} streak`;
+      document.getElementById("streak-calendar-subtitle").textContent = state.streakDays ? "Great work! Keep your learning streak going." : "Complete a lesson today to start a new streak!";
+      document.getElementById("streak-calendar-month").textContent = new Intl.DateTimeFormat(state.lang === "ar" ? "ar" : state.lang === "fr" ? "fr-FR" : "en-US", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
+      const grid = document.getElementById("streak-calendar-grid");
+      const weekdays = state.lang === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
+      const firstWeekday = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const todayKey = localDateKey(new Date());
+      const activeDates = new Set(data.activity_dates || []);
+      grid.innerHTML = weekdays.map((day) => `<span class="streak-weekday">${day}</span>`).join("");
+      for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML("beforeend", '<span class="streak-day empty"></span>');
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = localDateKey(new Date(year, month - 1, day));
+        const classes = ["streak-day", activeDates.has(key) ? "active" : "", key === todayKey ? "today" : ""].filter(Boolean).join(" ");
+        grid.insertAdjacentHTML("beforeend", `<span class="${classes}">${day}</span>`);
+      }
+      document.getElementById("streak-prev-month").disabled = year <= 2020 && month <= 1;
+      document.getElementById("streak-next-month").disabled = year > new Date().getFullYear() || (year === new Date().getFullYear() && month >= new Date().getMonth() + 1);
+      updateHud();
+      const dots = document.getElementById("streak-days-dots");
+      const today = new Date();
+      dots.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - i));
+        return `<span class="w-dot ${activeDates.has(localDateKey(d)) ? "done" : ""}">${d.toLocaleDateString(state.lang, { weekday: "narrow" })}</span>`;
+      }).join("");
+    } catch (error) {
+      console.error("Impossible de charger le calendrier d'activité", error);
+    }
+  }
+
+  async function recordLessonActivity() {
+    if (!state.currentUser?.email) return;
+    const activityDate = localDateKey(new Date());
+    try {
+      await fetch(`${API_BASE}/api/auth/activity`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: state.currentUser.email, activity_date: activityDate })
+      });
+      await loadStreakCalendar(new Date().getFullYear(), new Date().getMonth() + 1);
+    } catch (error) {
+      console.error("Impossible d'enregistrer le jour d'activité", error);
+    }
+  }
   function updateHud() {
     const dict = I18N[state.lang];
     document.getElementById("hud-streak-text").textContent = `${state.streakDays} ${dict.days_suffix}`;
-    document.getElementById("hud-xp").textContent = `${state.xp} XP`;
+    const streakHint = dict.streak_consecutive.replace(/^\d+\s*/, "");
+    document.getElementById("streak-tooltip-label").textContent = `${state.streakDays} ${streakHint}`;
+    document.getElementById("hud-xp").textContent = `${state.stars} ${dict.stars_label}`;
     const isBoy = state.avatar && state.avatar.id === "boy_smile";
-    const unitLabel = isBoy ? dict.balls_label : dict.leaves_label;
+    const unitLabel = dict.leaves_label;
     document.getElementById("hud-rewards").textContent = `${state.rewards} ${unitLabel}`;
     document.getElementById("hud-profile-name").textContent = state.studentName || dict.profile_label;
     document.getElementById("hud-avatar-svg").innerHTML = state.avatar.img;
@@ -1176,6 +1247,93 @@
     return Boolean(prevLesson && state.completedLessons.has(prevLesson.id));
   }
 
+  function awardStars(amount) {
+    const points = Math.max(0, Number(amount) || 0);
+    state.xp += points;
+    const totalStars = state.stars + points;
+    const leavesEarned = Math.floor(totalStars / 50);
+    state.stars = totalStars % 50;
+    state.rewards += leavesEarned;
+    state.pendingLeafGains += leavesEarned;
+    return leavesEarned;
+  }
+
+  function showRewardCelebration(leavesEarned, onContinue = () => {}) {
+    let remainingLeaves = leavesEarned;
+    const showSingleLeaf = () => {
+      const overlay = document.createElement("div");
+      overlay.className = "modal-overlay celebration-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "reward-celebration-title");
+      overlay.innerHTML = `
+        <section class="celebration-card reward-celebration-card">
+          <div class="celebration-ribbon">50 ⭐ = 🍃 1</div>
+          <img class="celebration-illustration reward-illustration" src="assets/reward-illustration.png" alt="Les enfants célèbrent la feuille gagnée" />
+          <div class="celebration-copy">
+            <h2 id="reward-celebration-title">BRAVO !</h2>
+            <h3>Tu as obtenu une nouvelle feuille !</h3>
+            <p>50 étoiles converties en 1 feuille ! Tu es formidable !<br>Continue comme ça ! 🚀✨</p>
+            <button type="button" class="fg-btn-primary celebration-continue">GÉNIAL ! CONTINUER ›</button>
+          </div>
+        </section>`;
+      document.body.appendChild(overlay);
+      animateLeafReward(1);
+      overlay.querySelector(".celebration-continue").addEventListener("click", () => {
+        overlay.remove();
+        remainingLeaves -= 1;
+        if (remainingLeaves > 0) showSingleLeaf();
+        else onContinue();
+      });
+    };
+    if (remainingLeaves > 0) showSingleLeaf();
+    else onContinue();
+  }
+  function animateLeafReward(leavesEarned) {
+    const overlay = document.querySelector(".celebration-overlay");
+    const hud = overlay || document.querySelector(".hud-center-wrap");
+    const leafCounter = document.getElementById("hud-rewards");
+    if (!hud || !leafCounter) return;
+    const rewardPill = leafCounter.closest(".stat-item");
+    rewardPill.classList.remove("reward-leaf-pop");
+    void rewardPill.offsetWidth;
+    rewardPill.classList.add("reward-leaf-pop");
+    window.setTimeout(() => rewardPill.classList.remove("reward-leaf-pop"), 1200);
+    const particles = Math.min(12, Math.max(3, leavesEarned * 3));
+    for (let i = 0; i < particles; i++) {
+      const leaf = document.createElement("span");
+      leaf.className = "leaf-reward-particle";
+      leaf.textContent = "🍃";
+      leaf.style.setProperty("--leaf-x", `${Math.round(Math.random() * 180 - 90)}px`);
+      leaf.style.setProperty("--leaf-delay", `${i * 65}ms`);
+      hud.appendChild(leaf);
+      window.setTimeout(() => leaf.remove(), 1500 + i * 65);
+    }
+  }
+  function showChapterCelebration(chapter, nextStep, onContinue) {
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay celebration-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    const chapterIsFinal = chapter.number === CHAPTERS_DATA.length;
+    const nextChapter = CHAPTERS_DATA.find((item) => item.number === chapter.number + 1);
+    overlay.innerHTML = `
+      <section class="celebration-card chapter-celebration-card" role="document">
+        <div class="celebration-ribbon">CHAPITRE ${chapter.number} TERMINÉ ! 🎉</div>
+        <img class="celebration-illustration chapter-celebration-illustration" src="assets/chapter-completion-illustration.png" alt="Les enfants célèbrent le chapitre terminé" />
+        <div class="celebration-copy">
+          <h2>BRAVO !</h2>
+          <p>Tu as terminé le Chapitre ${chapter.number} : ${chapter.title} !<br>${chapterIsFinal ? "Le défi final est maintenant débloqué ! 🏆" : `${nextChapter?.title || "Le prochain chapitre"} est maintenant débloqué ! 🔓`}</p>
+          <p>Prêt(e) pour la suite de l’aventure ?</p>
+          <button type="button" class="fg-btn-primary celebration-continue">${chapterIsFinal ? "ACCÉDER AU QUIZ FINAL ›" : `CONTINUER VERS LE CHAPITRE ${nextChapter?.number || chapter.number + 1} ›`}</button>
+        </div>
+      </section>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector(".celebration-continue").addEventListener("click", () => {
+      overlay.remove();
+      onContinue();
+    });
+  }
   function renderChapters() {
     const dict = I18N[state.lang];
     const container = document.getElementById("chapters-container");
@@ -1196,29 +1354,20 @@
       ch.lessons.every((l) => state.completedLessons.has(l.id))
     );
 
-    const levelTestBannerHtml = allThreeChaptersDone
-      ? `
-        <article class="chapter-card is-open" id="btn-open-level-test" style="border:2.5px solid #2563eb;background:linear-gradient(135deg,#eff6ff 0%,#fefce8 100%);">
-          <div class="card-info-zone">
-            <div class="card-top-line">
-              <span class="chap-label">BILAN DES 3 CHAPITRES</span>
-              <span class="badge-status open">DISPONIBLE 🌟</span>
-            </div>
-            <div class="chap-title-row">
-              <h2 class="chap-title">Grand Test de Passage</h2>
-            </div>
-            <p style="color:#334155;font-weight:600;margin-bottom:12px;">
-              Tu as terminé toutes les leçons des 3 chapitres ! Passe ce défi avec ${state.avatar.name} pour débloquer la suite de ton parcours.
-            </p>
-            <div class="card-bottom-line">
-              <span class="lessons-meta">🌟 5 questions • +50 XP</span>
-              <span class="commencer-cta">Passer le test ></span>
-            </div>
-          </div>
-        </article>
-      `
-      : "";
-
+    const levelTestBannerHtml = `
+      <article class="chapter-card final-quiz-card ${allThreeChaptersDone ? "is-open" : "is-locked"}" id="btn-open-level-test" ${allThreeChaptersDone ? 'role="button" tabindex="0"' : 'aria-disabled="true"'}>
+        <div class="card-illustration-zone final-quiz-illustration">
+          <img src="assets/final-quiz-banner.png" alt="Trophée du défi final des champions" />
+          <span class="final-quiz-lock ${allThreeChaptersDone ? "is-unlocked" : ""}" aria-hidden="true">${allThreeChaptersDone ? "🔓" : "🔒"}</span>
+        </div>
+        <div class="card-info-zone">
+          <div class="card-top-line"><span class="chap-label">DÉFI FINAL</span><span class="badge-status ${allThreeChaptersDone ? "open" : "locked"}">${allThreeChaptersDone ? "DÉBLOQUÉ" : "VERROUILLÉ"}</span></div>
+          <div class="chap-title-row"><h2 class="chap-title">Défi des Champions !</h2></div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="card-bottom-line"><span class="lessons-meta">🏆 1 Grand Quiz • 0% complété</span><span class="unlock-instruction">${allThreeChaptersDone ? "Commencer le quiz ›" : "Termine le Chapitre 3 pour débloquer"}</span></div>
+        </div>
+      </article>
+    `;
     container.innerHTML =
       CHAPTERS_DATA.map((ch) => {
         const isOpen = ch.unlocked;
@@ -1263,8 +1412,14 @@
     });
 
     const levelTestCard = document.getElementById("btn-open-level-test");
-    if (levelTestCard) {
+    if (levelTestCard && allThreeChaptersDone) {
       levelTestCard.addEventListener("click", () => openLevelAssessmentModal());
+      levelTestCard.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openLevelAssessmentModal();
+        }
+      });
     }
   }
 
@@ -1676,10 +1831,10 @@
           setNextButtonState(true, nextLabel);
 
           if (isCorrect) {
-            state.xp += 10;
+            awardStars(10);
             updateHud();
             saveProgressToServer();
-            renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+            renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 étoiles`);
           } else {
             recordMistakeForEndOfLesson(currentExercise);
             renderFeedback(fb, false, `❌ Ce n'est pas le bon mot ! ${state.avatar.name} t'explique...`);
@@ -1779,10 +1934,10 @@
             if (matchedCount === pairs.length) {
               state.slideAnswered = true;
               setNextButtonState(true, nextLabel);
-              state.xp += 12;
+              awardStars(12);
               updateHud();
               saveProgressToServer();
-              renderFeedback(fb, true, `✅ Excellent travail d'association, ${state.studentName} ! +12 XP`);
+              renderFeedback(fb, true, `✅ Excellent travail d'association, ${state.studentName} ! +12 étoiles`);
             }
           } else {
             btn.classList.add("wrong");
@@ -1841,10 +1996,10 @@
           setNextButtonState(true, nextLabel);
 
           if (isCorrect) {
-            state.xp += 10;
+            awardStars(10);
             updateHud();
             saveProgressToServer();
-            renderFeedback(fb, true, `✅ Parfait ! Tu as bien reconnu « ${target.en} » (${getTranslationForCurrentLang(target)}). +10 XP`);
+            renderFeedback(fb, true, `✅ Parfait ! Tu as bien reconnu « ${target.en} » (${getTranslationForCurrentLang(target)}). +10 étoiles`);
           } else {
             recordMistakeForEndOfLesson(currentExercise);
             renderFeedback(
@@ -1887,10 +2042,10 @@
           setNextButtonState(true, nextLabel);
 
           if (isCorrect) {
-            state.xp += 12;
+            awardStars(12);
             updateHud();
             saveProgressToServer();
-            renderFeedback(fb, true, `✅ Bravo, quel esprit logique ! +12 XP`, explText);
+            renderFeedback(fb, true, `✅ Bravo, quel esprit logique ! +12 étoiles`, explText);
           } else {
             recordMistakeForEndOfLesson(currentExercise);
             renderFeedback(
@@ -1987,10 +2142,10 @@
               setNextButtonState(true, nextLabel);
               const candidate = built.join(" ");
               if (candidate === gb.answer) {
-                state.xp += 10;
+                awardStars(10);
                 updateHud();
                 saveProgressToServer();
-                renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+                renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 étoiles`);
                 speak(gb.answer);
               } else {
                 recordMistakeForEndOfLesson(currentExercise);
@@ -2064,10 +2219,10 @@
         speak(phrase);
         state.slideAnswered = true;
         setNextButtonState(true, nextLabel);
-        state.xp += 10;
+        awardStars(10);
         updateHud();
         saveProgressToServer();
-        renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+        renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 étoiles`);
         return;
       }
 
@@ -2105,7 +2260,7 @@
                 .join(" ");
             }
             if (aiData.is_correct) {
-              state.xp += aiData.score_delta || 10;
+              awardStars(aiData.score_delta || 10);
               updateHud();
               saveProgressToServer();
               renderFeedback(fb, true, aiData.feedback, aiData.explanation);
@@ -2115,9 +2270,9 @@
             }
           } catch {
             speak(phrase);
-            state.xp += 10;
+            awardStars(10);
             updateHud();
-            renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+            renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 étoiles`);
           } finally {
             micBtn.textContent = "🎤 Répéter la phrase";
           }
@@ -2129,7 +2284,7 @@
         speak(phrase);
         state.slideAnswered = true;
         setNextButtonState(true, nextLabel);
-        renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 XP`);
+        renderFeedback(fb, true, `✅ Bravo, ${state.studentName} ! +10 étoiles`);
       }
     });
   }
@@ -2249,8 +2404,8 @@
           state.activeLevelNum = Math.min(3, state.activeLevelNum + 1);
           state.completedLessons.clear();
           state.unlockedLessons = new Set(["1.1"]);
-          state.xp += 50;
-          state.rewards += 5;
+          awardStars(50);
+          
           persistLessonProgress();
           updateHud();
           saveProgressToServer();
@@ -2271,7 +2426,12 @@
             <button type="button" id="btn-close-level-result" class="save-cta">Continuer →</button>
           </div>
         `;
-        document.getElementById("btn-close-level-result").addEventListener("click", () => overlay.remove());
+        document.getElementById("btn-close-level-result").addEventListener("click", () => {
+          overlay.remove();
+          const leavesToCelebrate = state.pendingLeafGains;
+          state.pendingLeafGains = 0;
+          if (leavesToCelebrate > 0) showRewardCelebration(leavesToCelebrate);
+        });
         return;
       }
 
@@ -2364,8 +2524,10 @@
     state.gender = user.gender === "boy" ? "boy" : "girl";
     state.avatar = state.gender === "boy" ? AVATARS[1] : AVATARS[0];
     state.xp = typeof user.xp === "number" ? user.xp : 0;
-    state.streakDays = user.streak_days || 1;
+    state.stars = typeof user.stars === "number" ? user.stars : 0;
+    state.streakDays = user.streak_days || 0;
     state.rewards = typeof user.rewards === "number" ? user.rewards : 0;
+    loadStreakCalendar(new Date().getFullYear(), new Date().getMonth() + 1);
     updateHeaderAuthButtons();
     updateHud();
     renderChapters();
@@ -2835,7 +2997,9 @@
     } else {
       const currentChapter = CHAPTERS_DATA.find((c) => c.number === state.activeChapterNum) || CHAPTERS_DATA[0];
       const currentLesson = state.activeLesson || currentChapter.lessons[0];
+      const wasAlreadyCompleted = state.completedLessons.has(currentLesson.id);
       state.completedLessons.add(currentLesson.id);
+      recordLessonActivity();
 
       const lessonIdx = currentChapter.lessons.findIndex((l) => l.id === currentLesson.id);
       if (lessonIdx + 1 < currentChapter.lessons.length) {
@@ -2848,40 +3012,81 @@
         }
       }
 
-      state.xp += 20;
-      state.rewards += 2;
+      awardStars(20);
+      
       persistLessonProgress();
       updateHud();
       saveProgressToServer();
       renderChapters();
 
-      const allChaptersDone = CHAPTERS_DATA.every((ch) =>
-        ch.lessons.every((l) => state.completedLessons.has(l.id))
-      );
-      if (allChaptersDone) {
-        showScreen("screen-chapters");
-        openLevelAssessmentModal();
-      } else {
-        openChapterCity(state.activeChapterNum, state.activeLevelNum);
-      }
+      const chapterJustCompleted = !wasAlreadyCompleted && currentChapter.lessons.every((lesson) => state.completedLessons.has(lesson.id));
+      const allChaptersDone = CHAPTERS_DATA.every((chapter) => chapter.lessons.every((lesson) => state.completedLessons.has(lesson.id)));
+      const continueAfterLesson = () => {
+        if (chapterJustCompleted) {
+          showChapterCelebration(currentChapter, null, () => {
+            showScreen("screen-chapters");
+            renderChapters();
+            if (currentChapter.number < CHAPTERS_DATA.length) openChapterCity(currentChapter.number + 1, state.activeLevelNum);
+            else openLevelAssessmentModal();
+          });
+        } else if (allChaptersDone) {
+          showScreen("screen-chapters");
+        } else {
+          openChapterCity(state.activeChapterNum, state.activeLevelNum);
+        }
+      };
+      const leavesToCelebrate = state.pendingLeafGains;
+      state.pendingLeafGains = 0;
+      if (leavesToCelebrate > 0) showRewardCelebration(leavesToCelebrate, continueAfterLesson);
+      else continueAfterLesson();
     }
   });
 
+  const streakModal = document.getElementById("streak-calendar-modal");
   document.getElementById("btn-streak").addEventListener("click", () => {
-    document.getElementById("streak-days-dots").classList.toggle("hidden");
+    loadStreakCalendar(new Date().getFullYear(), new Date().getMonth() + 1);
+    document.getElementById("streak-tooltip").classList.toggle("is-open");
+  });
+  document.getElementById("btn-streak-more").addEventListener("click", (event) => {
+    event.stopPropagation();
+    streakCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    streakModal.classList.remove("hidden");
+    loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
+  });
+  document.getElementById("btn-close-streak-calendar").addEventListener("click", () => streakModal.classList.add("hidden"));
+  streakModal.addEventListener("click", (event) => { if (event.target === streakModal) streakModal.classList.add("hidden"); });
+  document.getElementById("streak-prev-month").addEventListener("click", () => {
+    streakCalendarMonth.setMonth(streakCalendarMonth.getMonth() - 1);
+    loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
+  });
+  document.getElementById("streak-next-month").addEventListener("click", () => {
+    streakCalendarMonth.setMonth(streakCalendarMonth.getMonth() + 1);
+    loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
   });
 
   document.getElementById("btn-profile").addEventListener("click", () => {
     document.getElementById("field-name").value = state.studentName;
     const fieldLangEl = document.getElementById("field-lang");
     if (fieldLangEl) fieldLangEl.value = state.lang;
+    const profileDict = I18N[state.lang] || I18N.fr;
+    document.getElementById("profile-modal-stars").textContent = `⭐ ${state.stars} ${profileDict.stars_label}`;
+    document.getElementById("profile-modal-leaves").textContent = `🍃 ${state.rewards} ${profileDict.leaves_label}`;
+    const levelNames = {
+      fr: ["Débutant", "Intermédiaire", "Avancé"],
+      en: ["Beginner", "Intermediate", "Advanced"],
+      ar: ["مبتدئ", "متوسط", "متقدم"]
+    };
+    const levelPrefix = state.lang === "fr" ? "Niveau" : state.lang === "ar" ? "المستوى" : "Level";
+    const currentLevelName = (levelNames[state.lang] || levelNames.fr)[Math.max(0, Math.min(2, state.activeLevelNum - 1))];
+    document.getElementById("profile-modal-level").textContent = `${levelPrefix} ${state.activeLevelNum} : ${currentLevelName}`;
+    document.getElementById("profile-sound-toggle").checked = state.audioEnabled;
 
     const picker = document.getElementById("avatar-choices");
     picker.innerHTML = AVATARS.map(
       (av) => `
       <button type="button" class="avatar-option ${av.id === state.avatar.id ? "selected" : ""}" data-av-id="${av.id}">
-        <div style="width:48px;height:48px;margin:0 auto 4px;">${av.img}</div>
-        <div style="font-size:0.78rem;font-weight:700">${av.name}</div>
+        <div class="profile-avatar-preview">${av.img}</div>
+        <div class="profile-avatar-name">${av.name}</div>
       </button>`
     ).join("");
 
@@ -2895,6 +3100,18 @@
     });
 
     document.getElementById("profile-modal").classList.remove("hidden");
+  });
+
+  document.getElementById("profile-sound-toggle").addEventListener("change", (event) => {
+    state.audioEnabled = event.target.checked;
+    localStorage.setItem("funglish_audio_enabled", String(state.audioEnabled));
+    if (!state.audioEnabled) {
+      if (state.currentAudio) {
+        state.currentAudio.pause();
+        state.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
   });
 
   document.getElementById("btn-close-modal").addEventListener("click", () => {
@@ -2941,3 +3158,27 @@
     openPublicPage("profil-eleve");
   }
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
