@@ -1,5 +1,5 @@
 (function () {
- const API_BASE = window.location.port === "5500"
+  const API_BASE = window.location.port === "5500"
     ? `${window.location.protocol}//${window.location.hostname}:8000`
     : window.location.origin;
 
@@ -33,17 +33,35 @@
     ch3: `<img src="assets/ch3_banner.png" alt="Family & Animals" style="width:100%;height:100%;object-fit:cover;display:block;" />`
   };
 
-  // Les 3 Chapitres (3 leçons par chapitre = 9 leçons exactes de primaire_ia_db)
-  // Chaque leçon a sa propre maison/scène illustrée sur la carte du chapitre
+  // Correspondance des 9 photos envoyées (triées en ordre inverse : N3 C1..C3, N2 C1..C3, N1 C1..C3)
+  const CHAPTER_BACKGROUNDS_BY_LEVEL = {
+    1: {
+      1: "assets/WhatsApp Image 2026-12-12 at 00.08.12.jpeg",
+      2: "assets/WhatsApp Image 2026-12-12 at 00.08.28.jpeg",
+      3: "assets/WhatsApp Image 2026-12-12 at 00.08.45.jpeg"
+    },
+    2: {
+      1: "assets/WhatsApp Image 2026-12-12 at 00.17.39.jpeg",
+      2: "assets/WhatsApp Image 2026-12-12 at 00.17.52.jpeg",
+      3: "assets/WhatsApp Image 2026-12-12 at 00.18.03.jpeg"
+    },
+    3: {
+      1: "assets/WhatsApp Image 2026-12-12 at 00.20.06.jpeg",
+      2: "assets/WhatsApp Image 2026-12-12 at 00.20.21.jpeg",
+      3: "assets/WhatsApp Image 2026-12-12 at 00.20.32.jpeg"
+    }
+  };
+
   const CHAPTERS_DATA = [
     {
       number: 1,
+      level: 1,
       title: "Greetings, Numbers & Colors",
       unlocked: true,
       lessonsCount: 3,
       progressPercent: 0,
       artKey: "ch1",
-      cityBg: "assets/city_ch1.png",
+      cityBg: CHAPTER_BACKGROUNDS_BY_LEVEL[1][1],
       lessons: [
         {
           id: "1.1",
@@ -88,12 +106,13 @@
     },
     {
       number: 2,
+      level: 1,
       title: "School & Classroom",
       unlocked: false,
       lessonsCount: 3,
       progressPercent: 0,
       artKey: "ch2",
-      cityBg: "assets/city_ch1.png",
+      cityBg: CHAPTER_BACKGROUNDS_BY_LEVEL[1][2],
       lessons: [
         {
           id: "2.1",
@@ -138,12 +157,13 @@
     },
     {
       number: 3,
+      level: 1,
       title: "Family & Animals",
       unlocked: false,
       lessonsCount: 3,
       progressPercent: 0,
       artKey: "ch3",
-      cityBg: "assets/city_ch1.png",
+      cityBg: CHAPTER_BACKGROUNDS_BY_LEVEL[1][3],
       lessons: [
         {
           id: "3.1",
@@ -188,7 +208,6 @@
     }
   ];
 
-  // Contenu pédagogique complet pour chaque leçon (Vocabulaire, Grammaire, Speaking)
   const LESSON_CONTENT = {
     "1.1": {
       vocab: [
@@ -474,7 +493,6 @@
       btn_my_space: "Mon Espace",
       btn_logout: "Déconnexion",
       footer_tagline: "Learn English, Have Fun!",
-
       hero_title: "Hello, Young Learners!",
       hero_subtitle: "Your English Journey Starts Here!",
       hero_desc:
@@ -487,7 +505,6 @@
       feat2_desc: "Practice what you learn!",
       feat3_title: "Track Your Progress",
       feat3_desc: "See how much you improve!",
-
       about_title: "About Funglish",
       who_title: "Who We Are",
       who_desc:
@@ -514,7 +531,6 @@
       closing_desc:
         "Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!",
       closing_title: "Ready to Start Learning?",
-
       contact_title: "Contact Us",
       touch_title: "Get in Touch!",
       touch_subtitle: "We'd love to hear from you!",
@@ -531,7 +547,6 @@
       err_email_invalid: "Veuillez saisir une adresse e-mail valide.",
       contact_sent_ok: "Votre message a bien été envoyé !",
       contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
-
       reg_title: "Créer un compte",
       reg_subtitle: "Rejoins l'aventure Funglish !",
       reg_gmail_ph: "Entrez votre adresse Gmail",
@@ -549,7 +564,6 @@
       or_sep: "OU",
       already_account: "Vous avez déjà un compte ?",
       login_link: "Connectez-vous",
-
       prof_title: "Félicitations ! Ton compte est prêt !",
       prof_subtitle: "Faisons connaissance ! Complète ton profil pour commencer l'aventure Funglish.",
       prof_name_label: "Nom ou prénom *",
@@ -561,7 +575,6 @@
       prof_age_ph: "Choisis ton âge",
       prof_submit: "Enregistrer et continuer →",
       prof_err_missing: "Merci de remplir tous les champs obligatoires.",
-
       log_title: "Content de te revoir !",
       log_subtitle: "Connecte-toi pour continuer ton aventure sur Funglish.",
       log_email_ph: "Entre ton adresse e-mail",
@@ -572,7 +585,6 @@
       log_err_wrong_pwd: "Mot de passe incorrect. Réessaie.",
       log_err_unverified: "Ton adresse Gmail n'est pas encore vérifiée. Consulte ta boîte de réception.",
       no_account: "Tu n'as pas encore de compte ?",
-
       days_suffix: "Jours",
       streak_consecutive: "7 Jours consécutifs",
       leaves_label: "Feuilles",
@@ -604,7 +616,6 @@
       btn_my_space: "مساحتي",
       btn_logout: "تسجيل الخروج",
       footer_tagline: "تعلّم الإنجليزية واستمتع!",
-
       hero_title: "Hello, Young Learners!",
       hero_subtitle: "Your English Journey Starts Here!",
       hero_desc:
@@ -617,7 +628,6 @@
       feat2_desc: "تدرّب على ما تتعلمه!",
       feat3_title: "تتبّع تقدّمك",
       feat3_desc: "شاهد مدى تحسّن مستواك!",
-
       about_title: "About Funglish",
       who_title: "Who We Are",
       who_desc:
@@ -644,7 +654,6 @@
       closing_desc:
         "كل درس جديد هو فرصة لتعلّم شيء جديد. اخطُ خطوتك الأولى واستمتع برحلتك في تعلّم الإنجليزية!",
       closing_title: "Ready to Start Learning?",
-
       contact_title: "Contact Us",
       touch_title: "Get in Touch!",
       touch_subtitle: "We'd love to hear from you!",
@@ -661,7 +670,6 @@
       err_email_invalid: "يرجى إدخال بريد إلكتروني صحيح.",
       contact_sent_ok: "تم إرسال رسالتك بنجاح!",
       contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
-
       reg_title: "إنشاء حساب",
       reg_subtitle: "انضم إلى مغامرة Funglish!",
       reg_gmail_ph: "أدخل عنوان Gmail الخاص بك",
@@ -679,7 +687,6 @@
       or_sep: "أو",
       already_account: "لديك حساب بالفعل؟",
       login_link: "سجّل الدخول",
-
       prof_title: "تهانينا! حسابك جاهز!",
       prof_subtitle: "لنتعرّف عليك! أكمل ملفك الشخصي لبدء مغامرة Funglish.",
       prof_name_label: "الاسم الأول *",
@@ -691,7 +698,6 @@
       prof_age_ph: "اختر عمرك",
       prof_submit: "حفظ والمتابعة ←",
       prof_err_missing: "يرجى ملء جميع الحقول الإجبارية.",
-
       log_title: "مرحباً بعودتك!",
       log_subtitle: "سجّل الدخول لمواصلة مغامرتك على Funglish.",
       log_email_ph: "أدخل بريدك الإلكتروني",
@@ -702,7 +708,6 @@
       log_err_wrong_pwd: "كلمة المرور غير صحيحة. حاول مرة أخرى.",
       log_err_unverified: "لم يتم تفعيل عنوان Gmail الخاص بك بعد. تفقد بريدك الوارد.",
       no_account: "ليس لديك حساب بعد؟",
-
       days_suffix: "أيام",
       streak_consecutive: "7 أيام متتالية",
       leaves_label: "أوراق",
@@ -734,7 +739,6 @@
       btn_my_space: "My Space",
       btn_logout: "Logout",
       footer_tagline: "Learn English, Have Fun!",
-
       hero_title: "Hello, Young Learners!",
       hero_subtitle: "Your English Journey Starts Here!",
       hero_desc:
@@ -747,7 +751,6 @@
       feat2_desc: "Practice what you learn!",
       feat3_title: "Track Your Progress",
       feat3_desc: "See how much you improve!",
-
       about_title: "About Funglish",
       who_title: "Who We Are",
       who_desc:
@@ -774,7 +777,6 @@
       closing_desc:
         "Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!",
       closing_title: "Ready to Start Learning?",
-
       contact_title: "Contact Us",
       touch_title: "Get in Touch!",
       touch_subtitle: "We'd love to hear from you!",
@@ -791,7 +793,6 @@
       err_email_invalid: "Please enter a valid email address.",
       contact_sent_ok: "Your message has been sent!",
       contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
-
       reg_title: "Create an Account",
       reg_subtitle: "Join the Funglish adventure!",
       reg_gmail_ph: "Enter your Gmail address",
@@ -809,7 +810,6 @@
       or_sep: "OR",
       already_account: "Already have an account?",
       login_link: "Log in",
-
       prof_title: "Congratulations! Your account is ready!",
       prof_subtitle: "Let's get to know you! Complete your profile to start your Funglish adventure.",
       prof_name_label: "First Name *",
@@ -821,7 +821,6 @@
       prof_age_ph: "Select your age",
       prof_submit: "Save and continue →",
       prof_err_missing: "Please fill in all required fields.",
-
       log_title: "Welcome back!",
       log_subtitle: "Log in to continue your adventure on Funglish.",
       log_email_ph: "Enter your email address",
@@ -832,7 +831,6 @@
       log_err_wrong_pwd: "Incorrect password. Try again.",
       log_err_unverified: "Your Gmail address is not verified yet. Please check your inbox.",
       no_account: "Don't have an account yet?",
-
       days_suffix: "Days",
       streak_consecutive: "7 Consecutive Days",
       leaves_label: "Leaves",
@@ -868,6 +866,7 @@
     xp: 120,
     rewards: 4,
     avatar: AVATARS[0],
+    activeLevelNum: 1,
     activeChapterNum: 1,
     activeLesson: CHAPTERS_DATA[0].lessons[0],
     unlockedLessons: new Set(JSON.parse(localStorage.getItem("funglish_unlocked") || '["1.1"]')),
@@ -881,6 +880,11 @@
   };
 
   let verifyPollTimer = null;
+
+  function getChapterBackground(chapterNumber, levelNumber = state.activeLevelNum) {
+    const levelMap = CHAPTER_BACKGROUNDS_BY_LEVEL[levelNumber] || CHAPTER_BACKGROUNDS_BY_LEVEL[1];
+    return levelMap[chapterNumber] || levelMap[1];
+  }
 
   function persistLessonProgress() {
     localStorage.setItem("funglish_unlocked", JSON.stringify([...state.unlockedLessons]));
@@ -931,15 +935,14 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // =====================================================================
-  // RENDU DES 3 CHAPITRES (AVEC PROGRESSION ET DÉBLOCAGE RÉEL)
-  // =====================================================================
   function renderChapters() {
     const dict = I18N[state.lang];
     const container = document.getElementById("chapters-container");
     if (!container) return;
 
     CHAPTERS_DATA.forEach((ch, idx) => {
+      ch.level = state.activeLevelNum;
+      ch.cityBg = getChapterBackground(ch.number, state.activeLevelNum);
       const doneInChap = ch.lessons.filter((l) => state.completedLessons.has(l.id)).length;
       ch.progressPercent = Math.round((doneInChap / ch.lessons.length) * 100);
       if (idx === 0) {
@@ -990,21 +993,36 @@
     container.querySelectorAll(".chapter-card.is-open").forEach((card) => {
       card.addEventListener("click", () => {
         const num = Number(card.dataset.chapNum);
-        openChapterCity(num);
+        openChapterCity(num, state.activeLevelNum);
       });
     });
   }
 
-  // =====================================================================
-  // CARTE DE VILLE DU CHAPITRE (3 MAISONS REPRÉSENTATIVES DES 3 LEÇONS)
-  // =====================================================================
-  function openChapterCity(chapterNumber) {
+  function openChapterCity(chapterNumber, levelNumber = state.activeLevelNum) {
+    state.activeLevelNum = levelNumber;
     state.activeChapterNum = chapterNumber;
     const chapter = CHAPTERS_DATA.find((c) => c.number === chapterNumber) || CHAPTERS_DATA[0];
+    const bgSrc = getChapterBackground(chapter.number, levelNumber);
+    chapter.cityBg = bgSrc;
 
-    document.getElementById("city-level-subtitle").textContent = `NIVEAU 1 : DÉBUTANT • CHAPITRE ${chapter.number}`;
+    const levelLabels = {
+      1: "NIVEAU 1 : DÉBUTANT",
+      2: "NIVEAU 2 : INTERMÉDIAIRE",
+      3: "NIVEAU 3 : AVANCÉ"
+    };
+
+    document.getElementById("city-level-subtitle").textContent =
+      `${levelLabels[levelNumber] || levelLabels[1]} • CHAPITRE ${chapter.number}`;
     document.getElementById("city-screen-title").textContent = `Mon Parcours : ${chapter.title}`;
-    document.getElementById("city-bg-image").src = chapter.cityBg;
+
+    const bgImg = document.getElementById("city-bg-image");
+    bgImg.src = bgSrc;
+    const mapContainer = document.getElementById("city-map-container");
+    if (mapContainer) {
+      mapContainer.style.backgroundImage = `url("${bgSrc}")`;
+      mapContainer.style.backgroundSize = "cover";
+      mapContainer.style.backgroundPosition = "center";
+    }
 
     const layer = document.getElementById("city-nodes-layer");
     layer.innerHTML = "";
@@ -1058,9 +1076,6 @@
     showScreen("screen-intro");
   }
 
-  // =====================================================================
-  // ÉVALUATION PÉDAGOGIQUE IA & EXPLICATION ADAPTÉE À L'ÂGE
-  // =====================================================================
   async function evaluateAnswerWithAI(question, studentAnswer, expectedAnswer, fallbackTip) {
     try {
       const res = await fetch(`${API_BASE}/api/ai/evaluate-text`, {
@@ -1072,17 +1087,14 @@
           expected_answer: expectedAnswer,
           language: state.lang,
           age: state.studentAge || 8,
-          level_order: 1,
+          level_order: state.activeLevelNum || 1,
           mode: "normal",
           used_hint: state.usedHint
         })
       });
       if (res.ok) return await res.json();
     } catch {}
-    return {
-      explanation: fallbackTip,
-      visual_schema: []
-    };
+    return { explanation: fallbackTip, visual_schema: [] };
   }
 
   function renderFeedback(fbEl, isOk, headerText, explanation = "", schema = []) {
@@ -1095,9 +1107,6 @@
     fbEl.classList.remove("hidden");
   }
 
-  // =====================================================================
-  // LECTEUR DE LEÇON EN 5 SLIDES (VOCABULARY, GRAMMAR, SPEAKING + IA)
-  // =====================================================================
   function renderSlide() {
     const lessonId = state.activeLesson ? state.activeLesson.id : "1.1";
     const pack = LESSON_CONTENT[lessonId] || LESSON_CONTENT["1.1"];
@@ -1131,7 +1140,6 @@
         ? `Revoir mes erreurs (${state.mistakeSlides.length}) 🔁`
         : "Compétence suivante →";
 
-    // ---------------- COMPÉTENCE 1 : VOCABULARY ----------------
     if (state.skill === "vocabulary") {
       if (state.slideIdx === 1) {
         stage.innerHTML = `
@@ -1239,7 +1247,6 @@
       return;
     }
 
-    // ---------------- COMPÉTENCE 2 : GRAMMAR ----------------
     if (state.skill === "grammar") {
       if (state.slideIdx === 1) {
         nextBtn.textContent = "J'ai compris ! Continuer →";
@@ -1346,7 +1353,6 @@
       return;
     }
 
-    // ---------------- COMPÉTENCE 3 : SPEAKING (AVEC MICROPHONE IA) ----------------
     const rawPhrase = pack.speaking[state.slideIdx - 1] || pack.speaking[0];
     const phrase = rawPhrase.replace("Lina", state.studentName || "Lina");
 
@@ -1440,9 +1446,6 @@
     });
   }
 
-  // =====================================================================
-  // NAVIGATION ENTRE LES PAGES PUBLIQUES & L'ESPACE D'APPRENTISSAGE
-  // =====================================================================
   function openPublicPage(pageId) {
     document.getElementById("public-header").classList.remove("hidden");
     document.getElementById("public-footer").classList.remove("hidden");
@@ -1524,7 +1527,6 @@
     });
   });
 
-  // PAGE 3 : CONTACT US
   document.getElementById("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const dict = I18N[state.lang];
@@ -1555,7 +1557,6 @@
     }
   });
 
-  // PAGE 4 : INSCRIPTION + VÉRIFICATION E-MAIL + GOOGLE SIGN-IN
   function startPollingEmailVerification(email) {
     if (verifyPollTimer) clearInterval(verifyPollTimer);
     verifyPollTimer = setInterval(async () => {
@@ -1659,7 +1660,6 @@
     }
   };
 
-  // PAGE 5 : CRÉATION DU PROFIL DE L'ÉLÈVE
   const ageSelect = document.getElementById("prof-age");
   ageSelect.innerHTML =
     `<option value="">--</option>` +
@@ -1710,7 +1710,6 @@
     }, 900);
   });
 
-  // PAGE 6 : CONNEXION
   document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const dict = I18N[state.lang];
@@ -1751,9 +1750,6 @@
 
   document.getElementById("link-to-register").addEventListener("click", () => openPublicPage("inscription"));
 
-  // =====================================================================
-  // BOUTONS NAVIGATION INTERNE DES LEÇONS & DÉBLOCAGE DES 9 MAISONS
-  // =====================================================================
   function applyLanguage(lang) {
     state.lang = lang;
     const dict = I18N[lang];
@@ -1776,7 +1772,7 @@
 
   document.getElementById("btn-exit-dashboard").addEventListener("click", () => openPublicPage("home"));
   document.getElementById("btn-back-chapters").addEventListener("click", () => showScreen("screen-chapters"));
-  document.getElementById("btn-back-city").addEventListener("click", () => openChapterCity(state.activeChapterNum));
+  document.getElementById("btn-back-city").addEventListener("click", () => openChapterCity(state.activeChapterNum, state.activeLevelNum));
   document.getElementById("btn-back-intro").addEventListener("click", () => showScreen("screen-intro"));
   document.getElementById("btn-audio-hint").addEventListener("click", () => {
     if (state.activeLesson) speak(state.activeLesson.title.replace(/^\d+\.\d+\s*/, ""));
@@ -1815,7 +1811,6 @@
       state.slideIdx = 1;
       renderSlide();
     } else {
-      // Leçon terminée : marquer comme complétée et débloquer la maison/leçon suivante
       const currentChapter = CHAPTERS_DATA.find((c) => c.number === state.activeChapterNum) || CHAPTERS_DATA[0];
       const currentLesson = state.activeLesson || currentChapter.lessons[0];
       state.completedLessons.add(currentLesson.id);
@@ -1837,7 +1832,7 @@
       updateHud();
       saveProgressToServer();
       renderChapters();
-      openChapterCity(state.activeChapterNum);
+      openChapterCity(state.activeChapterNum, state.activeLevelNum);
     }
   });
 

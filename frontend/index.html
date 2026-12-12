@@ -8,9 +8,6 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- =================================================================
-       HEADER COMMUN (ACCUEIL, À PROPOS, CONTACT, INSCRIPTION, PROFIL, CONNEXION)
-       ================================================================= -->
   <header id="public-header" class="fg-header">
     <div id="brand-home-link" class="fg-header-left" role="button" tabindex="0">
       <div class="fg-logo-box" aria-hidden="true">
@@ -48,9 +45,6 @@
     </div>
   </header>
 
-  <!-- =================================================================
-       PAGE 1 : ACCUEIL / LANDING PAGE (Home)
-       ================================================================= -->
   <main id="page-home" class="fg-public-main">
     <section class="fg-card-shell fg-hero-grid">
       <div class="fg-hero-left">
@@ -98,9 +92,6 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       PAGE 2 : À PROPOS (About Us)
-       ================================================================= -->
   <main id="page-about" class="fg-public-main hidden">
     <section class="fg-section-head">
       <h1 data-i18n="about_title">About Funglish</h1>
@@ -170,9 +161,6 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       PAGE 3 : CONTACT US
-       ================================================================= -->
   <main id="page-contact" class="fg-public-main fg-narrow-main hidden">
     <section class="fg-section-head">
       <h1 data-i18n="contact_title">Contact Us</h1>
@@ -227,9 +215,6 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       PAGE 4 : INSCRIPTION (Gmail + Vérification réelle + Google)
-       ================================================================= -->
   <main id="page-inscription" class="fg-public-main fg-auth-main hidden">
     <section class="fg-card-shell fg-auth-card">
       <div class="fg-auth-top-art">
@@ -315,9 +300,6 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       PAGE 5 : CRÉATION DU PROFIL DE L'ÉLÈVE (ProfilEleve)
-       ================================================================= -->
   <main id="page-profil-eleve" class="fg-public-main fg-auth-main hidden">
     <section class="fg-card-shell fg-auth-card">
       <div class="fg-auth-top-art">
@@ -364,9 +346,6 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       PAGE 6 : CONNEXION (Connexion)
-       ================================================================= -->
   <main id="page-connexion" class="fg-public-main fg-auth-main hidden">
     <section class="fg-card-shell fg-auth-card">
       <div class="fg-auth-top-art">
@@ -414,16 +393,10 @@
     </section>
   </main>
 
-  <!-- =================================================================
-       FOOTER COMMUN (TOUTES LES PAGES PUBLIQUES)
-       ================================================================= -->
   <footer id="public-footer" class="fg-footer">
     <p data-i18n="footer_tagline">Learn English, Have Fun!</p>
   </footer>
 
-  <!-- =================================================================
-       ESPACE PERSONNEL : 3 CHAPITRES, CARTE DE VILLE (3 MAISONS) & LEÇONS
-       ================================================================= -->
   <div id="learning-app-shell" class="app-viewport hidden">
     <header class="top-hud">
       <div class="hud-left-wrap">
@@ -476,7 +449,6 @@
       </div>
     </header>
 
-    <!-- ÉCRAN 1 : ACCUEIL DES 3 CHAPITRES -->
     <main id="screen-chapters" class="screen main-content">
       <div class="header-titles">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -488,7 +460,6 @@
       <section id="chapters-container" class="chapters-stack"></section>
     </main>
 
-    <!-- ÉCRAN 2 : PARCOURS DE VILLE DU CHAPITRE (3 LEÇONS / MAISONS PAR CHAPITRE) -->
     <section id="screen-city" class="screen hidden">
       <div class="city-top-header">
         <button type="button" id="btn-back-chapters" class="round-nav-btn" aria-label="Retour">‹</button>
@@ -498,14 +469,13 @@
         </div>
       </div>
 
-      <div class="city-map-container">
-        <img id="city-bg-image" src="assets/city_ch1.png" alt="Ville du Chapitre" class="city-bg-image" />
+      <div id="city-map-container" class="city-map-container">
+        <img id="city-bg-image" src="assets/WhatsApp Image 2026-12-12 at 00.08.45.jpg" alt="Ville du Chapitre" class="city-bg-image" />
         <div id="city-nodes-layer"></div>
         <div id="city-avatar-pin" class="city-avatar-pin"></div>
       </div>
     </section>
 
-    <!-- ÉCRAN 3 : INTRODUCTION DE LA LEÇON -->
     <section id="screen-intro" class="screen hidden">
       <div class="intro-nav-row">
         <button type="button" id="btn-back-city" class="round-nav-btn" aria-label="Retour">‹</button>
@@ -514,7 +484,7 @@
       </div>
 
       <div class="intro-white-panel">
-        <h1 id="intro-big-title" class="intro-big-title">Lesson 1.1:<br />Alphabet &amp; Numbers</h1>
+        <h1 id="intro-big-title" class="intro-big-title">Lesson 1.1:<br />Alphabet & Numbers</h1>
         <span class="intro-green-tag">5ème Année Primaire • Niveau 1</span>
 
         <img id="intro-center-img" src="assets/lesson_1_1.png" alt="Illustration Leçon" class="intro-center-img" />
@@ -524,7 +494,7 @@
           <div class="intro-stats-line">
             <span>⏱️ 5 min</span>
             <span>•</span>
-            <span>🗣️ Écoute &amp; Prononciation</span>
+            <span>🗣️ Écoute & Prononciation</span>
             <span>•</span>
             <span>🏆 +20 XP</span>
           </div>
@@ -535,11 +505,10 @@
       </div>
     </section>
 
-    <!-- ÉCRAN 4 : LEÇON EN 5 SLIDES PAR COMPÉTENCE (AVEC IA & RATTRAPAGE) -->
     <section id="screen-lesson" class="screen hidden">
       <div class="intro-nav-row">
         <button type="button" id="btn-back-intro" class="round-nav-btn">‹</button>
-        <strong id="lesson-top-title">Leçon 1.1 • Alphabet &amp; Numbers</strong>
+        <strong id="lesson-top-title">Leçon 1.1 • Alphabet & Numbers</strong>
         <button type="button" id="btn-audio-hint" class="round-nav-btn">🔊</button>
       </div>
 
@@ -556,7 +525,6 @@
 
       <div id="slide-stage-card" class="slide-stage-card"></div>
 
-      <!-- Bouton Indice IA -->
       <div id="ai-hint-box" class="ai-hint-box hidden">
         <button type="button" id="btn-ai-hint" class="ai-hint-btn">💡 Demander un indice</button>
         <p id="ai-hint-content" class="ai-hint-content hidden"></p>
@@ -567,11 +535,10 @@
     </section>
   </div>
 
-  <!-- MODALE PROFIL DANS L'ESPACE PERSONNEL -->
   <div id="profile-modal" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 data-i18n="modal_profile_title">Mon Profil &amp; Paramètres</h2>
+        <h2 data-i18n="modal_profile_title">Mon Profil & Paramètres</h2>
         <button type="button" id="btn-close-modal" class="close-btn">✕</button>
       </div>
 
@@ -586,7 +553,7 @@
           <option value="en">English</option>
         </select>
 
-        <label data-i18n="label_universe">Univers &amp; Récompenses</label>
+        <label data-i18n="label_universe">Univers & Récompenses</label>
         <div class="universe-row">
           <button type="button" class="univ-choice active" data-gender="girl">🍃 Palais (Feuilles)</button>
           <button type="button" class="univ-choice" data-gender="boy">⚽ Terrain (Ballons)</button>
