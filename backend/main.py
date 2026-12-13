@@ -13,7 +13,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -223,6 +223,40 @@ def send_reset_code_email(to_email: str, code: str) -> bool:
         server.login(smtp_user, smtp_pass)
         server.send_message(msg)
     return True
+
+
+def send_contact_admin_email(sender_name: str, sender_email: str, subject: str, message: str) -> None:
+    smtp_user = os.getenv("SMTP_EMAIL")
+    smtp_pass = os.getenv("SMTP_APP_PASSWORD")
+    admin_email = (os.getenv("ADMIN_EMAIL") or smtp_user or "").strip()
+
+    if not smtp_user or not smtp_pass or not admin_email:
+        print(
+            f"\n[CONTACT ADMIN — SMTP/ADMIN NON CONFIGURÉ]\n"
+            f"De : {sender_name} <{sender_email}>\n"
+            f"Sujet : {subject}\n"
+            f"Message :\n{message}\n"
+        )
+        return
+
+    try:
+        msg = EmailMessage()
+        msg["Subject"] = f"[Funglish Contact] {subject.strip()}"
+        msg["From"] = smtp_user
+        msg["To"] = admin_email
+        msg["Reply-To"] = sender_email.strip()
+        msg.set_content(
+            f"Nouveau message reçu sur Funglish :\n\n"
+            f"Nom : {sender_name.strip()}\n"
+            f"E-mail : {sender_email.strip()}\n"
+            f"Sujet : {subject.strip()}\n\n"
+            f"Message :\n{message.strip()}\n"
+        )
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+    except Exception as exc:
+        print(f"[CONTACT ADMIN ERROR] {exc}")
 
 
 class RegisterRequest(BaseModel):
@@ -644,20 +678,28 @@ def record_activity(payload: ActivityRequest):
     conn.close()
     return {"status": "recorded", "activity_date": activity_date.isoformat()}
 
+
 @app.post("/api/contact")
-def submit_contact(payload: ContactRequest):
-    if not payload.name.strip() or not payload.subject.strip() or not payload.message.strip():
+def submit_contact(payload: ContactRequest, background_tasks: BackgroundTasks):
+    name = payload.name.strip()
+    email = payload.email.strip().lower()
+    subject = payload.subject.strip()
+    message = payload.message.strip()
+
+    if not name or not subject or not message:
         raise HTTPException(status_code=400, detail="required_fields")
-    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", payload.email.strip()):
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(status_code=400, detail="invalid_email")
 
     conn = get_db()
     conn.execute(
         "INSERT INTO contact_messages (name, email, subject, message, created_at) VALUES (?, ?, ?, ?, ?)",
-        (payload.name.strip(), payload.email.strip(), payload.subject.strip(), payload.message.strip(), datetime.utcnow().isoformat()),
+        (name, email, subject, message, datetime.utcnow().isoformat()),
     )
     conn.commit()
     conn.close()
+
+    background_tasks.add_task(send_contact_admin_email, name, email, subject, message)
     return {"status": "received"}
 
 
@@ -726,14 +768,3 @@ def level_test_endpoint(payload: LevelTestRequest):
 
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
-
-
-
-
-
-
-
-
-
-
-

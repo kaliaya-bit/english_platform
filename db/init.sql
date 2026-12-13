@@ -92,7 +92,7 @@ CREATE TABLE placement_questions (
     question_order SMALLINT NOT NULL UNIQUE,
     skill_tested VARCHAR(20) NOT NULL CHECK (skill_tested IN ('vocabulary', 'listening', 'speaking', 'writing', 'reading', 'grammar')),
     target_level_code VARCHAR(20) NOT NULL REFERENCES levels(code) ON DELETE CASCADE,
-    ui_format VARCHAR(30) NOT NULL DEFAULT 'swipe_card', -- ex: swipe_card, mcq_vocab, listen_and_choose
+    ui_format VARCHAR(30) NOT NULL DEFAULT 'swipe_card',
     prompt_text TEXT NOT NULL,
     media_url TEXT,
     options_json JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -128,7 +128,7 @@ CREATE TABLE lessons (
     chapter_id INT NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
     lesson_order SMALLINT NOT NULL CHECK (lesson_order BETWEEN 1 AND 3),
     title VARCHAR(120) NOT NULL,
-    avatar_intro_json JSONB NOT NULL DEFAULT '{}'::jsonb, -- vocabulaire (mot + photo + traduction) & grammaire (exemple + image)
+    avatar_intro_json JSONB NOT NULL DEFAULT '{}'::jsonb,
     points_reward SMALLINT NOT NULL DEFAULT 12 CHECK (points_reward > 0),
     leaves_reward SMALLINT NOT NULL DEFAULT 3 CHECK (leaves_reward >= 0),
     balls_reward SMALLINT NOT NULL DEFAULT 3 CHECK (balls_reward >= 0),
@@ -140,11 +140,11 @@ CREATE TABLE activities (
     lesson_id INT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
     skill VARCHAR(20) NOT NULL CHECK (skill IN ('vocabulary', 'listening', 'speaking', 'writing', 'reading', 'grammar')),
     step_order SMALLINT NOT NULL CHECK (step_order BETWEEN 1 AND 6),
-    page_number SMALLINT NOT NULL CHECK (page_number BETWEEN 1 AND 6), -- max 6 pages web par étape
-    exercise_type VARCHAR(40) NOT NULL, -- mcq_vocab, matching_pairs, odd_one_out, listen_and_choose, repeat_after_audio, etc.
-    is_beginner_review BOOLEAN NOT NULL DEFAULT FALSE, -- TRUE quand une notion Beginner est révisée en Intermediate
-    instruction_json JSONB NOT NULL DEFAULT '{}'::jsonb, -- consignes en fr / ar / en
-    content_json JSONB NOT NULL DEFAULT '{}'::jsonb,     -- mots, images, audio_url, cris d'animaux, réponses attendues
+    page_number SMALLINT NOT NULL CHECK (page_number BETWEEN 1 AND 6),
+    exercise_type VARCHAR(40) NOT NULL,
+    is_beginner_review BOOLEAN NOT NULL DEFAULT FALSE,
+    instruction_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    content_json JSONB NOT NULL DEFAULT '{}'::jsonb,
     base_points SMALLINT NOT NULL DEFAULT 10 CHECK (base_points > 0),
     hint_penalty SMALLINT NOT NULL DEFAULT 2 CHECK (hint_penalty >= 0),
     UNIQUE (lesson_id, skill, page_number)
@@ -159,8 +159,8 @@ CREATE TABLE student_chapter_unlocks (
     student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
     chapter_id INT NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
     status VARCHAR(20) NOT NULL DEFAULT 'locked' CHECK (status IN ('locked', 'unlocked', 'completed')),
-    key_collected BOOLEAN NOT NULL DEFAULT FALSE, -- Palais (filles)
-    goal_scored BOOLEAN NOT NULL DEFAULT FALSE,   -- Terrain (garçons)
+    key_collected BOOLEAN NOT NULL DEFAULT FALSE,
+    goal_scored BOOLEAN NOT NULL DEFAULT FALSE,
     unlocked_at TIMESTAMPTZ,
     completed_at TIMESTAMPTZ,
     PRIMARY KEY (student_id, chapter_id)
@@ -177,7 +177,6 @@ CREATE TABLE student_progress (
     UNIQUE (student_id, lesson_id)
 );
 
--- Garantit un seul point de reprise actif par élève
 CREATE UNIQUE INDEX idx_one_resume_point_per_student
     ON student_progress(student_id)
     WHERE is_current_resume_point = TRUE;
@@ -189,11 +188,11 @@ CREATE TABLE activity_attempts (
     student_answer TEXT,
     audio_url TEXT,
     is_correct BOOLEAN NOT NULL DEFAULT FALSE,
-    was_skipped BOOLEAN NOT NULL DEFAULT FALSE,        -- bouton Skip sur les audios
-    needs_remediation BOOLEAN NOT NULL DEFAULT FALSE,  -- TRUE si faux ou skippé (rejoué en fin de leçon)
+    was_skipped BOOLEAN NOT NULL DEFAULT FALSE,
+    needs_remediation BOOLEAN NOT NULL DEFAULT FALSE,
     hints_used SMALLINT NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
     points_earned SMALLINT NOT NULL DEFAULT 0 CHECK (points_earned >= 0),
-    ai_feedback_json JSONB NOT NULL DEFAULT '{}'::jsonb, -- mots soulignés en rouge, explication IA, variante générée
+    ai_feedback_json JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -202,7 +201,7 @@ CREATE INDEX idx_attempts_remediation
     WHERE needs_remediation = TRUE;
 
 -- ============================================================================
--- 6. GAMIFICATION HEBDOMADAIRE (GRAPHE PROFIL) & QUOTE OF THE DAY
+-- 6. GAMIFICATION HEBDOMADAIRE (GRAPHE PROFIL), QUOTE OF THE DAY & CONTACT
 -- ============================================================================
 CREATE TABLE daily_rewards_log (
     student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -222,6 +221,17 @@ CREATE TABLE quotes_of_the_day (
     illustration_url TEXT,
     audio_url TEXT
 );
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_contact_messages_created_at ON contact_messages(created_at DESC);
 
 -- ============================================================================
 -- 7. INSERTION INITIALE DES 9 CHAPITRES ET 27 LEÇONS DU PROGRAMME
@@ -259,7 +269,7 @@ INSERT INTO lessons (chapter_id, lesson_order, title) VALUES
     (6, 1, 'Rooms & Furniture'),
     (6, 2, 'Places in Town'),
     (6, 3, 'Prepositions & Directions'),
-    -- Niveau 3 : Avancé (5e année primaire)
+    -- Niveau 3 : Avancé (Jeunes apprenants)
     (7, 1, 'Jobs & Occupations'),
     (7, 2, 'Hobbies & Talents'),
     (7, 3, 'Introducing Yourself & Others'),

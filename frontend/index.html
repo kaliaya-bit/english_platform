@@ -19,7 +19,7 @@
       </div>
       <div class="fg-brand-texts">
         <strong class="fg-brand-title">Funglish</strong>
-        <span class="fg-brand-slogan">Learn Practice Grow</span>
+        <span class="fg-brand-slogan" data-i18n="brand_slogan">Learn Practice Grow</span>
       </div>
     </div>
 
@@ -48,14 +48,11 @@
   <main id="page-home" class="fg-public-main">
     <section class="fg-card-shell fg-hero-grid">
       <div class="fg-hero-left">
-        <span class="fg-pill-tag">5ème Année Primaire • Niveau 1</span>
         <h1 class="fg-hero-title" data-i18n="hero_title">Hello, Young Learners!</h1>
         <h2 class="fg-hero-subtitle" data-i18n="hero_subtitle">Your English Journey Starts Here!</h2>
         <p class="fg-hero-desc" data-i18n="hero_desc">
           Explore new lessons, practice your English, and build your skills one step at a time. Funglish makes learning English simple and accessible for every young learner.
         </p>
-        <p class="fg-hero-invite" data-i18n="hero_invite">Ready to start your English journey?</p>
-        <button type="button" id="btn-hero-start" class="fg-cta-btn" data-i18n="hero_cta">Start Learning</button>
       </div>
 
       <div class="fg-hero-right">
@@ -101,7 +98,7 @@
       <div class="fg-who-left">
         <h2 data-i18n="who_title">Who We Are</h2>
         <p data-i18n="who_desc">
-          Funglish is an online English learning platform designed especially for 5th-grade primary school students. It provides a simple and interactive learning environment where young learners can develop their English skills step by step.
+          Funglish is an online English learning platform designed for young learners. It provides a simple and interactive learning environment where students can develop their English skills step by step.
         </p>
       </div>
       <div class="fg-who-right">
@@ -151,14 +148,6 @@
         <div class="fg-card-shell fg-skill-card"><span class="fg-skill-ico">📐</span><strong data-i18n="skill_6">Grammar</strong></div>
       </div>
     </section>
-
-    <section class="fg-card-shell fg-closing-card">
-      <p data-i18n="closing_desc">
-        Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!
-      </p>
-      <h2 data-i18n="closing_title">Ready to Start Learning?</h2>
-      <button type="button" id="btn-about-start" class="fg-cta-btn" data-i18n="hero_cta">Start Learning</button>
-    </section>
   </main>
 
   <main id="page-contact" class="fg-public-main fg-narrow-main hidden">
@@ -180,25 +169,25 @@
       <form id="contact-form" class="fg-vertical-form" novalidate>
         <div class="fg-field-group">
           <label for="c-name" data-i18n="label_name">Your Name</label>
-          <input type="text" id="c-name" required />
+          <input type="text" id="c-name" data-i18n-ph="ph_name" placeholder="Entre ton nom" required />
           <span id="err-c-name" class="fg-err-txt"></span>
         </div>
 
         <div class="fg-field-group">
           <label for="c-email" data-i18n="label_email">Your Email</label>
-          <input type="email" id="c-email" required />
+          <input type="email" id="c-email" data-i18n-ph="ph_email" placeholder="Entre ton adresse e-mail" required />
           <span id="err-c-email" class="fg-err-txt"></span>
         </div>
 
         <div class="fg-field-group">
           <label for="c-subject" data-i18n="label_subject">Subject</label>
-          <input type="text" id="c-subject" required />
+          <input type="text" id="c-subject" data-i18n-ph="ph_subject" placeholder="Objet de ton message" required />
           <span id="err-c-subject" class="fg-err-txt"></span>
         </div>
 
         <div class="fg-field-group">
           <label for="c-message" data-i18n="label_message">Your Message</label>
-          <textarea id="c-message" rows="5" required></textarea>
+          <textarea id="c-message" rows="5" data-i18n-ph="ph_message" placeholder="Écris ton message ici..." required></textarea>
           <span id="err-c-message" class="fg-err-txt"></span>
         </div>
 
@@ -387,35 +376,35 @@
       </form>
 
       <div id="forgot-password-box" class="hidden" style="margin-top:16px;padding:16px;border-radius:14px;border:1.5px solid #cbd5e1;background:#f8fafc;">
-        <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#0f172a;">Réinitialiser mon mot de passe</h3>
-        <p style="margin:0 0 10px;font-size:0.86rem;color:#475569;">
+        <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:800;color:#0f172a;" data-i18n="fp_title">Réinitialiser mon mot de passe</h3>
+        <p style="margin:0 0 10px;font-size:0.86rem;color:#475569;" data-i18n="fp_desc">
           Reçois un code à 6 chiffres par e-mail pour choisir un nouveau mot de passe.
         </p>
 
         <div id="forgot-step-email" class="fg-vertical-form">
           <div class="fg-field-group">
-            <input type="email" id="fp-email" placeholder="Entre ton adresse e-mail" />
+            <input type="email" id="fp-email" data-i18n-ph="fp_email_ph" placeholder="Entre ton adresse e-mail" />
             <span id="err-fp-email" class="fg-err-txt"></span>
           </div>
-          <button type="button" id="btn-send-reset-code" class="fg-cta-btn fg-full-btn">
+          <button type="button" id="btn-send-reset-code" class="fg-cta-btn fg-full-btn" data-i18n="fp_send_code">
             Envoyer le code à 6 chiffres
           </button>
         </div>
 
         <div id="forgot-step-code" class="fg-vertical-form hidden" style="margin-top:10px;">
           <div class="fg-field-group">
-            <label for="fp-code">Code à 6 chiffres</label>
-            <input type="text" id="fp-code" maxlength="6" inputmode="numeric" placeholder="••••••" />
+            <label for="fp-code" data-i18n="fp_code_label">Code à 6 chiffres</label>
+            <input type="text" id="fp-code" maxlength="6" inputmode="numeric" data-i18n-ph="fp_code_ph" placeholder="••••••" />
           </div>
           <div class="fg-field-group">
-            <label for="fp-new-pwd">Nouveau mot de passe</label>
-            <input type="password" id="fp-new-pwd" placeholder="Au moins 6 caractères" />
+            <label for="fp-new-pwd" data-i18n="fp_new_pwd_label">Nouveau mot de passe</label>
+            <input type="password" id="fp-new-pwd" data-i18n-ph="fp_new_pwd_ph" placeholder="Au moins 6 caractères" />
           </div>
           <div class="fg-field-group">
-            <label for="fp-confirm-pwd">Confirmer le nouveau mot de passe</label>
-            <input type="password" id="fp-confirm-pwd" placeholder="Répète le nouveau mot de passe" />
+            <label for="fp-confirm-pwd" data-i18n="fp_confirm_pwd_label">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="fp-confirm-pwd" data-i18n-ph="fp_confirm_pwd_ph" placeholder="Répète le nouveau mot de passe" />
           </div>
-          <button type="button" id="btn-confirm-reset-pwd" class="fg-cta-btn fg-full-btn">
+          <button type="button" id="btn-confirm-reset-pwd" class="fg-cta-btn fg-full-btn" data-i18n="fp_submit">
             Valider le nouveau mot de passe
           </button>
         </div>
@@ -641,3 +630,4 @@
   <script src="app.js?v=1797168000"></script>
 </body>
 </html>
+```[cite: 1]

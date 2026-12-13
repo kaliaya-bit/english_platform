@@ -2030,7 +2030,7 @@
   };
 
   // === DICTIONNAIRE COMPLET BILINGUE FR / AR DE L'INTERFACE ===
-  const I18N = {
+ const I18N = {
     fr: {
       dir: "ltr",
       nav_home: "Accueil",
@@ -2040,99 +2040,132 @@
       btn_register: "Inscription",
       btn_my_space: "Mon Espace",
       btn_logout: "Déconnexion",
-      footer_tagline: "Learn English, Have Fun!",
-      hero_title: "Hello, Young Learners!",
-      hero_subtitle: "Your English Journey Starts Here!",
+      brand_slogan: "Learn Practice Grow",
+      fp_title: "Réinitialiser mon mot de passe",
+      fp_desc: "Reçois un code à 6 chiffres par e-mail pour choisir un nouveau mot de passe.",
+      fp_email_ph: "Entre ton adresse e-mail",
+      fp_code_ph: "Code à 6 chiffres",
+      fp_send_code: "Envoyer le code à 6 chiffres",
+      fp_code_label: "Code à 6 chiffres",
+      fp_new_pwd_label: "Nouveau mot de passe",
+      fp_new_pwd_ph: "Au moins 6 caractères",
+      fp_confirm_pwd_label: "Confirmer le nouveau mot de passe",
+      fp_confirm_pwd_ph: "Répète le nouveau mot de passe",
+      fp_submit: "Valider le nouveau mot de passe",
+      fp_code_sent: "Code à 6 chiffres envoyé par e-mail !",
+      fp_code_dev: (code) => `Code de réinitialisation (mode test) : ${code}`,
+      fp_reset_ok: "Mot de passe réinitialisé ! Tu peux te connecter.",
+      fp_code_invalid: "Code invalide ou expiré.",
+      footer_tagline: "Apprends l'anglais et amuse-toi !",
+      hero_title: "Bonjour, jeunes apprenants !",
+      hero_subtitle: "Ton aventure en anglais commence ici !",
       hero_desc:
-        "Explore new lessons, practice your English, and build your skills one step at a time. Funglish makes learning English simple and accessible for every young learner.",
-      hero_invite: "Ready to start your English journey?",
-      hero_cta: "Start Learning",
-      feat1_title: "Interactive Lessons",
-      feat1_desc: "Learn step by step!",
-      feat2_title: "Useful Exercises",
-      feat2_desc: "Practice what you learn!",
-      feat3_title: "Track Your Progress",
-      feat3_desc: "See how much you improve!",
-      about_title: "About Funglish",
-      who_title: "Who We Are",
+        "Explore de nouvelles leçons, entraîne-toi en anglais et développe tes compétences étape par étape. Funglish rend l'apprentissage de l'anglais simple et accessible à chaque élève.",
+      hero_invite: "Prêt à commencer ton aventure en anglais ?",
+      hero_cta: "Commencer à apprendre",
+      feat1_title: "Leçons interactives",
+      feat1_desc: "Apprends étape par étape !",
+      feat2_title: "Exercices utiles",
+      feat2_desc: "Pratique ce que tu apprends !",
+      feat3_title: "Suivi de progression",
+      feat3_desc: "Vois tes progrès chaque jour !",
+      about_title: "À propos de Funglish",
+      who_title: "Qui sommes-nous ?",
       who_desc:
-        "Funglish is an online English learning platform designed especially for primary school students. It provides a simple and interactive learning environment where young learners can develop their English skills step by step.",
-      mission_title: "Our Mission",
+        "Funglish est une plateforme d'apprentissage de l'anglais en ligne conçue spécialement pour les élèves du primaire. Elle offre un cadre simple et interactif pour progresser étape par étape.",
+      mission_title: "Notre mission",
       mission_desc:
-        "Our mission is to make learning English easier and more accessible for every student. We want to help children build their confidence and improve their abilities at their own pace.",
-      offer_title: "What We Offer",
-      offer1_title: "Structured Lessons",
-      offer1_desc: "Organized lessons divided into chapters.",
-      offer2_title: "Interactive Exercises",
-      offer2_desc: "Different activities to practice and strengthen English skills.",
-      offer3_title: "Level Assessment",
-      offer3_desc: "An initial assessment to adapt each student's learning path.",
-      offer4_title: "Progress Tracking",
-      offer4_desc: "A way for students to follow their learning progress.",
-      skills_title: "Skills You Can Develop",
-      skill_1: "Vocabulary",
-      skill_2: "Listening",
-      skill_3: "Speaking",
-      skill_4: "Writing",
-      skill_5: "Reading",
-      skill_6: "Grammar",
+        "Notre mission est de rendre l'apprentissage de l'anglais plus simple et accessible à chaque élève, afin d'aider les enfants à gagner en confiance à leur propre rythme.",
+      offer_title: "Ce que nous proposons",
+      offer1_title: "Leçons structurées",
+      offer1_desc: "Des leçons organisées et divisées en chapitres.",
+      offer2_title: "Exercices interactifs",
+      offer2_desc: "Des activités variées pour pratiquer et renforcer l'anglais.",
+      offer3_title: "Évaluation du niveau",
+      offer3_desc: "Une évaluation adaptée au parcours de chaque élève.",
+      offer4_title: "Suivi des progrès",
+      offer4_desc: "Un suivi clair pour observer l'évolution de l'élève.",
+      skills_title: "Compétences à développer",
+      skill_1: "Vocabulaire",
+      skill_2: "Compréhension orale",
+      skill_3: "Expression orale",
+      skill_4: "Expression écrite",
+      skill_5: "Lecture",
+      skill_6: "Grammaire",
       closing_desc:
-        "Every new lesson is an opportunity to learn something new. Take your first step and enjoy your English learning journey!",
-      closing_title: "Ready to Start Learning?",
-      contact_title: "Contact Us",
-      touch_title: "Get in Touch!",
-      touch_subtitle: "We'd love to hear from you!",
-      question_title: "Have a Question?",
+        "Chaque nouvelle leçon est une occasion d'apprendre quelque chose de nouveau. Fais ton premier pas et profite de ton parcours en anglais !",
+      closing_title: "Prêt à commencer ?",
+      contact_title: "Contactez-nous",
+      touch_title: "Prends contact avec nous !",
+      touch_subtitle: "Nous serions ravis d'avoir de tes nouvelles !",
+      question_title: "Une question ?",
       question_desc:
-        "If you have any questions, suggestions or need help, feel free to send us a message. We're happy to hear from you!",
-      form_send_title: "Send Us a Message",
-      label_name: "Your Name",
-      label_email: "Your Email",
-      label_subject: "Subject",
-      label_message: "Your Message",
-      btn_send_message: "Send Message",
+        "Si tu as des questions, des suggestions ou besoin d'aide, envoie-nous un message. Nous sommes heureux de te lire !",
+      form_send_title: "Envoie-nous un message",
+      label_name: "Ton nom",
+      label_email: "Ton e-mail",
+      label_subject: "Sujet",
+      label_message: "Ton message",
+      ph_name: "Entre ton nom",
+      ph_email: "Entre ton adresse e-mail",
+      ph_subject: "Objet de ton message",
+      ph_message: "Écris ton message ici...",
+      btn_send_message: "Envoyer le message",
       err_required: "Ce champ est obligatoire.",
       err_email_invalid: "Veuillez saisir une adresse e-mail valide.",
+      err_send_failed: "L'envoi a échoué. Vérifie ta connexion et réessaie.",
       contact_sent_ok: "Votre message a bien été envoyé !",
-      contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
+      contact_final: "Merci de faire partie de Funglish. Tes retours nous font toujours plaisir !",
       reg_title: "Créer un compte",
       reg_subtitle: "Rejoins l'aventure Funglish !",
-      reg_gmail_ph: "Entrez votre adresse Gmail",
-      reg_pwd_ph: "Créez un mot de passe",
-      reg_confirm_ph: "Confirmez votre mot de passe",
+      reg_gmail_label: "Adresse Gmail",
+      reg_pwd_label: "Mot de passe",
+      reg_confirm_label: "Confirmer le mot de passe",
+      reg_gmail_ph: "Entre ton adresse @gmail.com",
+      reg_pwd_ph: "Crée un mot de passe (6 caractères min.)",
+      reg_confirm_ph: "Confirme ton mot de passe",
       reg_submit: "Créer mon compte →",
-      reg_err_gmail: "Veuillez saisir une adresse @gmail.com valide.",
+      reg_err_gmail: "Utilise une adresse @gmail.com valide.",
       reg_err_pwd: "Le mot de passe doit contenir au moins 6 caractères.",
-      reg_err_match: "Les deux mots de passe ne correspondent pas.",
-      reg_err_exists: "Cette adresse Gmail est déjà inscrite et vérifiée.",
+      reg_err_match: "Les deux mots de passe ne sont pas identiques.",
+      reg_err_exists: "Ce compte existe déjà. Connecte-toi !",
+      reg_err_generic: "Erreur lors de l'inscription. Réessaie.",
       verify_title: "Vérifie ton adresse e-mail !",
+      verify_sent_to: (email) => `Un lien de confirmation a été envoyé à ${email}.`,
+      verify_dev_link: "👉 Cliquer ici pour valider ton compte immédiatement",
       verify_resend: "Renvoyer l'e-mail",
       verify_change: "Modifier mon adresse e-mail",
-      verify_resent_ok: "Un nouveau lien de vérification a été envoyé !",
+      verify_resent_ok: "Nouvel e-mail envoyé !",
       or_sep: "OU",
-      already_account: "Vous avez déjà un compte ?",
-      login_link: "Connectez-vous",
+      already_account: "Tu as déjà un compte ?",
+      login_link: "Connecte-toi",
       prof_title: "Félicitations ! Ton compte est prêt !",
       prof_subtitle: "Faisons connaissance ! Complète ton profil pour commencer l'aventure Funglish.",
-      prof_name_label: "Nom ou prénom *",
-      prof_name_ph: "Comment tu t'appelles ?",
+      prof_name_label: "Prénom *",
+      prof_name_ph: "Entre ton prénom pour continuer",
       prof_gender_label: "Genre *",
       prof_girl: "Fille",
       prof_boy: "Garçon",
       prof_age_label: "Âge *",
       prof_age_ph: "Choisis ton âge",
       prof_submit: "Enregistrer et continuer →",
-      prof_err_missing: "Merci de remplir tous les champs obligatoires.",
+      prof_err_missing: "Entre ton prénom pour continuer.",
+      prof_err_generic: "Impossible d'enregistrer le profil. Réessaie.",
       log_title: "Content de te revoir !",
       log_subtitle: "Connecte-toi pour continuer ton aventure sur Funglish.",
+      log_email_label: "Adresse e-mail",
+      log_pwd_label: "Mot de passe",
       log_email_ph: "Entre ton adresse e-mail",
       log_pwd_ph: "Entre ton mot de passe",
       log_forgot: "Mot de passe oublié ?",
       log_submit: "Se connecter →",
-      log_err_not_found: "Aucun compte ne correspond à cette adresse e-mail. Tu n'as pas encore de compte ? Crée-en un !",
-      log_err_wrong_pwd: "Mot de passe incorrect. Réessaie.",
-      log_err_unverified: "Ton adresse Gmail n'est pas encore vérifiée. Consulte ta boîte de réception.",
+      log_err_required: "Entre ton adresse e-mail et ton mot de passe.",
+      log_err_not_found: "Aucun compte trouvé avec cet e-mail.",
+      log_err_wrong_pwd: "Mot de passe incorrect.",
+      log_err_unverified: "Vérifie d'abord ton adresse e-mail avant de te connecter.",
+      log_err_generic: "Identifiants incorrects ou erreur serveur.",
       no_account: "Tu n'as pas encore de compte ?",
+      register_link: "Inscris-toi",
       days_suffix: "Jours",
       stars_label: "Étoiles",
       streak_consecutive: "Jours consécutifs",
@@ -2156,7 +2189,6 @@
       sound_title: "🎵 Sons & Effets",
       sound_description: "🔊 Effets sonores & voix",
       btn_save: "Enregistrer",
-      // Textes intérieurs des leçons
       ui_journey: "PARCOURS FUNGLISH",
       ui_chapter: "CHAPITRE",
       ui_lesson: "LEÇON",
@@ -2209,11 +2241,27 @@
       btn_register: "إنشاء حساب",
       btn_my_space: "مساحتي",
       btn_logout: "تسجيل الخروج",
-      footer_tagline: "تعلّم الإنجليزية واستمتع!",
-      hero_title: "Hello, Young Learners!",
-      hero_subtitle: "Your English Journey Starts Here!",
+      brand_slogan: "تعلّم • تدرّب • تطوّر",
+      fp_title: "إعادة تعيين كلمة المرور",
+      fp_desc: "استلم رمزاً مكوّناً من 6 أرقام عبر البريد الإلكتروني لاختيار كلمة مرور جديدة.",
+      fp_email_ph: "أدخل بريدك الإلكتروني",
+      fp_code_ph: "الرمز المكوّن من 6 أرقام",
+      fp_send_code: "إرسال الرمز المكوّن من 6 أرقام",
+      fp_code_label: "الرمز المكوّن من 6 أرقام",
+      fp_new_pwd_label: "كلمة المرور الجديدة",
+      fp_new_pwd_ph: "6 أحرف على الأقل",
+      fp_confirm_pwd_label: "تأكيد كلمة المرور الجديدة",
+      fp_confirm_pwd_ph: "أعد كتابة كلمة المرور الجديدة",
+      fp_submit: "تأكيد كلمة المرور الجديدة",
+      fp_code_sent: "تم إرسال الرمز المكوّن من 6 أرقام عبر البريد الإلكتروني!",
+      fp_code_dev: (code) => `رمز إعادة التعيين (وضع الاختبار): ${code}`,
+      fp_reset_ok: "تمت إعادة تعيين كلمة المرور! يمكنك تسجيل الدخول الآن.",
+      fp_code_invalid: "الرمز غير صحيح أو منتهي الصلاحية.",
+      footer_tagline: "تعلّم الإنجليزية واستمتع",
+      hero_title: "مرحباً بالمتعلّمين الصغار",
+      hero_subtitle: "رحلتك في تعلّم الإنجليزية تبدأ هنا",
       hero_desc:
-        "اكتشف دروساً جديدة، وتدرّب على اللغة الإنجليزية، وطوّر مهاراتك خطوة بخطوة. تجعل منصة Funglish تعلّم الإنجليزية بسيطاً ومتاحاً لكل متعلم صغير.",
+        "اكتشف دروساً جديدة، وتدرّب على اللغة الإنجليزية، وطوّر مهاراتك خطوة بخطوة. تجعل منصة Funglish تعلّم الإنجليزية بسيطاً ومتاحاً لكل متعلّم صغير.",
       hero_invite: "هل أنت مستعد لبدء رحلتك في تعلّم الإنجليزية؟",
       hero_cta: "ابدأ التعلّم",
       feat1_title: "دروس تفاعلية",
@@ -2222,86 +2270,103 @@
       feat2_desc: "تدرّب على ما تتعلمه!",
       feat3_title: "تتبّع تقدّمك",
       feat3_desc: "شاهد مدى تحسّن مستواك!",
-      about_title: "About Funglish",
-      who_title: "Who We Are",
+      about_title: "عن منصة Funglish",
+      who_title: "من نحن",
       who_desc:
         "Funglish هي منصة إلكترونية لتعلّم اللغة الإنجليزية مصممة خصيصاً لتلاميذ المرحلة الابتدائية، توفر بيئة تعليمية بسيطة وتفاعلية لتطوير مهاراتهم خطوة بخطوة.",
-      mission_title: "Our Mission",
+      mission_title: "مهمتنا",
       mission_desc:
         "مهمتنا هي جعل تعلّم الإنجليزية أسهل وأكثر إتاحة لكل تلميذ، ومساعدة الأطفال على بناء ثقتهم بأنفسهم وتطوير قدراتهم بالوتيرة التي تناسبهم.",
-      offer_title: "What We Offer",
-      offer1_title: "Structured Lessons",
+      offer_title: "ماذا نقدّم",
+      offer1_title: "دروس منظمة",
       offer1_desc: "دروس منظمة مقسمة إلى فصول.",
-      offer2_title: "Interactive Exercises",
+      offer2_title: "تمارين تفاعلية",
       offer2_desc: "أنشطة متنوعة للتدرب وتعزيز مهارات اللغة الإنجليزية.",
-      offer3_title: "Level Assessment",
-      offer3_desc: "تقييم ذكي لتكييف مسار كل تلميذ.",
-      offer4_title: "Progress Tracking",
+      offer3_title: "تقييم المستوى",
+      offer3_desc: "تقييم أولي لتكييف مسار كل تلميذ.",
+      offer4_title: "تتبّع التقدّم",
       offer4_desc: "وسيلة تتيح للتلاميذ متابعة تقدمهم في التعلّم.",
-      skills_title: "Skills You Can Develop",
-      skill_1: "Vocabulary",
-      skill_2: "Listening",
-      skill_3: "Speaking",
-      skill_4: "Writing",
-      skill_5: "Reading",
-      skill_6: "Grammar",
+      skills_title: "المهارات التي يمكنك تطويرها",
+      skill_1: "المفردات",
+      skill_2: "الاستماع",
+      skill_3: "التحدّث",
+      skill_4: "الكتابة",
+      skill_5: "القراءة",
+      skill_6: "القواعد",
       closing_desc:
-        "كل درس جديد هو فرصة لتعلّم شيء جديد. اخطُ خطوتك الأولى واستمتع برحلتك في تعلّم الإنجليزية!",
-      closing_title: "Ready to Start Learning?",
-      contact_title: "Contact Us",
-      touch_title: "Get in Touch!",
-      touch_subtitle: "We'd love to hear from you!",
-      question_title: "Have a Question?",
+        "كل درس جديد هو فرصة لتعلّم شيء جديد. اخطُ خطوتك الأولى واستمتع برحلتك في تعلّم الإنجليزية.",
+      closing_title: "هل أنت مستعد لبدء التعلّم؟",
+      contact_title: "اتصل بنا",
+      touch_title: "تواصل معنا",
+      touch_subtitle: "يسعدنا سماع رأيك وتواصلك معنا",
+      question_title: "هل لديك سؤال؟",
       question_desc:
-        "إذا كانت لديك أي أسئلة أو اقتراحات أو كنت بحاجة إلى مساعدة، لا تتردد في إرسال رسالة إلينا. يسعدنا سماع رأيك!",
-      form_send_title: "Send Us a Message",
-      label_name: "Your Name",
-      label_email: "Your Email",
-      label_subject: "Subject",
-      label_message: "Your Message",
-      btn_send_message: "Send Message",
+        "إذا كانت لديك أي أسئلة أو اقتراحات أو كنت بحاجة إلى مساعدة، لا تتردد في إرسال رسالة إلينا. يسعدنا سماع رأيك.",
+      form_send_title: "أرسل لنا رسالة",
+      label_name: "الاسم",
+      label_email: "البريد الإلكتروني",
+      label_subject: "الموضوع",
+      label_message: "رسالتك",
+      ph_name: "أدخل اسمك",
+      ph_email: "أدخل بريدك الإلكتروني",
+      ph_subject: "موضوع الرسالة",
+      ph_message: "اكتب رسالتك هنا...",
+      btn_send_message: "إرسال الرسالة",
       err_required: "هذا الحقل إجباري.",
       err_email_invalid: "يرجى إدخال بريد إلكتروني صحيح.",
+      err_send_failed: "تعذّر إرسال الرسالة. تحقق من الاتصال وحاول مرة أخرى.",
       contact_sent_ok: "تم إرسال رسالتك بنجاح!",
-      contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
+      contact_final: "شكراً لانضمامك إلى Funglish. يسعدنا دائماً سماع ملاحظاتك.",
       reg_title: "إنشاء حساب",
       reg_subtitle: "انضم إلى مغامرة Funglish!",
-      reg_gmail_ph: "أدخل عنوان Gmail الخاص بك",
-      reg_pwd_ph: "أنشئ كلمة مرور",
+      reg_gmail_label: "عنوان Gmail",
+      reg_pwd_label: "كلمة المرور",
+      reg_confirm_label: "تأكيد كلمة المرور",
+      reg_gmail_ph: "أدخل عنوان @gmail.com الخاص بك",
+      reg_pwd_ph: "أنشئ كلمة مرور (6 أحرف على الأقل)",
       reg_confirm_ph: "أكّد كلمة المرور",
       reg_submit: "إنشاء حسابي ←",
-      reg_err_gmail: "يرجى إدخال عنوان @gmail.com صحيح.",
+      reg_err_gmail: "يرجى استخدام عنوان @gmail.com صحيح.",
       reg_err_pwd: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
       reg_err_match: "كلمتا المرور غير متطابقتين.",
-      reg_err_exists: "عنوان Gmail هذا مسجل ومفعّل بالفعل.",
+      reg_err_exists: "هذا الحساب موجود بالفعل. سجّل الدخول!",
+      reg_err_generic: "حدث خطأ أثناء إنشاء الحساب. حاول مرة أخرى.",
       verify_title: "تحقّق من بريدك الإلكتروني!",
+      verify_sent_to: (email) => `تم إرسال رابط تأكيد إلى ${email}.`,
+      verify_dev_link: "👉 اضغط هنا لتفعيل حسابك فوراً",
       verify_resend: "إعادة إرسال البريد",
       verify_change: "تعديل عنوان بريدي الإلكتروني",
-      verify_resent_ok: "تم إرسال رابط تحقق جديد!",
+      verify_resent_ok: "تم إرسال بريد إلكتروني جديد!",
       or_sep: "أو",
       already_account: "لديك حساب بالفعل؟",
       login_link: "سجّل الدخول",
       prof_title: "تهانينا! حسابك جاهز!",
       prof_subtitle: "لنتعرّف عليك! أكمل ملفك الشخصي لبدء مغامرة Funglish.",
       prof_name_label: "الاسم الأول *",
-      prof_name_ph: "ما اسمك؟",
+      prof_name_ph: "أدخل اسمك الأول للمتابعة",
       prof_gender_label: "الجنس *",
       prof_girl: "بنت",
       prof_boy: "ولد",
       prof_age_label: "العمر *",
       prof_age_ph: "اختر عمرك",
       prof_submit: "حفظ والمتابعة ←",
-      prof_err_missing: "يرجى ملء جميع الحقول الإجبارية.",
+      prof_err_missing: "أدخل اسمك الأول للمتابعة.",
+      prof_err_generic: "تعذّر حفظ الملف الشخصي. حاول مرة أخرى.",
       log_title: "مرحباً بعودتك!",
       log_subtitle: "سجّل الدخول لمواصلة مغامرتك على Funglish.",
+      log_email_label: "البريد الإلكتروني",
+      log_pwd_label: "كلمة المرور",
       log_email_ph: "أدخل بريدك الإلكتروني",
       log_pwd_ph: "أدخل كلمة المرور",
       log_forgot: "هل نسيت كلمة المرور؟",
       log_submit: "تسجيل الدخول ←",
-      log_err_not_found: "لا يوجد حساب مرتبط بهذا البريد الإلكتروني. ليس لديك حساب بعد؟ أنشئ واحداً!",
-      log_err_wrong_pwd: "كلمة المرور غير صحيحة. حاول مرة أخرى.",
-      log_err_unverified: "لم يتم تفعيل عنوان Gmail الخاص بك بعد. تفقّد بريدك الوارد.",
+      log_err_required: "أدخل بريدك الإلكتروني وكلمة المرور.",
+      log_err_not_found: "لم يتم العثور على أي حساب بهذا البريد الإلكتروني.",
+      log_err_wrong_pwd: "كلمة المرور غير صحيحة.",
+      log_err_unverified: "يرجى تأكيد بريدك الإلكتروني أولاً قبل تسجيل الدخول.",
+      log_err_generic: "بيانات الدخول غير صحيحة أو حدث خطأ في الخادم.",
       no_account: "ليس لديك حساب بعد؟",
+      register_link: "أنشئ حساباً",
       days_suffix: "أيام",
       stars_label: "نجوم",
       streak_consecutive: "أيام متتالية",
@@ -2325,7 +2390,6 @@
       sound_title: "🎵 الأصوات والمؤثرات",
       sound_description: "🔊 المؤثرات الصوتية والصوت",
       btn_save: "حفظ",
-      // نصوص داخل الدروس بالعربية
       ui_journey: "مسار FUNGLISH",
       ui_chapter: "الفصل",
       ui_lesson: "الدرس",
@@ -2378,6 +2442,22 @@
       btn_register: "Register",
       btn_my_space: "My Space",
       btn_logout: "Logout",
+      brand_slogan: "Learn Practice Grow",
+      fp_title: "Reset my password",
+      fp_desc: "Receive a 6-digit code by email to choose a new password.",
+      fp_email_ph: "Enter your email address",
+      fp_code_ph: "6-digit code",
+      fp_send_code: "Send 6-digit code",
+      fp_code_label: "6-digit code",
+      fp_new_pwd_label: "New password",
+      fp_new_pwd_ph: "At least 6 characters",
+      fp_confirm_pwd_label: "Confirm new password",
+      fp_confirm_pwd_ph: "Repeat the new password",
+      fp_submit: "Confirm new password",
+      fp_code_sent: "6-digit code sent by email!",
+      fp_code_dev: (code) => `Reset code (test mode): ${code}`,
+      fp_reset_ok: "Password reset! You can log in now.",
+      fp_code_invalid: "Invalid or expired code.",
       footer_tagline: "Learn English, Have Fun!",
       hero_title: "Hello, Young Learners!",
       hero_subtitle: "Your English Journey Starts Here!",
@@ -2428,13 +2508,21 @@
       label_email: "Your Email",
       label_subject: "Subject",
       label_message: "Your Message",
+      ph_name: "Enter your name",
+      ph_email: "Enter your email address",
+      ph_subject: "Message subject",
+      ph_message: "Write your message here...",
       btn_send_message: "Send Message",
       err_required: "This field is required.",
       err_email_invalid: "Please enter a valid email address.",
+      err_send_failed: "Sending failed. Check your connection and try again.",
       contact_sent_ok: "Your message has been sent!",
       contact_final: "Thank you for being part of Funglish. We're always happy to hear your feedback!",
       reg_title: "Create an Account",
       reg_subtitle: "Join the Funglish adventure!",
+      reg_gmail_label: "Gmail address",
+      reg_pwd_label: "Password",
+      reg_confirm_label: "Confirm password",
       reg_gmail_ph: "Enter your Gmail address",
       reg_pwd_ph: "Create a password",
       reg_confirm_ph: "Confirm your password",
@@ -2443,7 +2531,10 @@
       reg_err_pwd: "Password must be at least 6 characters long.",
       reg_err_match: "Passwords do not match.",
       reg_err_exists: "This Gmail address is already registered and verified.",
+      reg_err_generic: "Registration failed. Please try again.",
       verify_title: "Verify your email address!",
+      verify_sent_to: (email) => `A confirmation link has been sent to ${email}.`,
+      verify_dev_link: "👉 Click here to verify your account immediately",
       verify_resend: "Resend email",
       verify_change: "Change my email address",
       verify_resent_ok: "A new verification link has been sent!",
@@ -2461,16 +2552,22 @@
       prof_age_ph: "Select your age",
       prof_submit: "Save and continue →",
       prof_err_missing: "Please fill in all required fields.",
+      prof_err_generic: "Could not save profile. Please try again.",
       log_title: "Welcome back!",
       log_subtitle: "Log in to continue your adventure on Funglish.",
+      log_email_label: "Email address",
+      log_pwd_label: "Password",
       log_email_ph: "Enter your email address",
       log_pwd_ph: "Enter your password",
       log_forgot: "Forgot password?",
       log_submit: "Log in →",
+      log_err_required: "Enter your email address and password.",
       log_err_not_found: "No account matches this email address. Don't have an account yet? Create one!",
       log_err_wrong_pwd: "Incorrect password. Try again.",
       log_err_unverified: "Your Gmail address is not verified yet. Please check your inbox.",
+      log_err_generic: "Invalid credentials or server error.",
       no_account: "Don't have an account yet?",
+      register_link: "Sign up",
       days_suffix: "Days",
       stars_label: "Stars",
       streak_consecutive: "Consecutive Days",
@@ -2538,7 +2635,6 @@
       ui_ready_hint: "Ready to learn? Click to begin!"
     }
   };
-
   function getInitialUnlockedLessons() {
     const saved = JSON.parse(localStorage.getItem("funglish_unlocked") || '["1.1","4.1","7.1"]');
     return new Set([...saved, "1.1", "4.1", "7.1"]);
@@ -4609,50 +4705,62 @@
     renderTestQuestion();
   }
 
-  function applyLanguage(lang) {
-    state.lang = lang;
-    localStorage.setItem("funglish_lang", lang);
-    const d = dict();
+ function applyLanguage(lang) {
+  const safeLang = I18N[lang] ? lang : "fr";
+  state.lang = safeLang;
+  localStorage.setItem("funglish_lang", safeLang);
+  const d = dict();
 
-    document.documentElement.lang = lang;
-    document.documentElement.dir = d.dir;
+  document.documentElement.lang = safeLang;
+  document.documentElement.dir = d.dir;
 
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.getAttribute("data-i18n");
-      if (d[key] && typeof d[key] === "string") el.textContent = d[key];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (d[key] && typeof d[key] === "string") el.textContent = d[key];
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (d[key]) el.setAttribute("placeholder", d[key]);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-ph");
+    if (d[key]) el.setAttribute("placeholder", d[key]);
+  });
+
+  const ageSelect = document.getElementById("prof-age");
+  if (ageSelect && ageSelect.options.length > 0) {
+    const ageUnit = safeLang === "ar" ? "سنوات" : safeLang === "en" ? "years" : "ans";
+    Array.from(ageSelect.options).forEach((opt) => {
+      opt.textContent = `${opt.value} ${ageUnit}`;
     });
-
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-      const key = el.getAttribute("data-i18n-placeholder");
-      if (d[key]) el.setAttribute("placeholder", d[key]);
-    });
-
-    document.querySelectorAll(".lang-pill").forEach((pill) => {
-      pill.classList.toggle("active", pill.dataset.lang === lang);
-    });
-
-    document.querySelectorAll(".modal-lang-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.lang === lang);
-    });
-
-    updateHud();
-    renderChapters();
-
-    // Si l'utilisateur change la langue EN COURS DE LEÇON, retraduit instantanément la slide active !
-    const lessonScreen = document.getElementById("screen-lesson");
-    if (lessonScreen && !lessonScreen.classList.contains("hidden") && state.lessonQueue.length > 0) {
-      renderSlide();
-    }
-    const introScreen = document.getElementById("screen-intro");
-    if (introScreen && !introScreen.classList.contains("hidden") && state.activeLesson) {
-      openLessonIntro(state.activeLesson);
-    }
-    const cityScreen = document.getElementById("screen-city");
-    if (cityScreen && !cityScreen.classList.contains("hidden")) {
-      openChapterCity(state.activeChapterNum, state.activeLevelNum);
-    }
   }
 
+  document.querySelectorAll(".lang-pill").forEach((pill) => {
+    pill.classList.toggle("active", pill.dataset.lang === safeLang);
+  });
+
+  document.querySelectorAll(".modal-lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === safeLang);
+  });
+
+  updateHud();
+  renderChapters();
+
+  // Si l'utilisateur change la langue EN COURS DE LEÇON, retraduit instantanément la slide active !
+  const lessonScreen = document.getElementById("screen-lesson");
+  if (lessonScreen && !lessonScreen.classList.contains("hidden") && state.lessonQueue.length > 0) {
+    renderSlide();
+  }
+  const introScreen = document.getElementById("screen-intro");
+  if (introScreen && !introScreen.classList.contains("hidden") && state.activeLesson) {
+    openLessonIntro(state.activeLesson);
+  }
+  const cityScreen = document.getElementById("screen-city");
+  if (cityScreen && !cityScreen.classList.contains("hidden")) {
+    openChapterCity(state.activeChapterNum, state.activeLevelNum);
+  }
+}
   function switchPublicPage(pageId) {
     ["page-home", "page-about", "page-contact", "page-register", "page-profile", "page-login"].forEach((id) => {
       const el = document.getElementById(id);
@@ -4760,15 +4868,6 @@ function initNavigationAndAuth() {
     });
   });
 
-  const handleStartClick = () => {
-    if (state.currentUser) {
-      enterStudentDashboard(state.currentUser);
-    } else {
-      showPublicShell("page-inscription");
-    }
-  };
-  document.getElementById("btn-hero-start")?.addEventListener("click", handleStartClick);
-  document.getElementById("btn-about-start")?.addEventListener("click", handleStartClick);
 
   document.getElementById("btn-header-login")?.addEventListener("click", () => showPublicShell("page-connexion"));
   document.getElementById("btn-header-register")?.addEventListener("click", () => showPublicShell("page-inscription"));
@@ -4792,7 +4891,6 @@ function initNavigationAndAuth() {
 }
 
 function initRegistrationFlow() {
-  // Si retour depuis le lien de vérification d'e-mail (?verified_email=...)
   const params = new URLSearchParams(window.location.search);
   const verifiedEmail = params.get("verified_email");
   if (verifiedEmail) {
@@ -4803,10 +4901,11 @@ function initRegistrationFlow() {
 
   const ageSelect = document.getElementById("prof-age");
   if (ageSelect && ageSelect.options.length === 0) {
+    const ageUnit = state.lang === "ar" ? "سنوات" : state.lang === "en" ? "years" : "ans";
     for (let a = 6; a <= 15; a++) {
       const opt = document.createElement("option");
       opt.value = String(a);
-      opt.textContent = `${a} ans`;
+      opt.textContent = `${a} ${ageUnit}`;
       if (a === 10) opt.selected = true;
       ageSelect.appendChild(opt);
     }
@@ -4821,9 +4920,9 @@ function initRegistrationFlow() {
     });
   });
 
-  // Inscription -> POST /api/auth/register
   document.getElementById("register-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const d = dict();
     const email = (document.getElementById("reg-email")?.value || "").trim().toLowerCase();
     const password = document.getElementById("reg-pwd")?.value || "";
     const confirm_password = document.getElementById("reg-confirm")?.value || "";
@@ -4843,25 +4942,25 @@ function initRegistrationFlow() {
       const data = await res.json();
       if (!res.ok) {
         const msgs = {
-          invalid_gmail: "Utilise une adresse @gmail.com valide.",
-          weak_password: "Le mot de passe doit contenir au moins 6 caractères.",
-          password_mismatch: "Les deux mots de passe ne sont pas identiques.",
-          email_already_verified: "Ce compte existe déjà. Connecte-toi !",
+          invalid_gmail: d.reg_err_gmail,
+          weak_password: d.reg_err_pwd,
+          password_mismatch: d.reg_err_match,
+          email_already_verified: d.reg_err_exists,
         };
-        throw new Error(msgs[data.detail] || data.detail || "Erreur lors de l'inscription.");
+        throw new Error(msgs[data.detail] || data.detail || d.reg_err_generic);
       }
 
       state.pendingEmail = email;
       document.getElementById("reg-form-view")?.classList.add("hidden");
       document.getElementById("reg-verify-view")?.classList.remove("hidden");
       const msgTxt = document.getElementById("verify-message-text");
-      if (msgTxt) msgTxt.textContent = `Un lien de confirmation a été envoyé à ${email}.`;
+      if (msgTxt) msgTxt.textContent = d.verify_sent_to(email);
 
       if (data.dev_verify_url) {
         const devBox = document.getElementById("dev-verify-box");
         if (devBox) {
           devBox.classList.remove("hidden");
-          devBox.innerHTML = `<a href="${data.dev_verify_url}">👉 Cliquer ici pour valider ton compte immédiatement</a>`;
+          devBox.innerHTML = `<a href="${data.dev_verify_url}">${d.verify_dev_link}</a>`;
         }
       }
     } catch (err) {
@@ -4878,7 +4977,7 @@ function initRegistrationFlow() {
     });
     const banner = document.getElementById("verify-info-banner");
     if (banner) {
-      banner.textContent = "Nouvel e-mail envoyé !";
+      banner.textContent = dict().verify_resent_ok;
       banner.classList.remove("hidden");
     }
   });
@@ -4888,14 +4987,14 @@ function initRegistrationFlow() {
     document.getElementById("reg-form-view")?.classList.remove("hidden");
   });
 
-  // Compléter le profil élève -> POST /api/auth/profile
   document.getElementById("student-profile-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const d = dict();
     const full_name = (document.getElementById("prof-name")?.value || "").trim();
     const age = Number(document.getElementById("prof-age")?.value || 10);
     const errEl = document.getElementById("err-prof-form");
     if (!full_name) {
-      if (errEl) errEl.textContent = "Entre ton prénom pour continuer.";
+      if (errEl) errEl.textContent = d.prof_err_missing;
       return;
     }
     const email = state.pendingEmail || state.currentUser?.email || "";
@@ -4906,7 +5005,7 @@ function initRegistrationFlow() {
         body: JSON.stringify({ email, full_name, gender: selectedGender, age }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Erreur profil.");
+      if (!res.ok) throw new Error(data.detail || d.prof_err_generic);
       saveAndEnterUser(data.user);
     } catch (err) {
       if (errEl) errEl.textContent = err.message;
@@ -4915,9 +5014,9 @@ function initRegistrationFlow() {
 }
 
 function initLoginFlow() {
-  // Connexion -> POST /api/auth/login
   document.getElementById("login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const d = dict();
     const email = (document.getElementById("log-email")?.value || "").trim();
     const password = document.getElementById("log-pwd")?.value || "";
     const errGlobal = document.getElementById("err-log-global");
@@ -4932,12 +5031,12 @@ function initLoginFlow() {
       const data = await res.json();
       if (!res.ok) {
         const msgs = {
-          required_fields: "Entre ton adresse e-mail et ton mot de passe.",
-          account_not_found: "Aucun compte trouvé avec cet e-mail.",
-          wrong_password: "Mot de passe incorrect.",
-          email_not_verified: "Vérifie d'abord ton adresse e-mail avant de te connecter.",
+          required_fields: d.log_err_required,
+          account_not_found: d.log_err_not_found,
+          wrong_password: d.log_err_wrong_pwd,
+          email_not_verified: d.log_err_unverified,
         };
-        throw new Error(msgs[data.detail] || data.detail || "Identifiants incorrects.");
+        throw new Error(msgs[data.detail] || data.detail || d.log_err_generic);
       }
       saveAndEnterUser(data.user);
     } catch (err) {
@@ -4952,11 +5051,17 @@ function initLoginFlow() {
     document.getElementById("forgot-password-box")?.classList.toggle("hidden");
   });
 
-  // Mot de passe oublié -> POST /api/auth/forgot-password
   document.getElementById("btn-send-reset-code")?.addEventListener("click", async () => {
+    const d = dict();
     const email = (document.getElementById("fp-email")?.value || "").trim();
     const fb = document.getElementById("fp-feedback");
-    if (!email) return;
+    if (!email) {
+      if (fb) {
+        fb.textContent = d.err_required;
+        fb.classList.remove("hidden");
+      }
+      return;
+    }
     try {
       const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
         method: "POST",
@@ -4964,12 +5069,12 @@ function initLoginFlow() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Erreur.");
+      if (!res.ok) throw new Error(data.detail || d.err_send_failed);
       document.getElementById("forgot-step-code")?.classList.remove("hidden");
       if (fb) {
         fb.textContent = data.dev_reset_code
-          ? `Code de réinitialisation (mode test) : ${data.dev_reset_code}`
-          : "Code à 6 chiffres envoyé par e-mail !";
+          ? d.fp_code_dev(data.dev_reset_code)
+          : d.fp_code_sent;
         fb.classList.remove("hidden");
       }
     } catch (err) {
@@ -4980,8 +5085,8 @@ function initLoginFlow() {
     }
   });
 
-  // Valider le nouveau mot de passe -> POST /api/auth/reset-password
   document.getElementById("btn-confirm-reset-pwd")?.addEventListener("click", async () => {
+    const d = dict();
     const email = (document.getElementById("fp-email")?.value || "").trim();
     const code = (document.getElementById("fp-code")?.value || "").trim();
     const new_password = document.getElementById("fp-new-pwd")?.value || "";
@@ -4994,9 +5099,9 @@ function initLoginFlow() {
         body: JSON.stringify({ email, code, new_password, confirm_password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Code invalide.");
+      if (!res.ok) throw new Error(data.detail || d.fp_code_invalid);
       if (fb) {
-        fb.textContent = "Mot de passe réinitialisé ! Tu peux te connecter.";
+        fb.textContent = d.fp_reset_ok;
         fb.classList.remove("hidden");
       }
     } catch (err) {
@@ -5007,6 +5112,7 @@ function initLoginFlow() {
     }
   });
 }
+
 
 function openProfileModal() {
   const modal = document.getElementById("profile-modal");
@@ -5181,10 +5287,49 @@ document.getElementById("btn-next-slide")?.addEventListener("click", () => {
 function initContactForm() {
   document.getElementById("contact-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const d = dict();
     const name = (document.getElementById("c-name")?.value || "").trim();
     const email = (document.getElementById("c-email")?.value || "").trim();
     const subject = (document.getElementById("c-subject")?.value || "").trim();
     const message = (document.getElementById("c-message")?.value || "").trim();
+
+    const errName = document.getElementById("err-c-name");
+    const errEmail = document.getElementById("err-c-email");
+    const errSubject = document.getElementById("err-c-subject");
+    const errMessage = document.getElementById("err-c-message");
+    const okBanner = document.getElementById("contact-ok-banner");
+
+    if (errName) errName.textContent = "";
+    if (errEmail) errEmail.textContent = "";
+    if (errSubject) errSubject.textContent = "";
+    if (errMessage) errMessage.textContent = "";
+    if (okBanner) {
+      okBanner.textContent = "";
+      okBanner.classList.add("hidden");
+    }
+
+    let hasError = false;
+    if (!name) {
+      if (errName) errName.textContent = d.err_required;
+      hasError = true;
+    }
+    if (!email) {
+      if (errEmail) errEmail.textContent = d.err_required;
+      hasError = true;
+    } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      if (errEmail) errEmail.textContent = d.err_email_invalid;
+      hasError = true;
+    }
+    if (!subject) {
+      if (errSubject) errSubject.textContent = d.err_required;
+      hasError = true;
+    }
+    if (!message) {
+      if (errMessage) errMessage.textContent = d.err_required;
+      hasError = true;
+    }
+    if (hasError) return;
+
     try {
       const res = await fetch(`${API_BASE}/api/contact`, {
         method: "POST",
@@ -5192,10 +5337,17 @@ function initContactForm() {
         body: JSON.stringify({ name, email, subject, message }),
       });
       if (res.ok) {
-        document.getElementById("contact-ok-banner")?.classList.remove("hidden");
-        e.target.reset();
+        if (okBanner) {
+          okBanner.textContent = d.contact_sent_ok;
+          okBanner.classList.remove("hidden");
+        }
+        document.getElementById("contact-form")?.reset();
+      } else if (errMessage) {
+        errMessage.textContent = d.err_send_failed;
       }
-    } catch (_) {}
+    } catch (_) {
+      if (errMessage) errMessage.textContent = d.err_send_failed;
+    }
   });
 }
 
