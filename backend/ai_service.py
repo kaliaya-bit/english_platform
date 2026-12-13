@@ -76,24 +76,31 @@ def _normalize_words(text: str) -> list[str]:
 
 def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> dict:
     expected_raw = expected_sentence.strip().split()
+    spoken_raw = spoken_transcript.strip().split()
     expected_norm = _normalize_words(expected_sentence)
     spoken_norm = _normalize_words(spoken_transcript)
 
     matcher = SequenceMatcher(None, expected_norm, spoken_norm)
     matched_expected_indices = set()
-    for tag, i1, i2, _, _ in matcher.get_opcodes():
+    word_feedback = []
+    mispronounced = []
+    missing_words = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
             for idx in range(i1, i2):
                 matched_expected_indices.add(idx)
-
-    word_feedback = []
-    mispronounced = []
-    for idx, norm_w in enumerate(expected_norm):
-        display_w = expected_raw[idx] if idx < len(expected_raw) else norm_w
-        is_ok = idx in matched_expected_indices
-        word_feedback.append({"word": display_w, "correct": is_ok})
-        if not is_ok:
-            mispronounced.append(display_w)
+                spoken_idx = j1 + (idx - i1)
+                display_word = spoken_raw[spoken_idx] if spoken_idx < len(spoken_raw) else spoken_norm[spoken_idx]
+                word_feedback.append({"word": display_word, "correct": True})
+        elif tag in ("replace", "insert"):
+            for spoken_idx in range(j1, j2):
+                display_word = spoken_raw[spoken_idx] if spoken_idx < len(spoken_raw) else spoken_norm[spoken_idx]
+                word_feedback.append({"word": display_word, "correct": False})
+                mispronounced.append(display_word)
+            if tag == "replace":
+                missing_words.extend(expected_raw[i1:i2])
+        elif tag == "delete":
+            missing_words.extend(expected_raw[i1:i2])
 
     accuracy = round((len(matched_expected_indices) / max(1, len(expected_norm))) * 100)
     return {
@@ -103,6 +110,7 @@ def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> di
         "is_correct": accuracy >= 75,
         "word_alignment": word_feedback,
         "mispronounced_words": mispronounced,
+        "missing_words": missing_words,
     }
 
 
@@ -138,23 +146,31 @@ def transcribe_and_align_speech(
         alignment["feedback"] = (
             "نطق ممتاز! صوتك واضح جداً. +12 نجمة ✅"
             if language == "ar"
+            else "Excellent pronunciation! Your voice is very clear. +12 stars ✅"
+            if language == "en"
             else "Très bonne prononciation ! Ta voix est super claire. +12 étoiles ✅"
         )
         alignment["explanation"] = (
             f"لقد نطقت « {expected_sentence} » بدقة {alignment['accuracy_percent']}%."
             if language == "ar"
+            else f'You pronounced “{expected_sentence}” with {alignment["accuracy_percent"]}% accuracy.'
+            if language == "en"
             else f"Tu as bien prononcé « {expected_sentence} » ({alignment['accuracy_percent']}% de précision)."
         )
     else:
-        bad_list = ", ".join(alignment["mispronounced_words"]) or expected_sentence
+        bad_list = ", ".join(alignment["mispronounced_words"] + alignment["missing_words"]) or expected_sentence
         alignment["feedback"] = (
             "قريب جداً! استمع جيداً للكلمات باللون الأحمر، سنعيدها في نهاية الدرس."
             if language == "ar"
-            else "Presque ! Écoute bien les mots en rouge. Nous la reverrons à la fin de la leçon."
+            else "You made a few mistakes. Look at the words underlined in red, then try again!"
+            if language == "en"
+            else "Tu as fait quelques erreurs. Regarde les mots soulignés en rouge, puis réessaie !"
         )
         alignment["explanation"] = (
             f"ركّز على نطق: {bad_list}. اضغط على 🔊 للاستماع."
             if language == "ar"
+            else f"Focus on saying: {bad_list}. Click 🔊 to listen again."
+            if language == "en"
             else f"Concentre-toi sur la prononciation de : {bad_list}. Clique sur 🔊 pour réécouter."
         )
 
