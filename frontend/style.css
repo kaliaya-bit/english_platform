@@ -857,11 +857,11 @@ body {
 
 .map-active-lesson-card {
   position: absolute;
-  width: 185px;
+  width: 150px;
   background: rgba(255, 255, 255, 0.96);
   border: 2.5px solid #2563eb;
   border-radius: 18px;
-  padding: 10px 12px 12px;
+  padding: 7px 8px 8px;
   text-align: center;
   box-shadow: 0 10px 24px rgba(14, 165, 233, 0.25);
   cursor: pointer;
@@ -870,19 +870,19 @@ body {
 }
 .map-active-lesson-card:hover { transform: scale(1.03); }
 .map-active-lesson-card.is-done { border-color: #22c55e; }
-.start-badge-pill { display: inline-block; background: #2563eb; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 14px; border-radius: 999px; margin-top: -20px; margin-bottom: 6px; }
+.start-badge-pill { display: inline-block; background: #2563eb; color: #fff; font-size: 0.64rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-top: -14px; margin-bottom: 3px; }
 .start-badge-pill.done { background: #16a34a; }
 .mini-lesson-thumb {
   width: 100%;
-  height: 82px;
-  object-fit: cover;
+  height: 52px;
+  object-fit: contain;
   border-radius: 12px;
   margin-bottom: 6px;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
 }
-.map-active-lesson-card h3 { font-size: 0.9rem; font-weight: 800; color: #111827; margin-bottom: 3px; }
-.commencer-blue { font-size: 0.8rem; font-weight: 800; color: #2563eb; }
+.map-active-lesson-card h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2em; font-size: 0.73rem; line-height: 1.1; font-weight: 800; color: #111827; margin-bottom: 2px; }
+.commencer-blue { font-size: 0.68rem; font-weight: 800; color: #2563eb; }
 
 .intro-nav-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .lesson-badge-blue { background: #dbeafe; color: #1d4ed8; font-weight: 800; font-size: 0.84rem; padding: 6px 18px; border-radius: 999px; }
@@ -1396,7 +1396,7 @@ body {
 .final-quiz-illustration { position: relative; }
 .final-quiz-illustration img { width: 100%; height: 100%; object-fit: cover; }
 .final-quiz-trophy { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: rgba(255,255,255,.9); border: 1px solid #e2e8f0; border-radius: 999px; font-size: 1.7rem; }
-.final-quiz-card .big-padlock-badge { right: 24px; bottom: 14px; }
+.final-quiz-card .big-padlock-badge { display: none; }
 
 .celebration-overlay { z-index: 100; background: rgba(15, 23, 42, .54); }
 .celebration-card { width: min(560px, 100%); padding: 28px 32px 30px; position: relative; overflow: hidden; text-align: center; color: #111827; background: #fffdf5; border: 3px solid #f5d58a; border-radius: 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); }
@@ -1484,8 +1484,6 @@ body {
 .final-quiz-card.is-locked { opacity: .82; }
 .final-quiz-card:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
 .final-quiz-illustration img { object-fit: cover; }
-.final-quiz-lock { position: absolute; right: 24px; bottom: 12px; display: grid; place-items: center; width: 58px; height: 58px; border: 2px solid #cbd5e1; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 4px 12px rgba(15,23,42,.2); font-size: 2rem; }
-.final-quiz-lock.is-unlocked { border-color: #86efac; background: #dcfce7; }
 .final-quiz-card .progress-fill { background: #22c55e; }
 @media (max-width: 520px) {
   .celebration-card { padding: 10px; }
@@ -1636,4 +1634,18 @@ body {
   font-size: 0.95rem;
   color: #16a34a;
   min-height: 22px;
+}
+.speech-result-text.is-error { color: #b91c1c; }
+.speech-result-text.is-pending { color: #64748b; }
+.word-alignment-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 10px; }
+.align-chip { display: inline-block; padding: 2px 1px; font-size: 1.04rem; font-weight: 800; }
+.align-chip.ok { color: #15803d; }
+.align-chip.bad { color: #dc2626; text-decoration: underline wavy #dc2626; text-underline-offset: 3px; }
+.speech-transcript-label { width: 100%; color: #475569; font-size: .83rem; font-weight: 700; text-align: center; }
+.speech-missing-words { width: 100%; margin-top: 4px; color: #b91c1c; font-size: .82rem; font-weight: 700; text-align: center; }
+@media (max-width: 560px) {
+  .map-active-lesson-card { width: 138px; padding: 6px 6px 7px; }
+  .mini-lesson-thumb { height: 46px; }
+  .map-active-lesson-card h3 { font-size: .67rem; }
+  .commencer-blue { font-size: .62rem; }
 }

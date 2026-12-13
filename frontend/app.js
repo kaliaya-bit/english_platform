@@ -126,8 +126,8 @@
             desc_ar: "اكتشف الألوان والأشكال الهندسية بالإنجليزية!",
             houseImg: "assets/lessons/lesson_1_3.svg",
             fallbackImg: "assets/vocab_sun.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -176,8 +176,8 @@
             desc_ar: "احفظ أيام الأسبوع السبعة من Monday إلى Sunday!",
             houseImg: "assets/lessons/lesson_2_3.svg",
             fallbackImg: "assets/ch2_banner.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -226,8 +226,8 @@
             desc_ar: "عبّر عما تحب وما لا تحب بالإنجليزية!",
             houseImg: "assets/lessons/lesson_3_3.svg",
             fallbackImg: "assets/vocab_apple.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -278,8 +278,8 @@
             desc_ar: "تحدث عن أنشطتك بعد المدرسة بالإنجليزية!",
             houseImg: "assets/lessons/lesson_4_3.svg",
             fallbackImg: "assets/vocab_sun.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -328,8 +328,8 @@
             desc_ar: "عبّر عن مشاعرك وأحاسيسك بالإنجليزية!",
             houseImg: "assets/lessons/lesson_5_3.svg",
             fallbackImg: "assets/ch2_banner.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -378,8 +378,8 @@
             desc_ar: "تعلّم حروف المكان والاتجاهات بالإنجليزية!",
             houseImg: "assets/lessons/lesson_6_3.svg",
             fallbackImg: "assets/ch3_banner.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -430,8 +430,8 @@
             desc_ar: "قدّم نفسك وقدّم صديقك بطلاقة بالإنجليزية!",
             houseImg: "assets/lessons/lesson_7_3.svg",
             fallbackImg: "assets/vocab_sun.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -480,8 +480,8 @@
             desc_ar: "تعلّم مفردات حماية الطبيعة والبيئة بالإنجليزية!",
             houseImg: "assets/lessons/lesson_8_3.svg",
             fallbackImg: "assets/ch2_banner.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -530,8 +530,8 @@
             desc_ar: "احكِ عن رحلة قمت بها في الماضي بالإنجليزية!",
             houseImg: "assets/lessons/lesson_9_3.svg",
             fallbackImg: "assets/ch3_banner.png",
-            activePos: "top: 92px; right: 16px;",
-            lockedPos: "top: 92px; right: 16px;",
+            activePos: "top: 48px; right: 16px;",
+            lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
             avatarPos: "top: 112px; right: 215px;"
           }
@@ -2837,41 +2837,65 @@
   const localDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
   async function loadStreakCalendar(year, month) {
-    if (!state.currentUser?.email) return;
-    const query = new URLSearchParams({ email: state.currentUser.email, year: String(year), month: String(month), today: localDateKey(new Date()) });
+    const grid = document.getElementById("streak-calendar-grid");
+    const monthLabel = document.getElementById("streak-calendar-month");
+    if (!grid || !monthLabel) return;
+    let activityDates = [];
+    const selectedMonth = new Date(year, month - 1, 1);
+    const currentMonth = new Date();
+
+    // Always draw the selected month, even if the activity API is temporarily unavailable.
+    // If the learner is signed in, the API supplies dates belonging to that email account.
     try {
-      const response = await fetch(`${API_BASE}/api/auth/activity?${query}`);
-      if (!response.ok) throw new Error("activity_load_failed");
-      const data = await response.json();
-      state.streakDays = data.streak_days || 0;
-      document.getElementById("streak-calendar-title").textContent = `${state.streakDays} ${dict().days_suffix}`;
-      document.getElementById("streak-calendar-subtitle").textContent = state.lang === "ar"
-        ? "أكمل درساً اليوم للحفاظ على سلسلتك!"
-        : "Complète une leçon aujourd'hui pour continuer ta série !";
-      document.getElementById("streak-calendar-month").textContent = new Intl.DateTimeFormat(state.lang === "ar" ? "ar" : state.lang === "fr" ? "fr-FR" : "en-US", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
-      const grid = document.getElementById("streak-calendar-grid");
-      const weekdays = state.lang === "fr" ? ["D", "L", "M", "M", "J", "V", "S"] : ["S", "M", "T", "W", "T", "F", "S"];
-      const firstWeekday = new Date(year, month - 1, 1).getDay();
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const todayKey = localDateKey(new Date());
-      const activeDates = new Set(data.activity_dates || []);
-      grid.innerHTML = weekdays.map((day) => `<span class="streak-weekday">${day}</span>`).join("");
-      for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML("beforeend", '<span class="streak-day empty"></span>');
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = localDateKey(new Date(year, month - 1, day));
-        const classes = ["streak-day", activeDates.has(key) ? "active" : "", key === todayKey ? "today" : ""].filter(Boolean).join(" ");
-        grid.insertAdjacentHTML("beforeend", `<span class="${classes}">${day}</span>`);
+      if (state.currentUser?.email) {
+        const query = new URLSearchParams({ email: state.currentUser.email, year: String(year), month: String(month), today: localDateKey(new Date()) });
+        const response = await fetch(`${API_BASE}/api/auth/activity?${query}`);
+        if (response.ok) {
+          const data = await response.json();
+          activityDates = Array.isArray(data.activity_dates) ? data.activity_dates : [];
+          state.streakDays = Number(data.streak_days) || 0;
+        }
       }
-      document.getElementById("streak-prev-month").disabled = year <= 2020 && month <= 1;
-      document.getElementById("streak-next-month").disabled = year > new Date().getFullYear() || (year === new Date().getFullYear() && month >= new Date().getMonth() + 1);
-      updateHud();
-      const dots = document.getElementById("streak-days-dots");
-      const today = new Date();
+    } catch {
+      // Keep the calendar visible with every date; activity highlighting can refresh later.
+    }
+
+    const title = document.getElementById("streak-calendar-title");
+    const subtitle = document.getElementById("streak-calendar-subtitle");
+    if (title) title.textContent = `${state.streakDays} ${dict().days_suffix}`;
+    if (subtitle) subtitle.textContent = state.lang === "ar"
+      ? "أكمل درساً اليوم للحفاظ على سلسلتك!"
+      : state.lang === "en"
+        ? "Complete a lesson today to keep learning!"
+        : "Complète une leçon aujourd'hui pour continuer ta série !";
+    monthLabel.textContent = new Intl.DateTimeFormat(state.lang === "ar" ? "ar" : state.lang === "fr" ? "fr-FR" : "en-US", { month: "long", year: "numeric" }).format(selectedMonth);
+
+    const weekdays = state.lang === "fr" ? ["D", "L", "M", "M", "J", "V", "S"]
+      : state.lang === "ar" ? ["ح", "ن", "ث", "ر", "خ", "ج", "س"]
+        : ["S", "M", "T", "W", "T", "F", "S"];
+    const firstWeekday = selectedMonth.getDay();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const todayKey = localDateKey(new Date());
+    const activeDates = new Set(activityDates);
+    grid.innerHTML = weekdays.map((day) => `<span class="streak-weekday">${day}</span>`).join("");
+    for (let i = 0; i < firstWeekday; i++) grid.insertAdjacentHTML("beforeend", '<span class="streak-day empty" aria-hidden="true"></span>');
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = localDateKey(new Date(year, month - 1, day));
+      const classes = ["streak-day", activeDates.has(key) ? "active" : "", key === todayKey ? "today" : ""].filter(Boolean).join(" ");
+      grid.insertAdjacentHTML("beforeend", `<span class="${classes}">${day}</span>`);
+    }
+    const prevButton = document.getElementById("streak-prev-month");
+    const nextButton = document.getElementById("streak-next-month");
+    if (prevButton) prevButton.disabled = selectedMonth.getFullYear() <= 2020 && selectedMonth.getMonth() === 0;
+    if (nextButton) nextButton.disabled = selectedMonth.getFullYear() >= currentMonth.getFullYear() && selectedMonth.getMonth() >= currentMonth.getMonth();
+    updateHud();
+    const dots = document.getElementById("streak-days-dots");
+    if (dots) {
       dots.innerHTML = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - i));
-        return `<span class="w-dot ${activeDates.has(localDateKey(d)) ? "done" : ""}">${d.toLocaleDateString(state.lang, { weekday: "narrow" })}</span>`;
+        const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), currentMonth.getDate() - (6 - i));
+        return `<span class="w-dot ${activeDates.has(localDateKey(date)) ? "done" : ""}">${date.toLocaleDateString(state.lang, { weekday: "narrow" })}</span>`;
       }).join("");
-    } catch {}
+    }
   }
 
   async function recordLessonActivity() {
@@ -3042,7 +3066,6 @@
       <article class="chapter-card final-quiz-card ${allThreeChaptersDone ? "is-open" : "is-locked"}" id="btn-open-level-test" ${allThreeChaptersDone ? 'role="button" tabindex="0"' : 'aria-disabled="true"'}>
         <div class="card-illustration-zone final-quiz-illustration">
           <img src="assets/final-quiz-banner.png" alt="Défi final" />
-          <span class="final-quiz-lock ${allThreeChaptersDone ? "is-unlocked" : ""}" aria-hidden="true">${allThreeChaptersDone ? "🔓" : "🔒"}</span>
         </div>
         <div class="card-info-zone">
           <div class="card-top-line"><span class="chap-label">${d.ui_final_quiz_label}</span><span class="badge-status ${allThreeChaptersDone ? "open" : "locked"}">${allThreeChaptersDone ? d.ui_final_quiz_unlocked : d.status_locked}</span></div>
@@ -3579,11 +3602,6 @@
     const d = dict();
     const totalSteps = state.lessonQueue.length;
     const currentStepNum = state.queueCursor + 1;
-    const lessonId = state.activeLesson ? state.activeLesson.id : "1.1";
-    const chapters = getActiveChaptersList();
-    const chapterObj = chapters.find((c) => c.number === state.activeChapterNum) || chapters[0];
-
-    const breadcrumbText = `${d.chap_prefix} ${chapterObj.number} : ${chapterObj.title.toUpperCase()} \u00a0›\u00a0 ${d.ui_lesson} ${lessonId}`;
     const counterLabel = document.getElementById("slide-counter-label");
     counterLabel.textContent = currentExercise.isRetry
       ? `${d.ui_retry_badge} • ${currentExercise.skillLabel} (${currentStepNum}/${totalSteps})`
@@ -3628,9 +3646,6 @@
 
       stage.innerHTML = `
         <div style="padding:2px 4px 10px;">
-          <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.04em;color:#64748b;margin-bottom:4px;">
-            ${breadcrumbText}
-          </div>
           <h2 style="margin:0 0 8px;font-size:1.35rem;font-weight:900;color:#0f172a;">
             ${d.ui_vocab_title} — ${state.activeLesson.title}
           </h2>
@@ -4249,7 +4264,16 @@
           state.mediaRecorder.stop();
           return;
         }
+        fb.classList.add("hidden");
+        alignRow.replaceChildren();
+        resultText.className = "speech-result-text";
+        resultText.textContent = "";
+        state.slideAnswered = false;
+        setNextButtonState(false, nextLabel);
         try {
+          if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+            throw new Error("microphone_unavailable");
+          }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           state.audioChunks = [];
           const recorder = new MediaRecorder(stream);
@@ -4263,6 +4287,7 @@
             stream.getTracks().forEach((t) => t.stop());
             micBtn.classList.remove("recording");
             micBtn.textContent = d.ui_speak_record;
+            resultText.className = "speech-result-text is-pending";
             resultText.textContent = d.ui_speak_analyzing;
 
             const audioBlob = new Blob(state.audioChunks, { type: "audio/webm" });
@@ -4277,46 +4302,84 @@
                 method: "POST",
                 body: formData
               });
-              const data = await res.json();
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.detail || "speech_analysis_failed");
+
+              alignRow.replaceChildren();
+              const transcriptLabel = document.createElement("span");
+              transcriptLabel.className = "speech-transcript-label";
+              transcriptLabel.textContent = state.lang === "ar" ? "ما قلته:" : state.lang === "en" ? "What you said:" : "Tu as prononcé :";
+              alignRow.appendChild(transcriptLabel);
+              if (Array.isArray(data.word_alignment) && data.word_alignment.length) {
+                data.word_alignment.forEach((word) => {
+                  const chip = document.createElement("span");
+                  chip.className = `align-chip ${word.correct ? "ok" : "bad"}`;
+                  chip.textContent = String(word.word || "");
+                  alignRow.appendChild(chip);
+                });
+              } else {
+                const transcript = document.createElement("span");
+                transcript.className = "align-chip bad";
+                transcript.textContent = String(data.transcript || (state.lang === "ar" ? "لم يتم التعرف على الكلمات" : state.lang === "en" ? "No words recognized" : "Aucun mot reconnu"));
+                alignRow.appendChild(transcript);
+              }
+              if (Array.isArray(data.missing_words) && data.missing_words.length) {
+                const missing = document.createElement("span");
+                missing.className = "speech-missing-words";
+                missing.textContent = state.lang === "ar"
+                  ? `Mots manquants : ${data.missing_words.join(", ")}`
+                  : state.lang === "en"
+                    ? `Missing words: ${data.missing_words.join(", ")}`
+                    : `Mots manquants : ${data.missing_words.join(", ")}`;
+                alignRow.appendChild(missing);
+              }
+
               state.slideAnswered = true;
               setNextButtonState(true, nextLabel);
 
-              if (Array.isArray(data.word_alignment)) {
-                alignRow.innerHTML = data.word_alignment
-                  .map((w) => `<span class="align-chip ${w.correct ? "ok" : "bad"}">${w.word}</span>`)
-                  .join("");
-              }
-
-              if (data.is_correct) {
-                awardStars(12);
+              if (data.is_correct === true) {
+                const points = Number(data.score_delta) > 0 ? Number(data.score_delta) : 12;
+                awardStars(points);
                 updateHud();
                 saveProgressToServer();
-                resultText.innerHTML = `<span style="color:#15803d">${data.feedback}</span>`;
+                resultText.className = "speech-result-text";
+                resultText.textContent = data.feedback || d.ui_bravo(state.studentName, points);
                 renderFeedback(fb, true, data.feedback, data.explanation);
               } else {
                 recordMistakeForEndOfLesson(currentExercise);
-                resultText.innerHTML = `<span style="color:#b91c1c">${data.feedback}</span>`;
+                resultText.className = "speech-result-text is-error";
+                resultText.textContent = data.feedback || (state.lang === "en" ? "You made a mistake. Check the words in red and try again." : state.lang === "ar" ? "هناك خطأ. راجع الكلمات الحمراء وحاول مرة أخرى." : "Tu as fait une erreur. Regarde les mots en rouge et réessaie.");
                 renderFeedback(fb, false, data.feedback, data.explanation);
               }
-            } catch {
+            } catch (error) {
               state.slideAnswered = true;
               setNextButtonState(true, nextLabel);
-              awardStars(10);
-              updateHud();
-              renderFeedback(fb, true, d.ui_bravo(state.studentName, 10));
+              recordMistakeForEndOfLesson(currentExercise);
+              alignRow.replaceChildren();
+              resultText.className = "speech-result-text is-error";
+              resultText.textContent = state.lang === "en"
+                ? "I couldn't analyze this recording. Check your connection and microphone, then try again."
+                : state.lang === "ar"
+                  ? "تعذر تحليل التسجيل. تحقق من الاتصال والميكروفون ثم حاول مرة أخرى."
+                  : "Je n’ai pas pu analyser cet enregistrement. Vérifie la connexion et le micro, puis réessaie.";
+              renderFeedback(fb, false, resultText.textContent, error.message);
             }
           };
 
           recorder.start();
           micBtn.classList.add("recording");
           micBtn.textContent = d.ui_speak_stop;
-        } catch {
+        } catch (error) {
           state.slideAnswered = true;
           setNextButtonState(true, nextLabel);
-          speak(currentExercise.phraseEn);
-          awardStars(10);
-          updateHud();
-          renderFeedback(fb, true, d.ui_bravo(state.studentName, 10));
+          recordMistakeForEndOfLesson(currentExercise);
+          resultText.className = "speech-result-text is-error";
+          resultText.textContent = state.lang === "en"
+            ? "Microphone access is unavailable. Allow microphone access, then try again."
+            : state.lang === "ar"
+              ? "الميكروفون غير متاح. اسمح باستخدامه ثم حاول مرة أخرى."
+              : "Le micro est inaccessible. Autorise son utilisation, puis réessaie.";
+          renderFeedback(fb, false, resultText.textContent, error.message);
         }
       });
     }
@@ -4644,8 +4707,11 @@ function enterStudentDashboard(user) {
 
   // Alignement avec format_user() de backend/main.py
   if (user.full_name || user.name) state.studentName = user.full_name || user.name;
-  if (user.gender === "boy") state.avatarId = "boy_smile";
-  if (user.gender === "girl") state.avatarId = "girl_pigtails";
+  const avatarStorageKey = `funglish_avatar_${String(user.email || "guest").toLowerCase()}`;
+  const requestedAvatarId = user.avatar_id || localStorage.getItem(avatarStorageKey) || (user.gender === "boy" ? "boy_smile" : "girl_pigtails");
+  state.avatar = AVATARS.find((avatar) => avatar.id === requestedAvatarId) || AVATARS[0];
+  state.avatarId = state.avatar.id;
+  state.gender = state.avatar.id === "boy_smile" ? "boy" : "girl";
   if (typeof user.xp === "number") state.xp = user.xp;
   if (typeof user.stars === "number") state.stars = user.stars;
   if (typeof user.rewards === "number") state.leaves = user.rewards;
@@ -4667,7 +4733,7 @@ function enterStudentDashboard(user) {
   });
   document.getElementById("learning-app-shell")?.classList.remove("hidden");
 
-  if (typeof renderHUD === "function") renderHUD();
+  updateHud();
   if (typeof renderChapters === "function") renderChapters();
   if (typeof showScreen === "function") showScreen("screen-chapters");
 }
@@ -4942,6 +5008,46 @@ function initLoginFlow() {
   });
 }
 
+function openProfileModal() {
+  const modal = document.getElementById("profile-modal");
+  const picker = document.getElementById("avatar-choices");
+  if (!modal || !picker) return;
+
+  document.getElementById("field-name").value = state.studentName || "";
+  document.getElementById("field-lang").value = state.lang;
+  document.getElementById("profile-modal-stars").textContent = `⭐ ${state.stars} ${dict().stars_label}`;
+  document.getElementById("profile-modal-leaves").textContent = `🍃 ${state.rewards} ${dict().leaves_label}`;
+  const levelNames = state.lang === "ar"
+    ? ["مبتدئ", "متوسط", "متقدم"]
+    : state.lang === "en"
+      ? ["Beginner", "Intermediate", "Advanced"]
+      : ["Débutant", "Intermédiaire", "Avancé"];
+  const levelPrefix = state.lang === "ar" ? "المستوى" : state.lang === "en" ? "Level" : "Niveau";
+  const levelName = levelNames[Math.max(0, Math.min(levelNames.length - 1, state.activeLevelNum - 1))];
+  document.getElementById("profile-modal-level").textContent = `${levelPrefix} ${state.activeLevelNum} : ${levelName}`;
+  document.getElementById("profile-sound-toggle").checked = state.audioEnabled;
+
+  picker.dataset.selectedAvatar = state.avatar.id;
+  picker.innerHTML = AVATARS.map((avatar) => `
+    <button type="button" class="avatar-option ${avatar.id === state.avatar.id ? "selected" : ""}" data-av-id="${avatar.id}" aria-pressed="${avatar.id === state.avatar.id}">
+      <div class="profile-avatar-preview">${avatar.img}</div>
+      <div class="profile-avatar-name">${avatar.name}</div>
+    </button>
+  `).join("");
+  picker.querySelectorAll(".avatar-option").forEach((button) => {
+    button.addEventListener("click", () => {
+      picker.querySelectorAll(".avatar-option").forEach((item) => {
+        item.classList.remove("selected");
+        item.setAttribute("aria-pressed", "false");
+      });
+      button.classList.add("selected");
+      button.setAttribute("aria-pressed", "true");
+      picker.dataset.selectedAvatar = button.dataset.avId;
+    });
+  });
+  modal.classList.remove("hidden");
+}
+
 function initDashboardEvents() {
   document.getElementById("btn-exit-dashboard")?.addEventListener("click", () => {
     showPublicShell("page-home");
@@ -4962,10 +5068,37 @@ function initDashboardEvents() {
     e.preventDefault();
     const newName = (document.getElementById("field-name")?.value || "").trim();
     const newLang = document.getElementById("field-lang")?.value || state.lang;
+    const selectedAvatarId = document.getElementById("avatar-choices")?.dataset.selectedAvatar;
+    const selectedAvatar = AVATARS.find((avatar) => avatar.id === selectedAvatarId);
     if (newName) state.studentName = newName;
+    if (selectedAvatar) {
+      state.avatar = selectedAvatar;
+      state.avatarId = selectedAvatar.id;
+      state.gender = selectedAvatar.id === "boy_smile" ? "boy" : "girl";
+      const emailKey = String(state.currentUser?.email || "guest").toLowerCase();
+      localStorage.setItem(`funglish_avatar_${emailKey}`, selectedAvatar.id);
+      if (state.currentUser) {
+        state.currentUser.avatar_id = selectedAvatar.id;
+        state.currentUser.gender = state.gender;
+        state.currentUser.full_name = state.studentName;
+        localStorage.setItem("funglish_user", JSON.stringify(state.currentUser));
+      }
+    }
     if (typeof applyLanguage === "function") applyLanguage(newLang);
-    if (typeof renderHUD === "function") renderHUD();
+    updateHud();
     document.getElementById("profile-modal")?.classList.add("hidden");
+  });
+
+  document.getElementById("profile-sound-toggle")?.addEventListener("change", (event) => {
+    state.audioEnabled = event.target.checked;
+    localStorage.setItem("funglish_audio_enabled", String(state.audioEnabled));
+    if (!state.audioEnabled) {
+      if (state.currentAudio) {
+        state.currentAudio.pause();
+        state.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
   });
 
   document.getElementById("btn-logout-account")?.addEventListener("click", logoutStudent);
@@ -5025,6 +5158,20 @@ document.getElementById("btn-next-slide")?.addEventListener("click", () => {
   });
   document.getElementById("btn-streak-more")?.addEventListener("click", () => {
     document.getElementById("streak-calendar-modal")?.classList.remove("hidden");
+    streakCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
+  });
+  document.getElementById("streak-prev-month")?.addEventListener("click", () => {
+    streakCalendarMonth = new Date(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() - 1, 1);
+    loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
+  });
+  document.getElementById("streak-next-month")?.addEventListener("click", () => {
+    const nextMonth = new Date(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1, 1);
+    const currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if (nextMonth <= currentMonth) {
+      streakCalendarMonth = nextMonth;
+      loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
+    }
   });
   document.getElementById("btn-close-streak-calendar")?.addEventListener("click", () => {
     document.getElementById("streak-calendar-modal")?.classList.add("hidden");
