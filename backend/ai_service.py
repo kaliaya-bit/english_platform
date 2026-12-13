@@ -43,7 +43,7 @@ Tu es l'accompagnant pédagogique bienveillant de la plateforme "Funglish" pour 
 RÈGLES STRICTES :
 1. Langage toujours positif, encourageant, clair et adapté à l'âge exact de l'enfant.
 2. N'affiche JAMAIS d'étiquette brute de niveau ("Beginner", "Intermediate", "Advanced", "Débutant", "Intermédiaire", "Avancé") et ne mentionne JAMAIS le mot "IA" ou "Intelligence Artificielle".
-3. Langue stricte : rédige "feedback", "explanation", "hint" et "visual_schema" UNIQUEMENT dans la langue demandée ("fr", "ar" ou "en"), sans mélanger d'autres langues.
+3. Langue stricte : rédige "feedback", "explanation", "hint" et "visual_schema" UNIQUEMENT dans la langue demandée ("fr", "ar" ou "en"), sans mélanger d'autres langues (sauf les mots anglais cités en exemple).
 4. Si mode == "remediation" (question ratée en fin de leçon), reformule l'explication encore plus simplement et donne un nouvel exemple concret du quotidien.
 5. Donne un indice progressif ("hint") qui guide l'enfant pas à pas sans jamais lui donner directement la réponse.
 
@@ -136,9 +136,9 @@ def transcribe_and_align_speech(
 
     if alignment["is_correct"]:
         alignment["feedback"] = (
-            "نطق ممتاز! صوتك واضح جداً. +12 XP ✅"
+            "نطق ممتاز! صوتك واضح جداً. +12 نجمة ✅"
             if language == "ar"
-            else "Très bonne prononciation ! Ta voix est super claire. +12 XP ✅"
+            else "Très bonne prononciation ! Ta voix est super claire. +12 étoiles ✅"
         )
         alignment["explanation"] = (
             f"لقد نطقت « {expected_sentence} » بدقة {alignment['accuracy_percent']}%."
@@ -163,7 +163,6 @@ def transcribe_and_align_speech(
 
 
 def synthesize_google_tts(text: str, slow: bool = False) -> bytes:
-    # Lecture audio strictement en anglais uniquement
     cache_key = f"gtts:en:{slow}:{text.strip()}"
     if cache_key in VOICE_CACHE:
         return VOICE_CACHE[cache_key]
@@ -182,7 +181,6 @@ def synthesize_cartoon_voice(
     lang: str = "en",
     slow: bool = False,
 ) -> bytes:
-    # La synthèse vocale lit toujours uniquement le texte anglais
     profile = CARTOON_VOICES.get(character_id, CARTOON_VOICES["girl_pigtails"])
     speed = 0.82 if slow else profile["speed"]
     cache_key = f"{character_id}:en:{speed}:{text.strip()}"
@@ -256,28 +254,28 @@ def generate_lesson_pack(
 ) -> dict:
     prompt = (
         f"Tu es concepteur pédagogique pour enfants de {age} ans sur la plateforme Funglish.\n"
-        f"Génère en JSON valide le contenu de la leçon '{lesson_title}' (Chapitre {chapter_id}, Leçon {lesson_order}, étape {level_order}).\n"
-        f"Langue des traductions et explications : {language}.\n"
+        f"Génère en JSON valide un exercice 'odd_one_out' strictement lié au thème exact de la leçon '{lesson_title}' (Chapitre {chapter_id}, Leçon {lesson_order}).\n"
+        f"Langue des consignes, indices et explications : {language}.\n"
         "RÈGLES STRICTES :\n"
         "- Interdiction stricte d'écrire 'Beginner', 'Intermediate', 'Advanced', 'Débutant', 'Intermédiaire', 'Avancé' ou 'IA'.\n"
-        "- Tous les mots à deviner ou associer (items, answer, options) doivent être UNIQUEMENT en ANGLAIS.\n"
-        "- Pour chaque mot anglais, fournis aussi sa traduction en français ('fr') et en arabe ('ar') pour l'affichage au clic.\n"
+        "- Les 3 premiers mots de 'items' DOIVENT appartenir strictement au thème de la leçon '{lesson_title}', et le 4ème mot (l'intrus) doit appartenir à un autre thème.\n"
+        "- Tous les mots à deviner (en, answer) doivent être UNIQUEMENT en ANGLAIS avec leur traduction en français ('fr') et en arabe ('ar').\n"
         "Retourne UNIQUEMENT un JSON valide avec exactement :\n"
         "{\n"
         "  \"odd_one_out\": {\n"
         "    \"question_fr\": \"Trouve le mot intrus en anglais !\",\n"
         "    \"question_ar\": \"اكتشف الكلمة الدخيلة بالإنجليزية!\",\n"
         "    \"items\": [\n"
-        "      {\"en\": \"Book\", \"fr\": \"Livre\", \"ar\": \"كتاب\"},\n"
-        "      {\"en\": \"Pen\", \"fr\": \"Stylo\", \"ar\": \"قلم\"},\n"
-        "      {\"en\": \"Pencil\", \"fr\": \"Crayon\", \"ar\": \"قلم رصاص\"},\n"
-        "      {\"en\": \"Apple\", \"fr\": \"Pomme\", \"ar\": \"تفاحة\"}\n"
+        "      {\"en\": \"Mot1_du_theme\", \"fr\": \"Trad_fr\", \"ar\": \"Trad_ar\"},\n"
+        "      {\"en\": \"Mot2_du_theme\", \"fr\": \"Trad_fr\", \"ar\": \"Trad_ar\"},\n"
+        "      {\"en\": \"Mot3_du_theme\", \"fr\": \"Trad_fr\", \"ar\": \"Trad_ar\"},\n"
+        "      {\"en\": \"Mot_intrus\", \"fr\": \"Trad_fr\", \"ar\": \"Trad_ar\"}\n"
         "    ],\n"
-        "    \"answer\": \"Apple\",\n"
-        "    \"hint_fr\": \"Trois mots sont des affaires d'école, un seul est un fruit.\",\n"
-        "    \"hint_ar\": \"ثلاث كلمات من أدوات المدرسة، وكلمة واحدة فقط فاكهة.\",\n"
-        "    \"explanation_fr\": \"« Apple » est un fruit, alors que les autres sont des fournitures scolaires.\",\n"
-        "    \"explanation_ar\": \"كلمة Apple تعني تفاحة، بينما الكلمات الأخرى أدوات مدرسية.\"\n"
+        "    \"answer\": \"Mot_intrus\",\n"
+        "    \"hint_fr\": \"Indice clair en français sans donner la réponse\",\n"
+        "    \"hint_ar\": \"تلميح واضح بالعربية دون إعطاء الإجابة\",\n"
+        "    \"explanation_fr\": \"Explication claire en français\",\n"
+        "    \"explanation_ar\": \"شرح واضح بالعربية\"\n"
         "  }\n"
         "}"
     )
@@ -287,7 +285,7 @@ def generate_lesson_pack(
         temperature=0.35,
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": "Tu génères des exercices JSON bilingues (anglais + traduction fr/ar) pour enfants."},
+            {"role": "system", "content": "Tu génères des exercices JSON bilingues (anglais + traduction fr/ar) strictement fidèles au titre de la leçon."},
             {"role": "user", "content": prompt},
         ],
     )

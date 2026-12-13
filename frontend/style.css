@@ -1541,3 +1541,99 @@ body {
   .profile-modal-card .avatar-option { min-width: 104px; }
   .profile-avatar-preview { width: 70px; height: 70px; }
 }
+
+/* === DESIGN EXERCICES & EXPRESSION ORALE === */
+.speaking-header, .speaking-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.speaking-avatar-circle {
+  width: 84px;
+  height: 84px;
+  min-width: 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px auto;
+}
+.speaking-avatar-circle img,
+.speaking-avatar-circle svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.speaking-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.speaking-sub {
+  margin: 0 0 12px 0;
+  color: #475569;
+  font-size: 0.95rem;
+}
+.speaking-phrase-box {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px 18px;
+  margin: 14px 0 18px 0;
+  text-align: center;
+}
+.speaking-controls, .speaking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+#btn-listen-speak, #btn-mic-record {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  border: 2px solid #2563eb;
+}
+#btn-listen-speak {
+  background: #ffffff;
+  color: #2563eb;
+}
+#btn-listen-speak:hover {
+  background: #eff6ff;
+}
+#btn-mic-record {
+  background: #2563eb;
+  color: #ffffff;
+}
+#btn-mic-record:hover {
+  background: #1d4ed8;
+}
+.speech-result-text {
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #16a34a;
+  min-height: 22px;
+}

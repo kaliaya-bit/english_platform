@@ -24,9 +24,9 @@ def make_house_svg(bg: str, wall: str, roof: str, badge_text: str, sub_icons: st
 LESSON_ILLUSTRATIONS = {
     # Chapitre 1 : Greetings, Numbers & Colors
     "lesson_1_1.svg": make_house_svg(
-        "#E0F2FE", "#FFF3D6", "#F97316", "ALPHABET & 123",
+        "#E0F2FE", "#FFF3D6", "#F97316", "ALPHABET & 1-10",
         '<rect x="78" y="88" width="28" height="24" rx="4" fill="#EF4444"/><text x="92" y="104" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">ABC</text>'
-        '<rect x="174" y="88" width="28" height="24" rx="4" fill="#3B82F6"/><text x="188" y="104" font-size="13" font-weight="bold" fill="#FFF" text-anchor="middle">123</text>'
+        '<rect x="174" y="88" width="28" height="24" rx="4" fill="#3B82F6"/><text x="188" y="104" font-size="12" font-weight="bold" fill="#FFF" text-anchor="middle">1-10</text>'
     ),
     "lesson_1_2.svg": make_house_svg(
         "#DCFCE7", "#FEF9C3", "#10B981", "HELLO & GOODBYE",
@@ -76,7 +76,7 @@ LESSON_ILLUSTRATIONS = {
         '<text x="187" y="107" font-size="18" text-anchor="middle">🐄</text>'
     ),
     "lesson_3_3.svg": make_house_svg(
-        "#E0F2FE", "#F0F9FF", "#0284C7", "I LIKE / DON'T",
+        "#E0F2FE", "#F0F9FF", "#0284C7", "I LIKE / DON\'T",
         '<text x="93" y="107" font-size="18" text-anchor="middle">🍎👍</text>'
         '<text x="187" y="107" font-size="18" text-anchor="middle">🥦👎</text>'
     ),
@@ -121,7 +121,7 @@ LESSON_ILLUSTRATIONS = {
     "lesson_6_2.svg": make_house_svg(
         "#E0E7FF", "#EEF2FF", "#3730A3", "PLACES IN TOWN",
         '<text x="93" y="107" font-size="18" text-anchor="middle">🏥</text>'
-        '<text x="187" y="107" font-size="18" text-anchor="middle">🏪</text>'
+        '<text x="187" y="107" font-size="18" text-anchor="middle">🏫</text>'
     ),
     "lesson_6_3.svg": make_house_svg(
         "#DCFCE7", "#F0FDF4", "#166534", "DIRECTIONS",
