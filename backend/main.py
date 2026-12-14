@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend.ai_service import (
+    evaluate_placement_test,
     evaluate_text_answer,
     generate_lesson_pack,
     generate_level_assessment,
@@ -107,6 +108,9 @@ def init_db():
             streak_days INTEGER DEFAULT 1,
             rewards INTEGER DEFAULT 0,
             progress_percent INTEGER DEFAULT 0,
+            placement_test_done INTEGER DEFAULT 0,
+            placement_level INTEGER DEFAULT NULL,
+            placement_result_json TEXT,
             created_at TEXT NOT NULL
         )
         """
@@ -117,6 +121,12 @@ def init_db():
         cur.execute("ALTER TABLE users ADD COLUMN reset_code TEXT")
     if "reset_expires_at" not in existing_cols:
         cur.execute("ALTER TABLE users ADD COLUMN reset_expires_at TEXT")
+    if "placement_test_done" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN placement_test_done INTEGER DEFAULT 0")
+    if "placement_level" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN placement_level INTEGER DEFAULT NULL")
+    if "placement_result_json" not in existing_cols:
+        cur.execute("ALTER TABLE users ADD COLUMN placement_result_json TEXT")
     if "stars" not in existing_cols:
         cur.execute("ALTER TABLE users ADD COLUMN stars INTEGER DEFAULT 0")
         cur.execute("UPDATE users SET stars = COALESCE(xp, 0) % 50")
@@ -179,6 +189,8 @@ def format_user(row):
         "streak_days": row["streak_days"],
         "rewards": row["rewards"],
         "progress_percent": row["progress_percent"],
+        "test_completed": row["placement_test_done"],
+        "placement_level": row["placement_level"],
     }
 
 
@@ -278,6 +290,12 @@ class ProfileRequest(BaseModel):
     full_name: str
     gender: str
     age: int
+
+
+class PlacementTestRequest(BaseModel):
+    email: str
+    answers: dict[str, str]
+    language: str = "fr"
 
 
 class LoginRequest(BaseModel):
@@ -503,6 +521,137 @@ def save_profile(payload: ProfileRequest):
     updated = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     conn.close()
     return {"status": "profile_saved", "user": format_user(updated)}
+
+
+@app.post("/api/auth/placement-test")
+def save_placement_test(payload: PlacementTestRequest):
+    email = payload.email.strip().lower()
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=403, detail="unverified_user")
+
+    question_ids = {str(question_id) for question_id in range(1, 13)}
+    if not question_ids.issubset(payload.answers):
+        conn.close()
+        raise HTTPException(status_code=400, detail="placement_answers_incomplete")
+    if user["placement_test_done"]:
+        try:
+            saved_result = json.loads(user["placement_result_json"] or "{}")
+        except (TypeError, json.JSONDecodeError):
+            saved_result = {"levelNumber": user["placement_level"]}
+        conn.close()
+        return {"status": "already_completed", **saved_result, "user": format_user(user)}
+
+    answer_key = {
+        "1": "cat",
+        "2": "dog",
+        "3": "lion",
+        "4": "elephant",
+        "5": "bird",
+        "6": "done",
+        "7": "duck",
+        "8": "monkey",
+        "10": "tiger",
+        "11": "dolphins can swim in the sea",
+    }
+
+    def normalized_words(value: str) -> list[str]:
+        return re.sub(r"[^a-z0-9\s']", "", value.lower()).split()
+
+    correct_ids = set()
+    for question_id, expected in answer_key.items():
+        if " ".join(normalized_words(payload.answers.get(question_id, ""))) == expected:
+            correct_ids.add(question_id)
+
+    spoken_9 = set(normalized_words(payload.answers.get("9", "")))
+    if {"i", "like", "rabbit"}.issubset(spoken_9):
+        correct_ids.add("9")
+    spoken_12 = set(normalized_words(payload.answers.get("12", "")))
+    if {"my", "animal", "panda"}.issubset(spoken_12) and ({"favorite", "favourite"} & spoken_12):
+        correct_ids.add("12")
+
+    score = len(correct_ids)
+    level_number = 1 if score <= 4 else 2 if score <= 8 else 3
+    level_name = {1: "Beginner", 2: "Intermediate", 3: "Avancé"}[level_number]
+    skill_questions = {
+        "Vocabulary": ["1", "2", "4", "5", "6", "8"],
+        "Listening": ["3", "5"],
+        "Speaking": ["9", "12"],
+        "Writing": ["7", "10"],
+        "Reading": ["11"],
+        "Grammar": ["10", "11"],
+    }
+    skill_scores = {
+        skill: round(100 * sum(question_id in correct_ids for question_id in question_ids) / len(question_ids))
+        for skill, question_ids in skill_questions.items()
+    }
+    unlocked_skills = ["Vocabulary", "Listening", "Speaking"]
+    if level_number >= 2:
+        unlocked_skills.append("Writing")
+    if level_number >= 3:
+        unlocked_skills.extend(["Reading", "Grammar"])
+    correction_prompts = {
+        "7": ("Écris le nom anglais du canard.", "La bonne réponse est « duck »."),
+        "9": ("Dis la phrase demandée à voix haute.", "La phrase est « I like the rabbit ». Réécoute-la et répète-la tranquillement."),
+        "10": ("Complète la phrase sur l'animal orange et noir.", "Le mot attendu est « tiger »."),
+        "12": ("Lis la phrase sur ton animal préféré.", "Tu peux dire « My favorite animal is the panda »."),
+    }
+    corrections = [
+        {
+            "question": correction_prompts[question_id][0],
+            "studentAnswer": payload.answers.get(question_id, ""),
+            "correction": correction_prompts[question_id][1],
+        }
+        for question_id in correction_prompts
+        if question_id not in correct_ids
+    ]
+    student_name = user["full_name"] or ("Explorateur" if payload.language == "fr" else "Learner")
+    encouragement = (
+        f"أحسنت يا {student_name}! واصل التعلّم خطوة بخطوة."
+        if payload.language == "ar"
+        else f"Well done, {student_name}! Keep learning one step at a time."
+        if payload.language == "en"
+        else f"Bravo {student_name} ! Continue à apprendre à ton rythme."
+    )
+    result = {
+        "score": score,
+        "total": 12,
+        "level": level_name,
+        "levelNumber": level_number,
+        "unlockedSkills": unlocked_skills,
+        "skillScores": skill_scores,
+        "corrections": corrections,
+        "encouragement": encouragement,
+    }
+    ai_result = evaluate_placement_test(
+        student_name=user["full_name"] or "Explorateur",
+        answers=payload.answers,
+        raw_scores=skill_scores,
+        score=score,
+    )
+    if isinstance(ai_result, dict):
+        if isinstance(ai_result.get("corrections"), list):
+            result["corrections"] = ai_result["corrections"][:6]
+        if isinstance(ai_result.get("encouragement"), str):
+            result["encouragement"] = ai_result["encouragement"]
+
+    stored_result = {key: value for key, value in result.items() if key != "corrections"}
+    stored_result["corrections"] = [
+        {key: item[key] for key in ("question", "correction") if key in item}
+        for item in result["corrections"]
+        if isinstance(item, dict)
+    ]
+
+    conn.execute(
+        "UPDATE users SET placement_test_done = 1, placement_level = ?, placement_result_json = ? WHERE email = ?",
+        (level_number, json.dumps(stored_result, ensure_ascii=False), email),
+    )
+    conn.commit()
+    updated = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    conn.close()
+    return {"status": "placement_test_saved", **result, "user": format_user(updated)}
 
 
 @app.post("/api/auth/login")

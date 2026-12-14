@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funglish — Parcours du Village</title>
+  <link rel="stylesheet" href="style.css?v=1797168000" />
+  <link rel="stylesheet" href="test_niveau.css?v=1" />
+</head>
+<body>
+  <div class="app-viewport">
+    <header class="top-hud">
+      <div class="hud-left-wrap">
+        <div class="pill-card">
+          <span class="lesson-badge-blue" id="hud-step-badge">Le Village Funglish</span>
+        </div>
+      </div>
+
+      <div class="hud-center-wrap">
+        <div class="fg-lang-wrap">
+          <select id="test-lang-select" class="fg-lang-select" aria-label="Langue">
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+          <span class="fg-lang-arrow" aria-hidden="true">▾</span>
+        </div>
+      </div>
+
+      <div class="hud-right-wrap">
+        <div class="profile-btn" style="cursor:default;">
+          <div class="avatar-circle-wrap">
+            <div class="avatar-inner">
+              <img id="hud-student-avatar" src="assets/avatar_lina.png" alt="Avatar" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            </div>
+          </div>
+          <span id="hud-student-name" class="profile-txt">Explorateur</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage-container"></main>
+  </div>
+
+  <script src="test_niveau.js?v=1"></script>
+</body>
+</html>
