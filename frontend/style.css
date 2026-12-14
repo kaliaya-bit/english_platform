@@ -830,10 +830,11 @@ body {
 /* Cartes positionnées discrètement pour ne pas cacher les maisons */
 .map-locked-card {
   position: absolute;
+  width: 150px;
   background: rgba(255, 255, 255, 0.94);
   border: 2px solid #64748b;
   border-radius: 14px;
-  padding: 8px 12px;
+  padding: 7px 8px;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
   max-width: 175px;
   z-index: 3;
@@ -842,6 +843,7 @@ body {
 .map-locked-card.point-right::after { content: ""; position: absolute; right: -7px; top: 50%; transform: translateY(-50%) rotate(45deg); width: 12px; height: 12px; background: rgba(255, 255, 255, 0.94); border-right: 2px solid #64748b; border-top: 2px solid #64748b; }
 .map-locked-card strong { display: block; font-size: 0.86rem; color: #0f172a; margin-bottom: 2px; }
 .map-locked-card span { font-size: 0.76rem; color: #334155; font-weight: 800; }
+.map-locked-card .mini-lesson-thumb { height: 58px; }
 
 .city-avatar-pin {
   position: absolute;
@@ -874,7 +876,7 @@ body {
 .start-badge-pill.done { background: #16a34a; }
 .mini-lesson-thumb {
   width: 100%;
-  height: 52px;
+  height: 66px;
   object-fit: contain;
   border-radius: 12px;
   margin-bottom: 6px;
@@ -1425,6 +1427,54 @@ body {
 
 /* Présentation fidèle aux captures : illustrations d'origine conservées */
 .reward-celebration-card { max-width: 560px; }
+
+/* Illustrations de vocabulaire générées et mises en cache par le serveur */
+.vocab-generated-frame { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #dbe5f0; border-radius: 12px; background: #f8fbff; }
+.ai-vocab-image { width: 100%; height: 100%; display: block; object-fit: cover; }
+.vocab-generated-frame.image-error::after { content: attr(data-fallback); padding: 4px; color: #64748b; font-size: 9px; line-height: 1.1; text-align: center; }
+.mcq-hero-generated { display: flex; justify-content: center; margin: 14px auto; }
+.mcq-hero-generated .vocab-generated-frame { border-radius: 18px; }
+#match-right .vocab-generated-frame { margin-inline-end: 8px; }
+
+/* Construction de phrase : jetons lisibles, centrés et retirés du banc après sélection */
+.answer-strip, .word-bank { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 12px; border-radius: 16px; }
+.answer-strip { margin: 14px auto 10px; border: 2px dashed #93c5fd; background: #f8fbff; }
+.word-bank { margin: 10px auto 16px; border: 1px solid #e2e8f0; background: #f8fafc; }
+.word-tile { min-height: 48px; padding: 10px 18px; border: 2px solid #cbd5e1; border-radius: 13px; background: #fff; color: #142846; box-shadow: 0 2px 0 #dbe3ed; font-size: 1.12rem; font-weight: 800; cursor: pointer; transition: transform .12s ease, border-color .12s ease; }
+.word-tile:hover { transform: translateY(-2px); border-color: #60a5fa; }
+.word-bank .word-tile.used { display: none; }
+.answer-strip:empty::before { content: "Choisis les mots dans le bon ordre"; color: #64748b; font-size: .92rem; font-weight: 600; }
+.word-order-result { margin: 10px auto; padding: 12px; border: 1px solid #dbe5f0; border-radius: 14px; background: #fff; text-align: center; }
+.word-order-result-label { display: block; margin-bottom: 8px; color: #475569; font-weight: 700; }
+.word-order-marked { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.order-word { padding: 7px 10px; border: 2px solid currentColor; border-radius: 10px; font-size: 1.08rem; font-weight: 800; }
+.order-word.ok, .letter-mark.ok { color: #15803d; text-decoration: underline 3px #22c55e; text-underline-offset: 4px; }
+.order-word.bad, .letter-mark.bad { color: #dc2626; text-decoration: underline wavy 2px #ef4444; text-underline-offset: 4px; }
+
+/* Grammaire enfant : une règle courte puis un exemple */
+.simple-grammar-title { margin: 0 0 14px; text-align: center; font-size: 1.25rem; }
+.simple-grammar-card { margin: 10px auto; padding: 14px 16px; border: 1.5px solid #dbe5f0; border-radius: 15px; background: #f8fbff; text-align: left; }
+.simple-grammar-label { display: block; margin-bottom: 6px; color: #2563eb; font-size: .9rem; }
+.simple-grammar-card .grammar-explanation { margin: 0; font-size: 1rem; line-height: 1.5; }
+.simple-grammar-example .grammar-example-pill { justify-content: space-between; gap: 8px; margin: 0; font-size: 1rem; }
+
+/* Retour visuel caractère par caractère en écriture */
+.writing-character-review { max-width: 620px; margin: 12px auto 14px; padding: 12px; border: 1px solid #dbe5f0; border-radius: 14px; background: #f8fafc; text-align: center; }
+.writing-review-label, .writing-missing-label { display: block; margin-bottom: 6px; color: #475569; font-weight: 800; }
+.writing-review-text, .writing-missing-text { display: block; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 1.25rem; font-weight: 800; letter-spacing: .035em; }
+.writing-missing-text { color: #dc2626; text-decoration: underline wavy 2px #ef4444; }
+.letter-mark { text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+/* Écoute de compréhension sans afficher la phrase à deviner */
+.listening-passage-card { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto; padding: 16px; border: 1.5px solid #dbe5f0; border-radius: 15px; background: #f8fbff; font-size: 1.5rem; }
+.btn-listen-passage { padding: 10px 16px; border: 2px solid #2563eb; border-radius: 12px; background: #fff; color: #2563eb; font-weight: 800; cursor: pointer; }
+.btn-listen-passage:hover { background: #eff6ff; }
+
+@media (max-width: 560px) {
+  .word-tile { min-height: 44px; padding: 8px 12px; font-size: 1rem; }
+  .answer-strip, .word-bank { gap: 7px; padding: 9px; }
+  .vocab-row-card { gap: 9px; padding: 9px; }
+}
 .reward-art { position: relative; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 230px; padding: 16px; }
 .celebration-kid { width: 96px; height: 118px; object-fit: contain; object-position: center bottom; }
 .celebration-main-leaf { display: grid; place-items: center; width: 148px; height: 148px; border-radius: 50%; background: radial-gradient(circle, #f0fdf4, #bbf7d0); box-shadow: 0 8px 24px rgba(34, 197, 94, .2); font-size: 6rem; }

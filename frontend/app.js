@@ -1,5 +1,5 @@
 (function () {
-  const API_BASE = window.location.port === "5500"
+  const API_BASE = ["5500", "9000"].includes(window.location.port)
     ? `${window.location.protocol}//${window.location.hostname}:8000`
     : window.location.origin;
 
@@ -539,6 +539,18 @@
       }
     ]
   };
+
+  // Les cartes du parcours utilisent les illustrations fournies, dans l'ordre
+  // du programme. Il y a 26 images pour 27 leçons : l'illustration des goûts
+  // est aussi utilisée pour la leçon sur les émotions.
+  Object.values(CURRICULUM_BY_LEVEL)
+    .flat()
+    .flatMap((chapter) => chapter.lessons)
+    .forEach((lesson) => {
+      const illustration = `assets/lesson_tiles/lesson_${lesson.id.replace(".", "_")}.png`;
+      lesson.houseImg = illustration;
+      lesson.fallbackImg = illustration;
+    });
 
   function getActiveChaptersList() {
     return CURRICULUM_BY_LEVEL[state.activeLevelNum] || CURRICULUM_BY_LEVEL[1];
@@ -1415,14 +1427,14 @@
         explanation_ar: "كلمة « Sunday » يوم من الأسبوع وليست مهنة."
       },
       grammarRule: {
-        title_fr: "Grammaire : Le présent simple avec les métiers (He/She + -s)",
-        title_ar: "القواعد: المضارع البسيط مع المهن (He/She + -s)",
-        text_fr: "Pour décrire l'action habituelle d'un métier avec <strong>He</strong> ou <strong>She</strong>, on ajoute <strong>-s</strong> au verbe : <strong>A doctor helps sick people.</strong>",
-        text_ar: "لوصف عمل المهنة مع <strong>He</strong> أو <strong>She</strong> نضيف <strong>-s</strong> إلى الفعل: <strong>A doctor helps sick people.</strong>",
-        exampleEn: "A pilot flies big planes.",
-        exampleFr: "Un pilote pilote de grands avions.",
-        exampleAr: "الطيار يقود طائرات كبيرة.",
-        board: "👩‍✈️ Pilot → \"A pilot flies big planes.\""
+        title_fr: "Grammaire : parler d’un métier",
+        title_ar: "القواعد: التحدث عن المهن",
+        text_fr: "Quand on dit <strong>he</strong> ou <strong>she</strong>, on ajoute <strong>-s</strong> au verbe.",
+        text_ar: "مع <strong>he</strong> أو <strong>she</strong> نضيف <strong>-s</strong> إلى الفعل.",
+        exampleEn: "A pilot flies planes.",
+        exampleFr: "Un pilote conduit des avions.",
+        exampleAr: "الطيار يقود الطائرات.",
+        board: ""
       },
       grammarBuilder: {
         promptFr: "Le médecin aide les malades à l'hôpital",
@@ -2650,6 +2662,7 @@
     studentAge: 8,
     gender: "girl",
     streakDays: 0,
+    activityDaysTotal: 0,
     pendingLeafGains: 0,
     xp: 0,
     stars: 0,
@@ -2692,10 +2705,12 @@
     if (item.colorHex) {
       return `<span style="display:inline-block;width:${size}px;height:${size}px;border-radius:50%;background:${item.colorHex};border:3px solid #1e293b;box-shadow:0 2px 6px rgba(0,0,0,0.15);flex-shrink:0;"></span>`;
     }
-    if (item.img) {
-      return `<img src="${item.img}" alt="${item.en}" class="vocab-row-img" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:10px;flex-shrink:0;" />`;
-    }
-    return `<div class="vocab-row-emoji" style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size * 0.45)}px;flex-shrink:0;">${item.emoji || "📘"}</div>`;
+    const word = String(item.en || "Vocabulary");
+    const safeWord = word.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const imageUrl = `${API_BASE}/api/ai/vocabulary-image?word=${encodeURIComponent(word)}`;
+    const lessonFallback = state.activeLesson?.houseImg || "";
+    const safeFallback = lessonFallback.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    return `<span class="vocab-generated-frame" style="width:${size}px;height:${size}px;" data-fallback="Image indisponible"><img src="${imageUrl}" alt="${safeWord}" class="ai-vocab-image" data-lesson-fallback="${safeFallback}" loading="lazy" onerror="if(this.dataset.lessonFallback){this.onerror=null;this.src=this.dataset.lessonFallback;this.alt='Illustration de la leçon';}else{this.parentElement.classList.add('image-error');this.remove();}" /></span>`;
   }
 
   function setNextButtonState(enabled, customLabel) {
@@ -2950,6 +2965,7 @@
           const data = await response.json();
           activityDates = Array.isArray(data.activity_dates) ? data.activity_dates : [];
           state.streakDays = Number(data.streak_days) || 0;
+          state.activityDaysTotal = Number(data.total_days) || 0;
         }
       }
     } catch {
@@ -3009,7 +3025,7 @@
 
   function updateHud() {
     const d = dict();
-    document.getElementById("hud-streak-text").textContent = `${state.streakDays} ${d.days_suffix}`;
+    document.getElementById("hud-streak-text").textContent = `${state.activityDaysTotal} ${d.days_suffix}`;
     document.getElementById("streak-tooltip-label").textContent = `${state.streakDays} ${d.streak_consecutive}`;
     document.getElementById("hud-xp").textContent = `${state.stars} ${d.stars_label}`;
     document.getElementById("hud-rewards").textContent = `${state.rewards} ${d.leaves_label}`;
@@ -3290,6 +3306,7 @@
         lockedCard.className = `map-locked-card ${lesson.pointClass}`;
         lockedCard.style.cssText = lesson.lockedPos;
         lockedCard.innerHTML = `
+          <img src="${lesson.houseImg}" alt="${lesson.title}" class="mini-lesson-thumb" />
           <strong>${lesson.title}</strong>
           <span>${chapter.lessons[idx - 1].id} 🔒</span>
         `;
@@ -3671,6 +3688,80 @@
     return { explanation: fallbackTip, visual_schema: [] };
   }
 
+  function escapeMarkup(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function compareWritingCharacters(expectedText, enteredText) {
+    const expected = Array.from(String(expectedText || ""));
+    const entered = Array.from(String(enteredText || ""));
+    const rows = expected.length + 1;
+    const cols = entered.length + 1;
+    const costs = Array.from({ length: rows }, () => Array(cols).fill(0));
+    for (let i = 0; i < rows; i++) costs[i][0] = i;
+    for (let j = 0; j < cols; j++) costs[0][j] = j;
+    for (let i = 1; i < rows; i++) {
+      for (let j = 1; j < cols; j++) {
+        const same = expected[i - 1].toLocaleLowerCase() === entered[j - 1].toLocaleLowerCase();
+        costs[i][j] = same
+          ? costs[i - 1][j - 1]
+          : Math.min(costs[i - 1][j - 1] + 1, costs[i - 1][j] + 1, costs[i][j - 1] + 1);
+      }
+    }
+    const ops = [];
+    let i = expected.length;
+    let j = entered.length;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && expected[i - 1].toLocaleLowerCase() === entered[j - 1].toLocaleLowerCase() && costs[i][j] === costs[i - 1][j - 1]) {
+        ops.push({ type: "ok", value: entered[j - 1] }); i--; j--;
+      } else if (i > 0 && j > 0 && costs[i][j] === costs[i - 1][j - 1] + 1) {
+        ops.push({ type: "bad", value: entered[j - 1] }); i--; j--;
+      } else if (j > 0 && costs[i][j] === costs[i][j - 1] + 1) {
+        ops.push({ type: "bad", value: entered[j - 1] }); j--;
+      } else {
+        ops.push({ type: "missing", value: expected[i - 1] }); i--;
+      }
+    }
+    ops.reverse();
+    const typedHtml = ops.filter((op) => op.type !== "missing").map((op) => op.value === " " ? " " : `<span class="letter-mark ${op.type}">${escapeMarkup(op.value)}</span>`).join("");
+    const missingChars = ops.filter((op) => op.type === "missing").map((op) => op.value).join("");
+    return { typedHtml, missingChars };
+  }
+
+  function alignBrowserTranscript(expectedSentence, transcript) {
+    const rawExpected = String(expectedSentence || "").trim().split(/\s+/).filter(Boolean);
+    const rawSpoken = String(transcript || "").trim().split(/\s+/).filter(Boolean);
+    const normalize = (word) => word.toLocaleLowerCase().replace(/[^a-z0-9']/g, "");
+    const a = rawExpected.map(normalize);
+    const b = rawSpoken.map(normalize);
+    const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : Math.min(dp[i - 1][j - 1] + 1, dp[i - 1][j] + 1, dp[i][j - 1] + 1);
+    }
+    const wordAlignment = [];
+    const expectedAlignment = [];
+    const missingWords = [];
+    let correctCount = 0;
+    let i = a.length, j = b.length;
+    const ops = [];
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1]) { ops.push({ type: "equal", i: i - 1, j: j - 1 }); i--; j--; }
+      else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) { ops.push({ type: "replace", i: i - 1, j: j - 1 }); i--; j--; }
+      else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) { ops.push({ type: "insert", j: j - 1 }); j--; }
+      else { ops.push({ type: "delete", i: i - 1 }); i--; }
+    }
+    ops.reverse().forEach((op) => {
+      if (op.type === "equal") { wordAlignment.push({ word: rawSpoken[op.j], correct: true }); expectedAlignment.push({ word: rawExpected[op.i], correct: true }); correctCount++; }
+      else if (op.type === "replace") { wordAlignment.push({ word: rawSpoken[op.j], correct: false }); expectedAlignment.push({ word: rawExpected[op.i], correct: false }); missingWords.push(rawExpected[op.i]); }
+      else if (op.type === "insert") wordAlignment.push({ word: rawSpoken[op.j], correct: false });
+      else { expectedAlignment.push({ word: rawExpected[op.i], correct: false }); missingWords.push(rawExpected[op.i]); }
+    });
+    const accuracy = Math.round(correctCount / Math.max(1, a.length) * 100);
+    return { transcript, expected: expectedSentence, accuracy_percent: accuracy, is_correct: accuracy >= 75, word_alignment: wordAlignment, expected_alignment: expectedAlignment, missing_words: missingWords, score_delta: accuracy >= 75 ? 12 : 2 };
+  }
+
   function renderFeedback(fbEl, isOk, headerText, explanation = "", schema = []) {
     fbEl.className = `feedback-banner ${isOk ? "" : "error"}`;
     const schemaHtml =
@@ -3755,7 +3846,7 @@
               const translation = getTranslationForCurrentLang(w);
               return `
               <div class="vocab-row-card" data-word="${w.en}" style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;cursor:pointer;">
-                ${renderVisualBadge(w, 44)}
+                ${renderVisualBadge(w, 72)}
                 <div dir="ltr" style="min-width:130px;font-size:1.12rem;font-weight:900;color:#0f172a;">
                   ${w.en}
                 </div>
@@ -3819,9 +3910,7 @@
 
       const heroVisual = targetItem.colorHex
         ? `<div style="width:115px;height:115px;border-radius:50%;background:${targetItem.colorHex};border:4px solid #1e293b;margin:14px auto;box-shadow:0 8px 20px rgba(0,0,0,0.14);"></div>`
-        : targetItem.img
-        ? `<img src="${targetItem.img}" alt="Illustration" class="mcq-hero-img" />`
-        : `<div class="mcq-hero-emoji">${targetItem.emoji || "🌟"}</div>`;
+        : `<div class="mcq-hero-generated">${renderVisualBadge(targetItem, 140)}</div>`;
 
       stage.innerHTML = `
         <h3 style="text-align:center">${d.ui_q_observe}</h3>
@@ -3897,9 +3986,7 @@
                 const tr = getTranslationForCurrentLang(p);
                 const badge = p.colorHex
                   ? `<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${p.colorHex};border:2px solid #1e293b;margin-inline-end:8px;flex-shrink:0;"></span>`
-                  : p.emoji
-                  ? `<span style="margin-inline-end:6px;">${p.emoji}</span>`
-                  : "";
+                  : renderVisualBadge(p, 32);
                 return `<button type="button" class="match-card-btn" data-tr="${tr}" style="justify-content:center;">${badge}<span>${tr}</span></button>`;
               })
               .join("")}
@@ -4080,15 +4167,22 @@
       const rTitle = state.lang === "ar" ? (r.title_ar || r.title_fr) : r.title_fr;
       const rText = state.lang === "ar" ? (r.text_ar || r.text_fr) : r.text_fr;
       const exTr = state.lang === "ar" ? (r.exampleAr || r.exampleFr) : r.exampleFr;
+      const ruleLabel = state.lang === "ar" ? "القاعدة" : state.lang === "en" ? "Rule" : "Règle";
+      const exampleLabel = state.lang === "ar" ? "مثال" : state.lang === "en" ? "Example" : "Exemple";
 
       stage.innerHTML = `
-        <h3 style="text-align:center">${rTitle}</h3>
-        <div class="grammar-board" dir="ltr">${r.board}</div>
-        <p class="grammar-explanation">${rText}</p>
-        <div class="grammar-example-pill" dir="ltr">
-          <span>${r.exampleEn} — <em>${exTr}</em></span>
-          <button type="button" class="inline-speaker-btn" id="btn-speak-grammar-ex">🔊</button>
-        </div>
+        <h3 class="simple-grammar-title">${rTitle}</h3>
+        <section class="simple-grammar-card">
+          <strong class="simple-grammar-label">${ruleLabel}</strong>
+          <p class="grammar-explanation">${rText}</p>
+        </section>
+        <section class="simple-grammar-card simple-grammar-example">
+          <strong class="simple-grammar-label">${exampleLabel}</strong>
+          <div class="grammar-example-pill" dir="ltr">
+            <span>${r.exampleEn} <em>— ${exTr}</em></span>
+            <button type="button" class="inline-speaker-btn" id="btn-speak-grammar-ex" aria-label="Listen to the example">🔊</button>
+          </div>
+        </section>
       `;
       document.getElementById("btn-speak-grammar-ex").addEventListener("click", () => speak(r.exampleEn));
       return;
@@ -4117,7 +4211,8 @@
             <strong>« ${promptDisplay} »</strong>
           </div>
         </div>
-        <div class="answer-strip" id="answer-strip" dir="ltr"></div>
+        <div class="word-order-result hidden" id="word-order-result" aria-live="polite"></div>
+        <div class="answer-strip" id="answer-strip" dir="ltr" aria-label="Phrase construite"></div>
         <div class="word-bank" id="word-bank" dir="ltr">
           ${gb.bank.map((w, i) => `<button type="button" class="word-tile" data-idx="${i}" data-word="${w}">${w}</button>`).join("")}
         </div>
@@ -4125,6 +4220,7 @@
       `;
 
       const strip = document.getElementById("answer-strip");
+      const result = document.getElementById("word-order-result");
       const validateOrderBtn = document.getElementById("btn-validate-order");
       const chosen = [];
       let orderLocked = false;
@@ -4166,7 +4262,14 @@
         setNextButtonState(true, nextLabel);
 
         const sentence = chosen.map((c) => c.word).join(" ");
-        const normalize = (s) => s.toLowerCase().replace(/[.!?,]+/g, "").trim();
+        const normalize = (s) => s.toLowerCase().replace(/[.!?,]+/g, "").replace(/\s+/g, " ").trim();
+        const expectedWords = normalize(gb.answer).split(" ");
+        const wordStatus = chosen.map((item, index) => ({
+          word: item.word,
+          correct: normalize(item.word) === (expectedWords[index] || "")
+        }));
+        result.classList.remove("hidden");
+        result.innerHTML = `<span class="word-order-result-label">${state.lang === "en" ? "Your sentence:" : state.lang === "ar" ? "جملتك:" : "Ta phrase :"}</span><div class="word-order-marked" dir="ltr">${wordStatus.map((item) => `<span class="order-word ${item.correct ? "ok" : "bad"}">${item.word}</span>`).join("")}</div>`;
         if (normalize(sentence) === normalize(gb.answer)) {
           speak(gb.answer);
           awardStars(15);
@@ -4220,6 +4323,7 @@
         <div style="max-width:460px;margin:12px auto;">
           <input type="text" id="writing-text-input" dir="ltr" placeholder="${d.ui_write_ph}" style="width:100%;padding:14px 16px;border-radius:14px;border:2px solid #cbd5e1;font-size:1.05rem;font-weight:700;" />
         </div>
+        <div id="writing-character-review" class="writing-character-review hidden" aria-live="polite"></div>
         <button type="button" class="validate-choice-btn" id="btn-validate-writing" disabled>${d.ui_validate_btn}</button>
       `;
 
@@ -4241,6 +4345,14 @@
 
         const userVal = inputEl.value.trim();
         const normalize = (s) => s.toLowerCase().replace(/[.!?,]+/g, "").replace(/\s+/g, " ").trim();
+        const characterReview = compareWritingCharacters(wr.answer, userVal);
+        const reviewBox = document.getElementById("writing-character-review");
+        reviewBox.innerHTML = `
+          <span class="writing-review-label">${state.lang === "en" ? "Your letters:" : state.lang === "ar" ? "حروفك:" : "Tes lettres :"}</span>
+          <span class="writing-review-text" dir="ltr">${characterReview.typedHtml || "&nbsp;"}</span>
+          ${characterReview.missingChars ? `<span class="writing-missing-label">${state.lang === "en" ? "Missing:" : state.lang === "ar" ? "الحروف الناقصة:" : "Lettres manquantes :"}</span><span class="writing-missing-text" dir="ltr">${escapeMarkup(characterReview.missingChars)}</span>` : ""}
+        `;
+        reviewBox.classList.remove("hidden");
 
         if (normalize(userVal) === normalize(wr.answer)) {
           speak(wr.answer);
@@ -4279,9 +4391,9 @@
 
       stage.innerHTML = `
         <h3 style="text-align:center">${d.ui_q_read}</h3>
-        <div class="grammar-board" dir="ltr" style="text-align:left;font-size:1.05rem;line-height:1.65;">
-          ${rd.passage}
-          <button type="button" class="inline-speaker-btn" id="btn-read-passage" style="margin-left:10px;">🔊</button>
+        <div class="listening-passage-card" dir="ltr">
+          <span aria-hidden="true">🔊</span>
+          <button type="button" class="btn-listen-passage" id="btn-read-passage">${state.lang === "en" ? "Listen to the passage" : state.lang === "ar" ? "استمع إلى النص" : "Écouter le texte"}</button>
         </div>
         <p style="font-weight:800;text-align:center;margin:12px 0;">${qText}</p>
         <div id="reading-framed-box"></div>
@@ -4383,23 +4495,40 @@
             stream.getTracks().forEach((t) => t.stop());
             micBtn.classList.remove("recording");
             micBtn.textContent = d.ui_speak_record;
+            micBtn.disabled = true;
             resultText.className = "speech-result-text is-pending";
             resultText.textContent = d.ui_speak_analyzing;
 
-            const audioBlob = new Blob(state.audioChunks, { type: "audio/webm" });
+            if (fallbackRecognition) {
+              try { fallbackRecognition.stop(); } catch {}
+              await Promise.race([fallbackRecognitionDone, new Promise((resolve) => setTimeout(resolve, 1500))]);
+            }
+
+            const recordedType = state.audioChunks.find((chunk) => chunk.type)?.type || recorder.mimeType || "audio/webm";
+            const extension = recordedType.includes("mp4") ? "mp4" : recordedType.includes("ogg") ? "ogg" : "webm";
+            const audioBlob = new Blob(state.audioChunks, { type: recordedType });
             const formData = new FormData();
-            formData.append("audio", audioBlob, "speaking.webm");
+            formData.append("audio", audioBlob, `speaking.${extension}`);
             formData.append("expected_sentence", currentExercise.phraseEn);
             formData.append("language", state.lang);
             formData.append("age", String(state.studentAge || 8));
 
             try {
-              const res = await fetch(`${API_BASE}/api/ai/speak`, {
-                method: "POST",
-                body: formData
-              });
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) throw new Error(data.detail || "speech_analysis_failed");
+              let data;
+              try {
+                const res = await fetch(`${API_BASE}/api/ai/speak`, { method: "POST", body: formData });
+                data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || "speech_analysis_failed");
+              } catch (apiError) {
+                if (!fallbackTranscript.trim()) throw apiError;
+                data = alignBrowserTranscript(currentExercise.phraseEn, fallbackTranscript);
+                data.feedback = state.lang === "en"
+                  ? "Your spoken words are marked below. Green words match; red words need practice."
+                  : state.lang === "ar"
+                    ? "الكلمات التي نطقتها ملوّنة أدناه. الأخضر صحيح والأحمر يحتاج إلى تدريب."
+                    : "Les mots reconnus sont indiqués ci-dessous. En vert, ils sont corrects; en rouge, à retravailler.";
+                data.explanation = "";
+              }
 
               alignRow.replaceChildren();
               const transcriptLabel = document.createElement("span");
@@ -4419,6 +4548,18 @@
                 transcript.textContent = String(data.transcript || (state.lang === "ar" ? "لم يتم التعرف على الكلمات" : state.lang === "en" ? "No words recognized" : "Aucun mot reconnu"));
                 alignRow.appendChild(transcript);
               }
+              if (Array.isArray(data.expected_alignment) && data.expected_alignment.length) {
+                const expectedLabel = document.createElement("span");
+                expectedLabel.className = "speech-transcript-label";
+                expectedLabel.textContent = state.lang === "ar" ? "الجملة المطلوبة:" : state.lang === "en" ? "Expected phrase:" : "Phrase attendue :";
+                alignRow.appendChild(expectedLabel);
+                data.expected_alignment.forEach((word) => {
+                  const chip = document.createElement("span");
+                  chip.className = `align-chip ${word.correct ? "ok" : "bad"}`;
+                  chip.textContent = String(word.word || "");
+                  alignRow.appendChild(chip);
+                });
+              }
               if (Array.isArray(data.missing_words) && data.missing_words.length) {
                 const missing = document.createElement("span");
                 missing.className = "speech-missing-words";
@@ -4432,6 +4573,7 @@
 
               state.slideAnswered = true;
               setNextButtonState(true, nextLabel);
+              micBtn.disabled = false;
 
               if (data.is_correct === true) {
                 const points = Number(data.score_delta) > 0 ? Number(data.score_delta) : 12;
@@ -4440,17 +4582,16 @@
                 saveProgressToServer();
                 resultText.className = "speech-result-text";
                 resultText.textContent = data.feedback || d.ui_bravo(state.studentName, points);
-                renderFeedback(fb, true, data.feedback, data.explanation);
+                if (data.explanation) resultText.title = data.explanation;
               } else {
                 recordMistakeForEndOfLesson(currentExercise);
                 resultText.className = "speech-result-text is-error";
                 resultText.textContent = data.feedback || (state.lang === "en" ? "You made a mistake. Check the words in red and try again." : state.lang === "ar" ? "هناك خطأ. راجع الكلمات الحمراء وحاول مرة أخرى." : "Tu as fait une erreur. Regarde les mots en rouge et réessaie.");
-                renderFeedback(fb, false, data.feedback, data.explanation);
               }
             } catch (error) {
-              state.slideAnswered = true;
-              setNextButtonState(true, nextLabel);
-              recordMistakeForEndOfLesson(currentExercise);
+              state.slideAnswered = false;
+              setNextButtonState(false, nextLabel);
+              micBtn.disabled = false;
               alignRow.replaceChildren();
               resultText.className = "speech-result-text is-error";
               resultText.textContent = state.lang === "en"
@@ -4458,9 +4599,29 @@
                 : state.lang === "ar"
                   ? "تعذر تحليل التسجيل. تحقق من الاتصال والميكروفون ثم حاول مرة أخرى."
                   : "Je n’ai pas pu analyser cet enregistrement. Vérifie la connexion et le micro, puis réessaie.";
-              renderFeedback(fb, false, resultText.textContent, error.message);
             }
           };
+
+          let fallbackTranscript = "";
+          let fallbackRecognition = null;
+          let resolveFallbackRecognition;
+          let fallbackRecognitionDone = new Promise((resolve) => { resolveFallbackRecognition = resolve; });
+          const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SpeechRecognitionApi) {
+            fallbackRecognition = new SpeechRecognitionApi();
+            fallbackRecognition.lang = "en-US";
+            fallbackRecognition.continuous = false;
+            fallbackRecognition.interimResults = false;
+            fallbackRecognition.maxAlternatives = 1;
+            fallbackRecognition.onresult = (event) => {
+              fallbackTranscript = event.results?.[0]?.[0]?.transcript || "";
+            };
+            fallbackRecognition.onend = () => resolveFallbackRecognition();
+            fallbackRecognition.onerror = () => resolveFallbackRecognition();
+            try { fallbackRecognition.start(); } catch { fallbackRecognition = null; resolveFallbackRecognition(); }
+          } else {
+            resolveFallbackRecognition();
+          }
 
           recorder.start();
           micBtn.classList.add("recording");
@@ -4468,14 +4629,12 @@
         } catch (error) {
           state.slideAnswered = true;
           setNextButtonState(true, nextLabel);
-          recordMistakeForEndOfLesson(currentExercise);
           resultText.className = "speech-result-text is-error";
           resultText.textContent = state.lang === "en"
             ? "Microphone access is unavailable. Allow microphone access, then try again."
             : state.lang === "ar"
               ? "الميكروفون غير متاح. اسمح باستخدامه ثم حاول مرة أخرى."
               : "Le micro est inaccessible. Autorise son utilisation, puis réessaie.";
-          renderFeedback(fb, false, resultText.textContent, error.message);
         }
       });
     }
@@ -4864,6 +5023,7 @@ function enterStudentDashboard(user) {
   updateHud();
   if (typeof renderChapters === "function") renderChapters();
   if (typeof showScreen === "function") showScreen("screen-chapters");
+  loadStreakCalendar(new Date().getFullYear(), new Date().getMonth() + 1);
 }
 
 function saveAndEnterUser(user) {
@@ -5314,9 +5474,13 @@ document.getElementById("btn-next-slide")?.addEventListener("click", () => {
   });
 
   document.getElementById("btn-streak")?.addEventListener("click", () => {
-    document.getElementById("streak-tooltip")?.classList.toggle("open");
+    const tooltip = document.getElementById("streak-tooltip");
+    const isOpen = tooltip?.classList.toggle("is-open");
+    document.getElementById("btn-streak")?.setAttribute("aria-expanded", String(Boolean(isOpen)));
   });
   document.getElementById("btn-streak-more")?.addEventListener("click", () => {
+    document.getElementById("streak-tooltip")?.classList.remove("is-open");
+    document.getElementById("btn-streak")?.setAttribute("aria-expanded", "false");
     document.getElementById("streak-calendar-modal")?.classList.remove("hidden");
     streakCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     loadStreakCalendar(streakCalendarMonth.getFullYear(), streakCalendarMonth.getMonth() + 1);
