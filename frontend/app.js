@@ -4808,10 +4808,30 @@ function syncNavbarAuthUI() {
   document.getElementById("btn-header-space")?.classList.toggle("hidden", !loggedIn);
 }
 
+function hasCompletedPlacementTest(user) {
+  if (!user) return false;
+  if (Number(user.placement_test_done || user.test_completed) === 1 || user.testCompleted === true) return true;
+  const email = String(user.email || "").trim().toLowerCase();
+  if (!email) return false;
+  return localStorage.getItem(`funglish_test_done_${email}`) === "true";
+}
+
 function enterStudentDashboard(user) {
   if (!user) return;
   state.currentUser = user;
   localStorage.setItem("funglish_user", JSON.stringify(user));
+
+  // Le test de positionnement s'affiche une seule fois après validation du profil e-mail.
+  if (!hasCompletedPlacementTest(user)) {
+    const testUrl = `test_niveau.html?lang=${encodeURIComponent(state.lang || "fr")}`;
+    window.location.assign(testUrl);
+    return;
+  }
+  const savedPlacementLevel = Number(user.placement_level || user.levelNumber || localStorage.getItem("funglish_level"));
+  if (savedPlacementLevel >= 1 && savedPlacementLevel <= 3) {
+    state.activeLevelNum = savedPlacementLevel;
+    localStorage.setItem("funglish_level", String(savedPlacementLevel));
+  }
 
   // Alignement avec format_user() de backend/main.py
   if (user.full_name || user.name) state.studentName = user.full_name || user.name;

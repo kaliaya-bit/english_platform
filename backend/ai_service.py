@@ -359,3 +359,47 @@ def generate_level_assessment(
         ],
     )
     return json.loads(response.choices[0].message.content)
+
+
+def evaluate_placement_test(student_name: str, answers: dict, raw_scores: dict, score: int) -> dict | None:
+    expected_level = "Beginner" if score <= 4 else "Intermediate" if score <= 8 else "Avancé"
+    unlocked = ["Vocabulary", "Listening", "Speaking"]
+    if score >= 5:
+        unlocked.append("Writing")
+    if score >= 9:
+        unlocked.extend(["Reading", "Grammar"])
+
+    system_prompt = f"""
+Tu es un enseignant d'anglais bienveillant pour des élèves de 5ème année primaire sur la plateforme Funglish.
+Analyse uniquement les réponses et scores fournis. Le score total est {score}/12.
+Le niveau attribué par la règle du test est {expected_level}; conserve exactement ce niveau.
+N'invente pas de réponses. Rédige les corrections et l'encouragement en français simple et positif.
+Ne répète pas l'adresse e-mail et ne demande aucune donnée personnelle.
+Réponds avec un objet JSON valide contenant exactement les clés :
+{{"level":"{expected_level}","unlockedSkills":{json.dumps(unlocked)},"skillScores":{json.dumps(raw_scores)},"corrections":[{{"question":"...","studentAnswer":"...","correction":"..."}}],"encouragement":"..."}}
+"""
+    try:
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            response_format={"type": "json_object"},
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {
+                            "studentName": student_name,
+                            "answers": answers,
+                            "rawScores": raw_scores,
+                            "level": expected_level,
+                            "unlockedSkills": unlocked,
+                        },
+                        ensure_ascii=False,
+                    ),
+                },
+            ],
+            timeout=20.0,
+        )
+        return json.loads(response.choices[0].message.content)
+    except Exception:
+        return None
