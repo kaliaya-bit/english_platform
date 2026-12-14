@@ -15,13 +15,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend.ai_service import (
     evaluate_placement_test,
     evaluate_text_answer,
+    generate_vocabulary_illustration,
     generate_lesson_pack,
     generate_level_assessment,
     synthesize_cartoon_voice,
@@ -806,7 +807,14 @@ def get_activity(email: str, year: int, month: int, today: str | None = None):
     while cursor.isoformat() in all_dates:
         streak += 1
         cursor -= timedelta(days=1)
-    return {"email": normalized_email, "year": year, "month": month, "activity_dates": dates, "streak_days": streak}
+    return {
+        "email": normalized_email,
+        "year": year,
+        "month": month,
+        "activity_dates": dates,
+        "streak_days": streak,
+        "total_days": len(all_dates),
+    }
 
 
 @app.post("/api/auth/activity")
@@ -865,19 +873,43 @@ async def evaluate_speech_endpoint(
     audio_bytes = await audio.read()
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="empty_audio")
-    return transcribe_and_align_speech(
-        audio_bytes=audio_bytes,
-        filename=audio.filename or "speaking.webm",
-        expected_sentence=expected_sentence,
-        language=language,
-        age=age,
-    )
+    try:
+        return transcribe_and_align_speech(
+            audio_bytes=audio_bytes,
+            filename=audio.filename or "speaking.webm",
+            expected_sentence=expected_sentence,
+            language=language,
+            age=age,
+        )
+    except Exception as exc:
+        print(f"[SPEECH ANALYSIS ERROR] {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=503, detail="speech_provider_unavailable") from exc
 
 
 @app.get("/api/ai/tts")
 def tts_endpoint(text: str, character_id: str = "girl_pigtails", lang: str = "en", slow: bool = False):
     audio_bytes = synthesize_cartoon_voice(text=text, character_id=character_id, lang=lang, slow=slow)
     return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
+@app.get("/api/ai/vocabulary-image")
+def vocabulary_image_endpoint(word: str):
+    clean_word = re.sub(r"\s+", " ", word.strip())
+    if not clean_word or len(clean_word) > 60 or not re.fullmatch(r"[A-Za-z][A-Za-z '\-]*", clean_word):
+        raise HTTPException(status_code=400, detail="invalid_vocabulary_word")
+
+    cache_dir = FRONTEND_DIR / "assets" / "generated_vocabulary"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_key = hashlib.sha256(clean_word.casefold().encode("utf-8")).hexdigest()[:32]
+    image_path = cache_dir / f"{cache_key}.png"
+    if not image_path.exists():
+        try:
+            image_bytes = generate_vocabulary_illustration(clean_word)
+            image_path.write_bytes(image_bytes)
+        except Exception as exc:
+            print(f"[VOCAB IMAGE ERROR] {type(exc).__name__}: {exc}")
+            raise HTTPException(status_code=503, detail="vocabulary_image_generation_unavailable") from exc
+    return FileResponse(image_path, media_type="image/png", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.post("/api/ai/evaluate-text")

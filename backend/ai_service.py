@@ -1,15 +1,20 @@
+import base64
 import io
 import json
 import os
 import re
 from difflib import SequenceMatcher
+from pathlib import Path
 from dotenv import load_dotenv
 from gtts import gTTS
 from openai import OpenAI
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Accept the variable name already used by this project, while keeping the
+# conventional OpenAI name supported for new deployments.
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
+client = OpenAI(api_key=OPENAI_API_KEY)
 LLM_MODEL = "gpt-4o-mini"
 TRANSCRIBE_MODEL = "gpt-4o-transcribe"
 
@@ -83,6 +88,7 @@ def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> di
     matcher = SequenceMatcher(None, expected_norm, spoken_norm)
     matched_expected_indices = set()
     word_feedback = []
+    expected_feedback = []
     mispronounced = []
     missing_words = []
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
@@ -92,6 +98,8 @@ def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> di
                 spoken_idx = j1 + (idx - i1)
                 display_word = spoken_raw[spoken_idx] if spoken_idx < len(spoken_raw) else spoken_norm[spoken_idx]
                 word_feedback.append({"word": display_word, "correct": True})
+                expected_word = expected_raw[idx] if idx < len(expected_raw) else expected_norm[idx]
+                expected_feedback.append({"word": expected_word, "correct": True})
         elif tag in ("replace", "insert"):
             for spoken_idx in range(j1, j2):
                 display_word = spoken_raw[spoken_idx] if spoken_idx < len(spoken_raw) else spoken_norm[spoken_idx]
@@ -99,8 +107,10 @@ def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> di
                 mispronounced.append(display_word)
             if tag == "replace":
                 missing_words.extend(expected_raw[i1:i2])
+                expected_feedback.extend({"word": word, "correct": False} for word in expected_raw[i1:i2])
         elif tag == "delete":
             missing_words.extend(expected_raw[i1:i2])
+            expected_feedback.extend({"word": word, "correct": False} for word in expected_raw[i1:i2])
 
     accuracy = round((len(matched_expected_indices) / max(1, len(expected_norm))) * 100)
     return {
@@ -109,6 +119,7 @@ def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> di
         "accuracy_percent": accuracy,
         "is_correct": accuracy >= 75,
         "word_alignment": word_feedback,
+        "expected_alignment": expected_feedback,
         "mispronounced_words": mispronounced,
         "missing_words": missing_words,
     }
@@ -176,6 +187,33 @@ def transcribe_and_align_speech(
 
     alignment["score_delta"] = 12 if alignment["is_correct"] else 2
     return alignment
+
+
+def generate_vocabulary_illustration(word: str) -> bytes:
+    """Create a reusable, child-friendly vocabulary image using the OpenAI image API."""
+    prompt = (
+        "Create one realistic, clear educational photograph for an English vocabulary card for a child. "
+        f"The subject must clearly represent this English word or phrase: {word!r}. "
+        "Show one main subject centered, simple uncluttered background, friendly and age-appropriate, "
+        "natural bright colors, square composition. No text, letters, labels, logos, emoji, icons, or collage."
+    )
+    errors = []
+    for model in ("gpt-image-2.5-flare", "gpt-image-2"):
+        try:
+            result = client.images.generate(
+                model=model,
+                prompt=prompt,
+                size="1024x1024",
+                quality="low",
+                output_format="png",
+            )
+            image_data = result.data[0].b64_json if result.data else None
+            if image_data:
+                return base64.b64decode(image_data)
+            errors.append(f"{model}:empty_image")
+        except Exception as exc:
+            errors.append(f"{model}:{type(exc).__name__}:{exc}")
+    raise RuntimeError("OpenAI image generation failed for all configured models: " + " | ".join(errors))
 
 
 def synthesize_google_tts(text: str, slow: bool = False) -> bytes:
