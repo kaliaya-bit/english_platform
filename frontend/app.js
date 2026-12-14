@@ -4890,11 +4890,30 @@ function initNavigationAndAuth() {
   });
 }
 
+function translateAuthError(detail, fallback) {
+  const d = dict();
+  const map = {
+    required_fields: d.log_err_required,
+    account_not_found: d.log_err_not_found,
+    wrong_password: d.log_err_wrong_pwd,
+    email_not_verified: d.log_err_unverified,
+    invalid_email: d.err_email_invalid,
+    invalid_gmail: d.reg_err_gmail,
+    weak_password: d.reg_err_pwd,
+    password_mismatch: d.reg_err_match,
+    email_already_verified: d.reg_err_exists,
+    invalid_code: d.fp_code_invalid,
+    invalid_or_wrong_code: d.fp_code_invalid,
+    code_expired: d.fp_code_invalid,
+  };
+  return map[detail] || detail || fallback;
+}
+
 function initRegistrationFlow() {
   const params = new URLSearchParams(window.location.search);
   const verifiedEmail = params.get("verified_email");
   if (verifiedEmail) {
-    state.pendingEmail = verifiedEmail;
+    state.pendingEmail = verifiedEmail.trim().toLowerCase();
     window.history.replaceState({}, document.title, window.location.pathname);
     showPublicShell("page-profil-eleve");
   }
@@ -4911,12 +4930,13 @@ function initRegistrationFlow() {
     }
   }
 
-  let selectedGender = "girl";
+  state.selectedProfileGender = state.selectedProfileGender || "girl";
   document.querySelectorAll(".fg-gender-card").forEach((card) => {
+    card.classList.toggle("selected", (card.dataset.gender || "girl") === state.selectedProfileGender);
     card.addEventListener("click", () => {
       document.querySelectorAll(".fg-gender-card").forEach((c) => c.classList.remove("selected"));
       card.classList.add("selected");
-      selectedGender = card.dataset.gender || "girl";
+      state.selectedProfileGender = card.dataset.gender || "girl";
     });
   });
 
@@ -4941,13 +4961,7 @@ function initRegistrationFlow() {
       });
       const data = await res.json();
       if (!res.ok) {
-        const msgs = {
-          invalid_gmail: d.reg_err_gmail,
-          weak_password: d.reg_err_pwd,
-          password_mismatch: d.reg_err_match,
-          email_already_verified: d.reg_err_exists,
-        };
-        throw new Error(msgs[data.detail] || data.detail || d.reg_err_generic);
+        throw new Error(translateAuthError(data.detail, d.reg_err_generic));
       }
 
       state.pendingEmail = email;
@@ -4993,6 +5007,8 @@ function initRegistrationFlow() {
     const full_name = (document.getElementById("prof-name")?.value || "").trim();
     const age = Number(document.getElementById("prof-age")?.value || 10);
     const errEl = document.getElementById("err-prof-form");
+    if (errEl) errEl.textContent = "";
+
     if (!full_name) {
       if (errEl) errEl.textContent = d.prof_err_missing;
       return;
@@ -5002,10 +5018,10 @@ function initRegistrationFlow() {
       const res = await fetch(`${API_BASE}/api/auth/profile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, full_name, gender: selectedGender, age }),
+        body: JSON.stringify({ email, full_name, gender: state.selectedProfileGender || "girl", age }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || d.prof_err_generic);
+      if (!res.ok) throw new Error(translateAuthError(data.detail, d.prof_err_generic));
       saveAndEnterUser(data.user);
     } catch (err) {
       if (errEl) errEl.textContent = err.message;
@@ -5030,13 +5046,7 @@ function initLoginFlow() {
       });
       const data = await res.json();
       if (!res.ok) {
-        const msgs = {
-          required_fields: d.log_err_required,
-          account_not_found: d.log_err_not_found,
-          wrong_password: d.log_err_wrong_pwd,
-          email_not_verified: d.log_err_unverified,
-        };
-        throw new Error(msgs[data.detail] || data.detail || d.log_err_generic);
+        throw new Error(translateAuthError(data.detail, d.log_err_generic));
       }
       saveAndEnterUser(data.user);
     } catch (err) {
@@ -5048,7 +5058,28 @@ function initLoginFlow() {
   });
 
   document.getElementById("link-forgot-password")?.addEventListener("click", () => {
-    document.getElementById("forgot-password-box")?.classList.toggle("hidden");
+    const box = document.getElementById("forgot-password-box");
+    const stepCode = document.getElementById("forgot-step-code");
+    const fb = document.getElementById("fp-feedback");
+    const loginEmail = (document.getElementById("log-email")?.value || "").trim();
+
+    if (!box) return;
+    box.classList.toggle("hidden");
+    if (!box.classList.contains("hidden")) {
+      stepCode?.classList.add("hidden");
+      if (fb) {
+        fb.textContent = "";
+        fb.classList.add("hidden");
+      }
+      const fpEmail = document.getElementById("fp-email");
+      if (fpEmail && !fpEmail.value.trim() && loginEmail) {
+        fpEmail.value = loginEmail;
+      }
+      ["fp-code", "fp-new-pwd", "fp-confirm-pwd"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
   });
 
   document.getElementById("btn-send-reset-code")?.addEventListener("click", async () => {
@@ -5057,7 +5088,7 @@ function initLoginFlow() {
     const fb = document.getElementById("fp-feedback");
     if (!email) {
       if (fb) {
-        fb.textContent = d.err_required;
+        fb.textContent = d.log_err_not_found;
         fb.classList.remove("hidden");
       }
       return;
@@ -5069,7 +5100,10 @@ function initLoginFlow() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || d.err_send_failed);
+      if (!res.ok) {
+        document.getElementById("forgot-step-code")?.classList.add("hidden");
+        throw new Error(translateAuthError(data.detail, d.err_send_failed));
+      }
       document.getElementById("forgot-step-code")?.classList.remove("hidden");
       if (fb) {
         fb.textContent = data.dev_reset_code
@@ -5099,7 +5133,7 @@ function initLoginFlow() {
         body: JSON.stringify({ email, code, new_password, confirm_password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || d.fp_code_invalid);
+      if (!res.ok) throw new Error(translateAuthError(data.detail, d.fp_code_invalid));
       if (fb) {
         fb.textContent = d.fp_reset_ok;
         fb.classList.remove("hidden");

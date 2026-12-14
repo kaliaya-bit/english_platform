@@ -432,7 +432,8 @@ def verify_email(token: str, request: Request):
     email = user["email"]
     conn.close()
 
-    base_url = get_public_base_url(request)
+    frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+    base_url = frontend_url or get_public_base_url(request)
     target = f"{base_url}/index.html?verified_email={email}"
     return RedirectResponse(url=target, status_code=302)
 
