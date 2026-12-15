@@ -2052,7 +2052,7 @@
       btn_register: "Inscription",
       btn_my_space: "Mon Espace",
       btn_logout: "Déconnexion",
-      brand_slogan: "Learn Practice Grow",
+      brand_slogan: "Apprendre • Pratiquer • Progresser",
       fp_title: "Réinitialiser mon mot de passe",
       fp_desc: "Reçois un code à 6 chiffres par e-mail pour choisir un nouveau mot de passe.",
       fp_email_ph: "Entre ton adresse e-mail",
@@ -2454,7 +2454,7 @@
       btn_register: "Register",
       btn_my_space: "My Space",
       btn_logout: "Logout",
-      brand_slogan: "Learn Practice Grow",
+      brand_slogan: "Learn • Practice • Grow",
       fp_title: "Reset my password",
       fp_desc: "Receive a 6-digit code by email to choose a new password.",
       fp_email_ph: "Enter your email address",
@@ -5149,7 +5149,7 @@ function initRegistrationFlow() {
       document.getElementById("reg-verify-view")?.classList.remove("hidden");
       const msgTxt = document.getElementById("verify-message-text");
       if (msgTxt) msgTxt.textContent = d.verify_sent_to(email);
-
+      startVerifyPolling(email);
       if (data.dev_verify_url) {
         const devBox = document.getElementById("dev-verify-box");
         if (devBox) {
@@ -5174,9 +5174,11 @@ function initRegistrationFlow() {
       banner.textContent = dict().verify_resent_ok;
       banner.classList.remove("hidden");
     }
+    startVerifyPolling(state.pendingEmail);
   });
 
   document.getElementById("btn-change-email")?.addEventListener("click", () => {
+    stopVerifyPolling();
     document.getElementById("reg-verify-view")?.classList.add("hidden");
     document.getElementById("reg-form-view")?.classList.remove("hidden");
   });
@@ -5646,7 +5648,7 @@ function stopVerifyPolling() {
     window.__pendingGoogleCredentials.length = 0;
     queued.forEach((item) => window.onGoogleCredentialReceived(item));
   }
-  
+
 document.addEventListener("DOMContentLoaded", () => {
   const safeRun = (fn, name) => {
     try {
