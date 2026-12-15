@@ -6,6 +6,17 @@
   <title>Funglish — Learn Practice Grow</title>
   <link rel="stylesheet" href="style.css?v=20261214-2" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    // Garantit que le callback Google est déjà une fonction disponible au chargement de GSI
+    window.__pendingGoogleCredentials = window.__pendingGoogleCredentials || [];
+    window.handleGoogleCredentialResponse = window.handleGoogleCredentialResponse || function (response) {
+      if (typeof window.onGoogleCredentialReceived === "function") {
+        window.onGoogleCredentialReceived(response);
+      } else {
+        window.__pendingGoogleCredentials.push(response);
+      }
+    };
+  </script>
 </head>
 <body>
   <header id="public-header" class="fg-header">
@@ -630,4 +641,4 @@
   <script src="app.js?v=20261214-2"></script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 3, 4]

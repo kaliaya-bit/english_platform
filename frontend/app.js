@@ -5569,6 +5569,84 @@ function initContactForm() {
   });
 }
 
+function stopVerifyPolling() {
+    if (verifyPollTimer) {
+      clearInterval(verifyPollTimer);
+      verifyPollTimer = null;
+    }
+  }
+
+  function startVerifyPolling(email) {
+    stopVerifyPolling();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail) return;
+
+    verifyPollTimer = setInterval(async () => {
+      const verifyView = document.getElementById("reg-verify-view");
+      if (!verifyView || verifyView.classList.contains("hidden")) {
+        stopVerifyPolling();
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/status?email=${encodeURIComponent(cleanEmail)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.verified) {
+          stopVerifyPolling();
+          state.pendingEmail = cleanEmail;
+          if (data.user?.full_name) {
+            const nameInput = document.getElementById("prof-name");
+            if (nameInput && !nameInput.value.trim()) {
+              nameInput.value = data.user.full_name;
+            }
+          }
+          switchPublicPage("page-profil-eleve");
+        }
+      } catch (_) {}
+    }, 3000);
+  }
+
+  window.onGoogleCredentialReceived = async function (response) {
+    const credential = response && response.credential;
+    if (!credential) return;
+    const d = dict();
+    const errEmail = document.getElementById("err-reg-email");
+    if (errEmail) errEmail.textContent = "";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(translateAuthError(data.detail, d.reg_err_generic));
+      }
+
+      stopVerifyPolling();
+      const user = data.user || {};
+      if (data.needs_profile) {
+        state.pendingEmail = String(user.email || "").trim().toLowerCase();
+        const nameInput = document.getElementById("prof-name");
+        if (nameInput && user.full_name && !nameInput.value.trim()) {
+          nameInput.value = user.full_name;
+        }
+        switchPublicPage("page-profil-eleve");
+      } else {
+        saveAndEnterUser(user);
+      }
+    } catch (err) {
+      if (errEmail) errEmail.textContent = err.message || d.reg_err_generic;
+    }
+  };
+
+  if (Array.isArray(window.__pendingGoogleCredentials) && window.__pendingGoogleCredentials.length > 0) {
+    const queued = [...window.__pendingGoogleCredentials];
+    window.__pendingGoogleCredentials.length = 0;
+    queued.forEach((item) => window.onGoogleCredentialReceived(item));
+  }
+  
 document.addEventListener("DOMContentLoaded", () => {
   const safeRun = (fn, name) => {
     try {

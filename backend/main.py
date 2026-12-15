@@ -11,6 +11,7 @@ import urllib.request
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from pathlib import Path
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -451,9 +452,8 @@ def verify_email(token: str, request: Request):
     email = user["email"]
     conn.close()
 
-    frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
-    base_url = frontend_url or get_public_base_url(request)
-    target = f"{base_url}/index.html?verified_email={email}"
+    base_url = get_public_base_url(request)
+    target = f"{base_url}/index.html?verified_email={quote(email)}"
     return RedirectResponse(url=target, status_code=302)
 
 
