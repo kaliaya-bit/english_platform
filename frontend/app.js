@@ -4887,14 +4887,6 @@
     if (d[key]) el.setAttribute("placeholder", d[key]);
   });
 
-  const ageSelect = document.getElementById("prof-age");
-  if (ageSelect && ageSelect.options.length > 0) {
-    const ageUnit = safeLang === "ar" ? "سنوات" : safeLang === "en" ? "years" : "ans";
-    Array.from(ageSelect.options).forEach((opt) => {
-      opt.textContent = `${opt.value} ${ageUnit}`;
-    });
-  }
-
   document.querySelectorAll(".lang-pill").forEach((pill) => {
     pill.classList.toggle("active", pill.dataset.lang === safeLang);
   });
@@ -4961,11 +4953,12 @@ function showPublicShell(pageId = "page-home") {
 }
 
 function syncNavbarAuthUI() {
-  const loggedIn = Boolean(state.currentUser);
-  document.getElementById("btn-header-login")?.classList.toggle("hidden", loggedIn);
-  document.getElementById("btn-header-register")?.classList.toggle("hidden", loggedIn);
-  document.getElementById("btn-header-space")?.classList.toggle("hidden", !loggedIn);
+  const hasAccount = Boolean(state.currentUser);
+  document.getElementById("btn-header-login")?.classList.remove("hidden");
+  document.getElementById("btn-header-register")?.classList.remove("hidden");
+  document.getElementById("btn-header-space")?.classList.toggle("hidden", !hasAccount);
 }
+
 
 function hasCompletedPlacementTest(user) {
   if (!user) return false;
@@ -5001,8 +4994,9 @@ function enterStudentDashboard(user) {
   state.gender = state.avatar.id === "boy_smile" ? "boy" : "girl";
   if (typeof user.xp === "number") state.xp = user.xp;
   if (typeof user.stars === "number") state.stars = user.stars;
-  if (typeof user.rewards === "number") state.leaves = user.rewards;
-  if (typeof user.streak_days === "number") state.streak = user.streak_days;
+  if (typeof user.rewards === "number") state.rewards = user.rewards;
+  if (typeof user.streak_days === "number") state.streakDays = user.streak_days;
+
 
   syncNavbarAuthUI();
 
@@ -5049,8 +5043,19 @@ function initNavigationAndAuth() {
   });
 
 
-  document.getElementById("btn-header-login")?.addEventListener("click", () => showPublicShell("page-connexion"));
-  document.getElementById("btn-header-register")?.addEventListener("click", () => showPublicShell("page-inscription"));
+    document.getElementById("btn-header-login")?.addEventListener("click", () => {
+    state.pendingEmail = "";
+    document.getElementById("login-form")?.reset();
+    showPublicShell("page-connexion");
+  });
+  document.getElementById("btn-header-register")?.addEventListener("click", () => {
+    state.pendingEmail = "";
+    document.getElementById("register-form")?.reset();
+    document.getElementById("student-profile-form")?.reset();
+    showPublicShell("page-inscription");
+  });
+
+
   document.getElementById("btn-header-space")?.addEventListener("click", () => {
     if (state.currentUser) enterStudentDashboard(state.currentUser);
   });
@@ -5077,6 +5082,7 @@ function translateAuthError(detail, fallback) {
     account_not_found: d.log_err_not_found,
     wrong_password: d.log_err_wrong_pwd,
     email_not_verified: d.log_err_unverified,
+    email_already_exists: d.reg_err_exists,
     invalid_email: d.err_email_invalid,
     invalid_gmail: d.reg_err_gmail,
     weak_password: d.reg_err_pwd,
@@ -5090,26 +5096,6 @@ function translateAuthError(detail, fallback) {
 }
 
 function initRegistrationFlow() {
-  const params = new URLSearchParams(window.location.search);
-  const verifiedEmail = params.get("verified_email");
-  if (verifiedEmail) {
-    state.pendingEmail = verifiedEmail.trim().toLowerCase();
-    window.history.replaceState({}, document.title, window.location.pathname);
-    showPublicShell("page-profil-eleve");
-  }
-
-  const ageSelect = document.getElementById("prof-age");
-  if (ageSelect && ageSelect.options.length === 0) {
-    const ageUnit = state.lang === "ar" ? "سنوات" : state.lang === "en" ? "years" : "ans";
-    for (let a = 6; a <= 15; a++) {
-      const opt = document.createElement("option");
-      opt.value = String(a);
-      opt.textContent = `${a} ${ageUnit}`;
-      if (a === 10) opt.selected = true;
-      ageSelect.appendChild(opt);
-    }
-  }
-
   state.selectedProfileGender = state.selectedProfileGender || "girl";
   document.querySelectorAll(".fg-gender-card").forEach((card) => {
     card.classList.toggle("selected", (card.dataset.gender || "girl") === state.selectedProfileGender);
@@ -5145,53 +5131,22 @@ function initRegistrationFlow() {
       }
 
       state.pendingEmail = email;
-      document.getElementById("reg-form-view")?.classList.add("hidden");
-      document.getElementById("reg-verify-view")?.classList.remove("hidden");
-      const msgTxt = document.getElementById("verify-message-text");
-      if (msgTxt) msgTxt.textContent = d.verify_sent_to(email);
-      startVerifyPolling(email);
-      if (data.dev_verify_url) {
-        const devBox = document.getElementById("dev-verify-box");
-        if (devBox) {
-          devBox.classList.remove("hidden");
-          devBox.innerHTML = `<a href="${data.dev_verify_url}">${d.verify_dev_link}</a>`;
-        }
-      }
+      showStudentProfileStep(email);
     } catch (err) {
       if (errEmail) errEmail.textContent = err.message;
     }
-  });
-
-  document.getElementById("btn-resend-email")?.addEventListener("click", async () => {
-    if (!state.pendingEmail) return;
-    await fetch(`${API_BASE}/api/auth/resend`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: state.pendingEmail }),
-    });
-    const banner = document.getElementById("verify-info-banner");
-    if (banner) {
-      banner.textContent = dict().verify_resent_ok;
-      banner.classList.remove("hidden");
-    }
-    startVerifyPolling(state.pendingEmail);
-  });
-
-  document.getElementById("btn-change-email")?.addEventListener("click", () => {
-    stopVerifyPolling();
-    document.getElementById("reg-verify-view")?.classList.add("hidden");
-    document.getElementById("reg-form-view")?.classList.remove("hidden");
   });
 
   document.getElementById("student-profile-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = dict();
     const full_name = (document.getElementById("prof-name")?.value || "").trim();
-    const age = Number(document.getElementById("prof-age")?.value || 10);
+    const rawAge = (document.getElementById("prof-age")?.value || "").trim();
+    const age = Number(rawAge);
     const errEl = document.getElementById("err-prof-form");
     if (errEl) errEl.textContent = "";
 
-    if (!full_name) {
+    if (!full_name || !rawAge || Number.isNaN(age) || age < 4 || age > 120) {
       if (errEl) errEl.textContent = d.prof_err_missing;
       return;
     }
@@ -5210,6 +5165,7 @@ function initRegistrationFlow() {
     }
   });
 }
+
 
 function initLoginFlow() {
   document.getElementById("login-form")?.addEventListener("submit", async (e) => {
@@ -5571,7 +5527,27 @@ function initContactForm() {
   });
 }
 
-function stopVerifyPolling() {
+  function showStudentProfileStep(email, fullName = "") {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (cleanEmail) {
+      state.pendingEmail = cleanEmail;
+    }
+
+    document.getElementById("learning-app-shell")?.classList.add("hidden");
+    document.getElementById("public-header")?.classList.remove("hidden");
+    document.getElementById("public-footer")?.classList.remove("hidden");
+
+    if (fullName) {
+      const nameInput = document.getElementById("prof-name");
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = fullName;
+      }
+    }
+
+    switchPublicPage("page-profil-eleve");
+  }
+
+  function stopVerifyPolling() {
     if (verifyPollTimer) {
       clearInterval(verifyPollTimer);
       verifyPollTimer = null;
@@ -5583,30 +5559,33 @@ function stopVerifyPolling() {
     const cleanEmail = String(email || "").trim().toLowerCase();
     if (!cleanEmail) return;
 
-    verifyPollTimer = setInterval(async () => {
+    const checkStatus = async () => {
       const verifyView = document.getElementById("reg-verify-view");
-      if (!verifyView || verifyView.classList.contains("hidden")) {
+      const profilePage = document.getElementById("page-profil-eleve");
+      if (profilePage && !profilePage.classList.contains("hidden")) {
         stopVerifyPolling();
         return;
       }
+      if (verifyView && verifyView.classList.contains("hidden")) {
+        return;
+      }
+
       try {
-        const res = await fetch(`${API_BASE}/api/auth/status?email=${encodeURIComponent(cleanEmail)}`);
+        const res = await fetch(`${API_BASE}/api/auth/status?email=${encodeURIComponent(cleanEmail)}`, {
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const data = await res.json();
-        if (data.verified) {
-          stopVerifyPolling();
-          state.pendingEmail = cleanEmail;
-          if (data.user?.full_name) {
-            const nameInput = document.getElementById("prof-name");
-            if (nameInput && !nameInput.value.trim()) {
-              nameInput.value = data.user.full_name;
-            }
-          }
-          switchPublicPage("page-profil-eleve");
+        if (data && data.verified) {
+          showStudentProfileStep(cleanEmail, data.user?.full_name || "");
         }
       } catch (_) {}
-    }, 3000);
+    };
+
+    checkStatus();
+    verifyPollTimer = setInterval(checkStatus, 2000);
   }
+
 
   window.onGoogleCredentialReceived = async function (response) {
     const credential = response && response.credential;
@@ -5676,8 +5655,10 @@ document.addEventListener("DOMContentLoaded", () => {
   safeRun(initDashboardEvents, "initDashboardEvents");
   safeRun(initContactForm, "initContactForm");
 
-  if (state.currentUser) {
-    safeRun(() => enterStudentDashboard(state.currentUser), "enterStudentDashboard");
-  }
+    safeRun(() => {
+    syncNavbarAuthUI();
+    showPublicShell("page-home");
+  }, "initPublicHome");
+
 });
 })();

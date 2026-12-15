@@ -11,14 +11,14 @@ import urllib.request
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from pathlib import Path
-from urllib.parse import quote
+from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from backend.ai_service import (
     evaluate_placement_test,
@@ -97,7 +97,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
-            is_verified INTEGER DEFAULT 0,
+            is_verified INTEGER DEFAULT 1,
             verification_token TEXT,
             token_expires_at TEXT,
             reset_code TEXT,
@@ -165,6 +165,40 @@ def init_db():
 init_db()
 
 
+def is_real_email_domain(email: str) -> bool:
+    """Vérifie le format de l'e-mail puis l'existence du domaine (MX ou A/AAAA)."""
+    if not re.match(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", email):
+        return False
+    domain = email.split("@", 1)[1].strip().lower()
+    if not domain or domain.endswith(".local") or domain.endswith(".test") or domain.endswith(".invalid"):
+        return False
+
+    try:
+        import dns.resolver  # type: ignore
+
+        try:
+            mx_records = dns.resolver.resolve(domain, "MX", lifetime=3.0)
+            if len(mx_records) > 0:
+                return True
+        except Exception:
+            pass
+
+        for record_type in ("A", "AAAA"):
+            try:
+                records = dns.resolver.resolve(domain, record_type, lifetime=3.0)
+                if len(records) > 0:
+                    return True
+            except Exception:
+                continue
+        return False
+    except ImportError:
+        try:
+            socket.getaddrinfo(domain, None)
+            return True
+        except socket.gaierror:
+            return False
+
+
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
     dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000)
@@ -194,28 +228,6 @@ def format_user(row):
         "test_completed": row["placement_test_done"],
         "placement_level": row["placement_level"],
     }
-
-
-def send_verification_email(to_email: str, token: str, base_url: str) -> bool:
-    verify_link = f"{base_url}/api/auth/verify?token={token}"
-    smtp_user = os.getenv("SMTP_EMAIL")
-    smtp_pass = os.getenv("SMTP_APP_PASSWORD")
-
-    if not smtp_user or not smtp_pass:
-        print(f"\n[SMTP NON CONFIGURÉ DANS .env] Lien de vérification pour {to_email} :\n{verify_link}\n")
-        return False
-
-    msg = EmailMessage()
-    msg["Subject"] = "Funglish - Vérifie ton adresse Gmail"
-    msg["From"] = smtp_user
-    msg["To"] = to_email
-    msg.set_content(
-        f"Bonjour !\n\nClique sur ce lien unique pour confirmer ton adresse Gmail sur Funglish :\n{verify_link}\n\nCe lien est valable 24 heures."
-    )
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(smtp_user, smtp_pass)
-        server.send_message(msg)
-    return True
 
 
 def send_reset_code_email(to_email: str, code: str) -> bool:
@@ -279,10 +291,6 @@ class RegisterRequest(BaseModel):
     confirm_password: str
 
 
-class ResendRequest(BaseModel):
-    email: str
-
-
 class GoogleAuthRequest(BaseModel):
     credential: str
 
@@ -292,6 +300,19 @@ class ProfileRequest(BaseModel):
     full_name: str
     gender: str
     age: int
+
+    @field_validator("age", mode="before")
+    @classmethod
+    def parse_typed_age(cls, value: Any) -> int:
+        if isinstance(value, bool):
+            raise ValueError("invalid_age")
+        if isinstance(value, int):
+            return value
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if cleaned.isdigit():
+                return int(cleaned)
+        raise ValueError("invalid_age")
 
 
 class PlacementTestRequest(BaseModel):
@@ -359,10 +380,10 @@ class LevelTestRequest(BaseModel):
 
 
 @app.post("/api/auth/register")
-def register(payload: RegisterRequest, request: Request):
+def register(payload: RegisterRequest):
     email = payload.email.strip().lower()
-    if not re.match(r"^[a-zA-Z0-9._%+-]+@gmail\.com$", email):
-        raise HTTPException(status_code=400, detail="invalid_gmail")
+    if not is_real_email_domain(email):
+        raise HTTPException(status_code=400, detail="invalid_email")
     if len(payload.password) < 6:
         raise HTTPException(status_code=400, detail="weak_password")
     if payload.password != payload.confirm_password:
@@ -370,91 +391,29 @@ def register(payload: RegisterRequest, request: Request):
 
     conn = get_db()
     existing = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-    if existing and existing["is_verified"] == 1:
-        conn.close()
-        raise HTTPException(status_code=400, detail="email_already_verified")
-
-    token = secrets.token_urlsafe(32)
-    expires = (datetime.utcnow() + timedelta(hours=24)).isoformat()
-    pwd_hash = hash_password(payload.password)
-
     if existing:
-        conn.execute(
-            "UPDATE users SET password_hash=?, verification_token=?, token_expires_at=? WHERE email=?",
-            (pwd_hash, token, expires, email),
-        )
-    else:
-        conn.execute(
-            """
-            INSERT INTO users (email, password_hash, is_verified, verification_token, token_expires_at, created_at)
-            VALUES (?, ?, 0, ?, ?, ?)
-            """,
-            (email, pwd_hash, token, expires, datetime.utcnow().isoformat()),
-        )
-    conn.commit()
-    conn.close()
-
-    base_url = get_public_base_url(request)
-    try:
-        sent = send_verification_email(email, token, base_url)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"smtp_error: {str(e)}")
-
-    return {
-        "status": "verification_sent",
-        "email": email,
-        "smtp_sent": sent,
-        "dev_verify_url": None if sent else f"{base_url}/api/auth/verify?token={token}",
-    }
-
-
-@app.post("/api/auth/resend")
-def resend_verification(payload: ResendRequest, request: Request):
-    email = payload.email.strip().lower()
-    conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-    if not user:
         conn.close()
-        raise HTTPException(status_code=404, detail="user_not_found")
+        raise HTTPException(status_code=400, detail="email_already_exists")
 
-    token = secrets.token_urlsafe(32)
-    expires = (datetime.utcnow() + timedelta(hours=24)).isoformat()
+    pwd_hash = hash_password(payload.password)
     conn.execute(
-        "UPDATE users SET verification_token=?, token_expires_at=? WHERE email=?",
-        (token, expires, email),
+        """
+        INSERT INTO users (email, password_hash, is_verified, created_at)
+        VALUES (?, ?, 1, ?)
+        """,
+        (email, pwd_hash, datetime.utcnow().isoformat()),
     )
     conn.commit()
+    created = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     conn.close()
 
-    base_url = get_public_base_url(request)
-    sent = send_verification_email(email, token, base_url)
+    needs_profile = not bool(created["full_name"] and created["gender"] and created["age"])
     return {
-        "status": "resent",
-        "smtp_sent": sent,
-        "dev_verify_url": None if sent else f"{base_url}/api/auth/verify?token={token}",
+        "status": "registered",
+        "email": email,
+        "needs_profile": needs_profile,
+        "user": format_user(created),
     }
-
-
-@app.get("/api/auth/verify")
-def verify_email(token: str, request: Request):
-    conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE verification_token = ?", (token,)).fetchone()
-    if not user:
-        conn.close()
-        return HTMLResponse("<h2>Lien invalide ou déjà utilisé. Retourne sur Funglish pour continuer !</h2>", status_code=400)
-
-    if datetime.utcnow() > datetime.fromisoformat(user["token_expires_at"]):
-        conn.close()
-        return HTMLResponse("<h2>Ce lien de vérification a expiré.</h2>", status_code=400)
-
-    conn.execute("UPDATE users SET is_verified = 1, verification_token = NULL WHERE id = ?", (user["id"],))
-    conn.commit()
-    email = user["email"]
-    conn.close()
-
-    base_url = get_public_base_url(request)
-    target = f"{base_url}/index.html?verified_email={quote(email)}"
-    return RedirectResponse(url=target, status_code=302)
 
 
 @app.get("/api/auth/status")
@@ -464,7 +423,7 @@ def check_status(email: str):
     conn.close()
     if not user:
         return {"verified": False}
-    return {"verified": bool(user["is_verified"]), "user": format_user(user)}
+    return {"verified": True, "user": format_user(user)}
 
 
 @app.post("/api/auth/google")
@@ -504,18 +463,18 @@ def google_auth(payload: GoogleAuthRequest):
 
 @app.post("/api/auth/profile")
 def save_profile(payload: ProfileRequest):
-    if not payload.full_name.strip() or payload.gender not in ("girl", "boy") or payload.age < 4:
+    if not payload.full_name.strip() or payload.gender not in ("girl", "boy") or not (4 <= payload.age <= 120):
         raise HTTPException(status_code=400, detail="missing_fields")
 
     email = payload.email.strip().lower()
     conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     if not user:
         conn.close()
-        raise HTTPException(status_code=403, detail="unverified_user")
+        raise HTTPException(status_code=404, detail="user_not_found")
 
     conn.execute(
-        "UPDATE users SET full_name = ?, gender = ?, age = ? WHERE email = ?",
+        "UPDATE users SET full_name = ?, gender = ?, age = ?, is_verified = 1 WHERE email = ?",
         (payload.full_name.strip(), payload.gender, payload.age, email),
     )
     conn.commit()
@@ -528,10 +487,10 @@ def save_profile(payload: ProfileRequest):
 def save_placement_test(payload: PlacementTestRequest):
     email = payload.email.strip().lower()
     conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     if not user:
         conn.close()
-        raise HTTPException(status_code=403, detail="unverified_user")
+        raise HTTPException(status_code=404, detail="user_not_found")
 
     question_ids = {str(question_id) for question_id in range(1, 13)}
     if not question_ids.issubset(payload.answers):
@@ -669,8 +628,6 @@ def login(payload: LoginRequest):
         raise HTTPException(status_code=404, detail="account_not_found")
     if not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="wrong_password")
-    if user["is_verified"] != 1:
-        raise HTTPException(status_code=403, detail="email_not_verified")
 
     return {"status": "logged_in", "user": format_user(user)}
 
@@ -788,7 +745,7 @@ def get_activity(email: str, year: int, month: int, today: str | None = None):
     except ValueError:
         raise HTTPException(status_code=400, detail="invalid_month")
     conn = get_db()
-    user = conn.execute("SELECT email FROM users WHERE email = ? AND is_verified = 1", (normalized_email,)).fetchone()
+    user = conn.execute("SELECT email FROM users WHERE email = ?", (normalized_email,)).fetchone()
     if not user:
         conn.close()
         raise HTTPException(status_code=404, detail="user_not_found")
@@ -827,7 +784,7 @@ def record_activity(payload: ActivityRequest):
     if activity_date > datetime.now().date():
         raise HTTPException(status_code=400, detail="activity_date_in_future")
     conn = get_db()
-    user = conn.execute("SELECT email FROM users WHERE email = ? AND is_verified = 1", (email,)).fetchone()
+    user = conn.execute("SELECT email FROM users WHERE email = ?", (email,)).fetchone()
     if not user:
         conn.close()
         raise HTTPException(status_code=404, detail="user_not_found")

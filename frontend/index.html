@@ -279,24 +279,6 @@
           <button type="button" id="link-to-login" class="fg-inline-link" data-i18n="login_link">Connectez-vous</button>
         </p>
       </div>
-
-      <div id="reg-verify-view" class="fg-verify-box hidden">
-        <div class="fg-mail-badge">📩</div>
-        <h2 data-i18n="verify_title">Vérifie ton adresse e-mail !</h2>
-        <p id="verify-message-text" class="fg-verify-desc"></p>
-
-        <div id="verify-info-banner" class="fg-ok-banner hidden"></div>
-        <div id="dev-verify-box" class="fg-dev-link-box hidden"></div>
-
-        <div class="fg-verify-actions">
-          <button type="button" id="btn-resend-email" class="fg-cta-btn fg-full-btn" data-i18n="verify_resend">
-            Renvoyer l'e-mail
-          </button>
-          <button type="button" id="btn-change-email" class="fg-btn-outline fg-full-btn" data-i18n="verify_change">
-            Modifier mon adresse e-mail
-          </button>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -333,7 +315,7 @@
 
         <div class="fg-field-group">
           <label for="prof-age" data-i18n="prof_age_label">Âge *</label>
-          <select id="prof-age" required></select>
+          <input type="number" id="prof-age" min="4" max="120" required />
         </div>
 
         <span id="err-prof-form" class="fg-err-txt"></span>
@@ -641,4 +623,3 @@
   <script src="app.js?v=20261214-2"></script>
 </body>
 </html>
-```[cite: 3, 4]
