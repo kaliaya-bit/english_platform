@@ -5207,6 +5207,7 @@ function initLoginFlow() {
       stepCode?.classList.add("hidden");
       if (fb) {
         fb.textContent = "";
+        fb.classList.remove("is-success");
         fb.classList.add("hidden");
       }
       const fpEmail = document.getElementById("fp-email");
@@ -5227,6 +5228,7 @@ function initLoginFlow() {
     if (!email) {
       if (fb) {
         fb.textContent = d.log_err_not_found;
+        fb.classList.remove("is-success");
         fb.classList.remove("hidden");
       }
       return;
@@ -5247,11 +5249,13 @@ function initLoginFlow() {
         fb.textContent = data.dev_reset_code
           ? d.fp_code_dev(data.dev_reset_code)
           : d.fp_code_sent;
+        fb.classList.add("is-success");
         fb.classList.remove("hidden");
       }
     } catch (err) {
       if (fb) {
         fb.textContent = err.message;
+        fb.classList.remove("is-success");
         fb.classList.remove("hidden");
       }
     }
@@ -5274,16 +5278,19 @@ function initLoginFlow() {
       if (!res.ok) throw new Error(translateAuthError(data.detail, d.fp_code_invalid));
       if (fb) {
         fb.textContent = d.fp_reset_ok;
+        fb.classList.add("is-success");
         fb.classList.remove("hidden");
       }
     } catch (err) {
       if (fb) {
         fb.textContent = err.message;
+        fb.classList.remove("is-success");
         fb.classList.remove("hidden");
       }
     }
   });
 }
+
 
 
 function openProfileModal() {
