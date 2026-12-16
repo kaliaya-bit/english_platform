@@ -21,9 +21,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
 from backend.ai_service import (
-    evaluate_placement_test,
     evaluate_text_answer,
     generate_vocabulary_illustration,
+    generate_funglish_music_sequence,
     generate_lesson_pack,
     generate_level_assessment,
     synthesize_cartoon_voice,
@@ -505,16 +505,14 @@ def save_placement_test(payload: PlacementTestRequest):
         return {"status": "already_completed", **saved_result, "user": format_user(user)}
 
     answer_key = {
-        "1": "cat",
-        "2": "dog",
-        "3": "lion",
-        "4": "elephant",
-        "5": "bird",
-        "6": "done",
-        "7": "duck",
-        "8": "monkey",
-        "10": "tiger",
-        "11": "dolphins can swim in the sea",
+        "1": "good morning",
+        "2": "seven",
+        "5": "me brosser les dents",
+        "6": "jacket",
+        "8": "half past seven",
+        "9": "by plane",
+        "11": "travelled",
+        "12": "eats",
     }
 
     def normalized_words(value: str) -> list[str]:
@@ -525,48 +523,62 @@ def save_placement_test(payload: PlacementTestRequest):
         if " ".join(normalized_words(payload.answers.get(question_id, ""))) == expected:
             correct_ids.add(question_id)
 
-    spoken_9 = set(normalized_words(payload.answers.get("9", "")))
-    if {"i", "like", "rabbit"}.issubset(spoken_9):
-        correct_ids.add("9")
-    spoken_12 = set(normalized_words(payload.answers.get("12", "")))
-    if {"my", "animal", "panda"}.issubset(spoken_12) and ({"favorite", "favourite"} & spoken_12):
-        correct_ids.add("12")
+    expected_match_pairs = {
+        "ar": {"Schoolbag": "حقيبة مدرسية", "Pencil": "قلم رصاص", "Book": "كتاب"},
+        "en": {"Schoolbag": "Bag for school", "Pencil": "A writing tool", "Book": "Pages to read"},
+    }.get(payload.language, {"Schoolbag": "Cartable", "Pencil": "Crayon", "Book": "Livre"})
+    try:
+        selected_match_pairs = json.loads(payload.answers.get("3", "{}"))
+    except (TypeError, json.JSONDecodeError):
+        selected_match_pairs = {}
+    if selected_match_pairs == expected_match_pairs:
+        correct_ids.add("3")
+
+    # Accepte les deux orthographes usuelles de « travelled/traveled ».
+    if "traveled" in normalized_words(payload.answers.get("11", "")):
+        correct_ids.add("11")
+
+    spoken_4 = set(normalized_words(payload.answers.get("4", "")))
+    if {"this", "sister"}.issubset(spoken_4):
+        correct_ids.add("4")
+    spoken_7 = set(normalized_words(payload.answers.get("7", "")))
+    if {"library", "next", "school"}.issubset(spoken_7):
+        correct_ids.add("7")
+    spoken_10 = set(normalized_words(payload.answers.get("10", "")))
+    if {"recycle", "plastic", "nature"}.issubset(spoken_10):
+        correct_ids.add("10")
 
     score = len(correct_ids)
-    level_number = 1 if score <= 4 else 2 if score <= 8 else 3
-    level_name = {1: "Beginner", 2: "Intermediate", 3: "Avancé"}[level_number]
+    # Les paliers progressent par blocs de compétences : chaque niveau supérieur
+    # suppose une base solide dans le précédent.
+    beginner_score = sum(question_id in correct_ids for question_id in ("1", "2", "3", "4"))
+    intermediate_score = sum(question_id in correct_ids for question_id in ("5", "6", "7", "8"))
+    advanced_score = sum(question_id in correct_ids for question_id in ("9", "10", "11", "12"))
     skill_questions = {
-        "Vocabulary": ["1", "2", "4", "5", "6", "8"],
-        "Listening": ["3", "5"],
-        "Speaking": ["9", "12"],
-        "Writing": ["7", "10"],
-        "Reading": ["11"],
-        "Grammar": ["10", "11"],
+        "Vocabulary": ["1", "3", "5", "12"],
+        "Listening": ["2", "6", "10"],
+        "Speaking": ["4", "7", "10"],
+        "Writing": ["8", "11"],
+        "Reading": ["9"],
+        "Grammar": ["11", "12"],
     }
     skill_scores = {
         skill: round(100 * sum(question_id in correct_ids for question_id in question_ids) / len(question_ids))
         for skill, question_ids in skill_questions.items()
     }
+    beginner_ready = beginner_score >= 3 and {"2", "4"}.issubset(correct_ids)
+    intermediate_ready = intermediate_score >= 3 and "8" in correct_ids
+    advanced_ready = (
+        advanced_score >= 3
+        and {"9", "10", "11"}.issubset(correct_ids)
+        and all(value >= 50 for value in skill_scores.values())
+    )
+    level_number = 1 if not beginner_ready else 2 if not intermediate_ready else 3 if advanced_ready else 2
     unlocked_skills = ["Vocabulary", "Listening", "Speaking"]
     if level_number >= 2:
         unlocked_skills.append("Writing")
     if level_number >= 3:
         unlocked_skills.extend(["Reading", "Grammar"])
-    correction_prompts = {
-        "7": ("Écris le nom anglais du canard.", "La bonne réponse est « duck »."),
-        "9": ("Dis la phrase demandée à voix haute.", "La phrase est « I like the rabbit ». Réécoute-la et répète-la tranquillement."),
-        "10": ("Complète la phrase sur l'animal orange et noir.", "Le mot attendu est « tiger »."),
-        "12": ("Lis la phrase sur ton animal préféré.", "Tu peux dire « My favorite animal is the panda »."),
-    }
-    corrections = [
-        {
-            "question": correction_prompts[question_id][0],
-            "studentAnswer": payload.answers.get(question_id, ""),
-            "correction": correction_prompts[question_id][1],
-        }
-        for question_id in correction_prompts
-        if question_id not in correct_ids
-    ]
     student_name = user["full_name"] or ("Explorateur" if payload.language == "fr" else "Learner")
     encouragement = (
         f"أحسنت يا {student_name}! واصل التعلّم خطوة بخطوة."
@@ -582,27 +594,9 @@ def save_placement_test(payload: PlacementTestRequest):
         "levelNumber": level_number,
         "unlockedSkills": unlocked_skills,
         "skillScores": skill_scores,
-        "corrections": corrections,
         "encouragement": encouragement,
     }
-    ai_result = evaluate_placement_test(
-        student_name=user["full_name"] or "Explorateur",
-        answers=payload.answers,
-        raw_scores=skill_scores,
-        score=score,
-    )
-    if isinstance(ai_result, dict):
-        if isinstance(ai_result.get("corrections"), list):
-            result["corrections"] = ai_result["corrections"][:6]
-        if isinstance(ai_result.get("encouragement"), str):
-            result["encouragement"] = ai_result["encouragement"]
-
-    stored_result = {key: value for key, value in result.items() if key != "corrections"}
-    stored_result["corrections"] = [
-        {key: item[key] for key in ("question", "correction") if key in item}
-        for item in result["corrections"]
-        if isinstance(item, dict)
-    ]
+    stored_result = dict(result)
 
     conn.execute(
         "UPDATE users SET placement_test_done = 1, placement_level = ?, placement_result_json = ? WHERE email = ?",
@@ -847,6 +841,15 @@ async def evaluate_speech_endpoint(
 def tts_endpoint(text: str, character_id: str = "girl_pigtails", lang: str = "en", slow: bool = False):
     audio_bytes = synthesize_cartoon_voice(text=text, character_id=character_id, lang=lang, slow=slow)
     return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
+@app.get("/api/ai/music")
+def ai_music_sequence_endpoint():
+    try:
+        return generate_funglish_music_sequence()
+    except Exception as exc:
+        print(f"[MUSIC GENERATION ERROR] {type(exc).__name__}: {exc}")
+        raise HTTPException(status_code=503, detail="music_generation_unavailable") from exc
 
 
 @app.get("/api/ai/vocabulary-image")
