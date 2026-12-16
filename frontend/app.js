@@ -33,6 +33,11 @@
     ch3: `<img src="assets/ch3_banner.png" alt="Family & Animals" style="width:100%;height:100%;object-fit:cover;display:block;" />`
   };
 
+  const CHAPTER_BANNER_IMAGES = {
+    "2-1": "assets/chapter_4_banner.png", "2-2": "assets/chapter_5_banner.png", "2-3": "assets/chapter_6_banner.png",
+    "3-1": "assets/chapter_7_banner.png", "3-2": "assets/chapter_8_banner.png", "3-3": "assets/chapter_9_banner.png"
+  };
+
   const CHAPTER_BACKGROUNDS_BY_LEVEL = {1: ['assets/lvl1_ch1.jpg', 'assets/lvl1_ch2.jpg', 'assets/lvl1_ch3.jpg'], 2: ['assets/lvl2_ch1.jpg', 'assets/lvl2_ch2.jpg', 'assets/lvl2_ch3.jpg'], 3: ['assets/lvl3_ch1.jpg', 'assets/lvl3_ch2.jpg', 'assets/lvl3_ch3.jpg']};
 
   const PALACE_CHALLENGES_BY_LEVEL = {
@@ -101,7 +106,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "1.2",
@@ -115,7 +120,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "1.3",
@@ -129,7 +134,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -151,7 +156,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "2.2",
@@ -165,7 +170,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "2.3",
@@ -179,7 +184,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -201,7 +206,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "3.2",
@@ -215,7 +220,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "3.3",
@@ -229,7 +234,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       }
@@ -253,7 +258,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "4.2",
@@ -267,7 +272,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "4.3",
@@ -281,7 +286,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -303,7 +308,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "5.2",
@@ -317,7 +322,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "5.3",
@@ -331,7 +336,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -353,7 +358,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "6.2",
@@ -367,7 +372,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "6.3",
@@ -381,7 +386,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       }
@@ -405,7 +410,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "7.2",
@@ -419,7 +424,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "7.3",
@@ -433,7 +438,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -455,7 +460,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "8.2",
@@ -469,7 +474,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "8.3",
@@ -483,7 +488,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       },
@@ -505,7 +510,7 @@
             activePos: "bottom: 18px; right: 16px;",
             lockedPos: "bottom: 18px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "bottom: 34px; right: 215px;"
+            avatarPos: "left: 72%; top: 72%;"
           },
           {
             id: "9.2",
@@ -519,7 +524,7 @@
             activePos: "bottom: 175px; left: 16px;",
             lockedPos: "bottom: 175px; left: 16px;",
             pointClass: "point-left",
-            avatarPos: "bottom: 195px; left: 205px;"
+            avatarPos: "left: 28%; top: 78%;"
           },
           {
             id: "9.3",
@@ -533,7 +538,7 @@
             activePos: "top: 48px; right: 16px;",
             lockedPos: "top: 48px; right: 16px;",
             pointClass: "point-right",
-            avatarPos: "top: 112px; right: 215px;"
+            avatarPos: "left: 67%; top: 44%;"
           }
         ]
       }
@@ -2647,14 +2652,43 @@
       ui_ready_hint: "Ready to learn? Click to begin!"
     }
   };
+  function getStoredUser() {
+    try { return JSON.parse(localStorage.getItem("funglish_user") || "null"); } catch { return null; }
+  }
+
+  function accountStorageKey(base, user = getStoredUser()) {
+    const email = String(user?.email || "").trim().toLowerCase();
+    return `${base}_${encodeURIComponent(email || "guest")}`;
+  }
+
+  function getAccountArray(base, fallback, user = getStoredUser()) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(accountStorageKey(base, user)) || "null");
+      return Array.isArray(saved) ? saved : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   function getInitialUnlockedLessons() {
-    const saved = JSON.parse(localStorage.getItem("funglish_unlocked") || '["1.1","4.1","7.1"]');
+    const saved = getAccountArray("funglish_unlocked", ["1.1", "4.1", "7.1"]);
     return new Set([...saved, "1.1", "4.1", "7.1"]);
+  }
+
+  function getInitialCompletedLessons() {
+    return new Set(getAccountArray("funglish_completed", []));
+  }
+
+  function getInitialActiveLevel() {
+    const user = getStoredUser();
+    const accountLevel = Number(localStorage.getItem(accountStorageKey("funglish_active_level", user)));
+    const placementLevel = Number(user?.placement_level || user?.levelNumber);
+    return [accountLevel, placementLevel].find((value) => value >= 1 && value <= 3) || 1;
   }
 
   const state = {
     lang: localStorage.getItem("funglish_lang") || "fr",
-    currentUser: JSON.parse(localStorage.getItem("funglish_user") || "null"),
+    currentUser: getStoredUser(),
     pendingEmail: "",
     resetEmail: "",
     selectedProfileGender: "",
@@ -2668,11 +2702,11 @@
     stars: 0,
     rewards: 0,
     avatar: AVATARS[0],
-    activeLevelNum: Number(localStorage.getItem("funglish_level") || "1"),
+    activeLevelNum: getInitialActiveLevel(),
     activeChapterNum: 1,
     activeLesson: CURRICULUM_BY_LEVEL[1][0].lessons[0],
     unlockedLessons: getInitialUnlockedLessons(),
-    completedLessons: new Set(JSON.parse(localStorage.getItem("funglish_completed") || "[]")),
+    completedLessons: getInitialCompletedLessons(),
     lessonQueue: [],
     queueCursor: 0,
     remediationMode: false,
@@ -2683,6 +2717,13 @@
     mediaRecorder: null,
     audioChunks: [],
     currentAudio: null,
+    pendingAvatarWalk: null,
+    funAudioContext: null,
+    funMusicTimer: null,
+    funMusicStep: 0,
+    funMusicNotes: null,
+    funMusicBpm: 124,
+    funMusicRequest: null,
     audioEnabled: localStorage.getItem("funglish_audio_enabled") !== "false"
   };
 
@@ -2707,10 +2748,34 @@
     }
     const word = String(item.en || "Vocabulary");
     const safeWord = word.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-    const imageUrl = `${API_BASE}/api/ai/vocabulary-image?word=${encodeURIComponent(word)}`;
-    const lessonFallback = state.activeLesson?.houseImg || "";
-    const safeFallback = lessonFallback.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-    return `<span class="vocab-generated-frame" style="width:${size}px;height:${size}px;" data-fallback="Image indisponible"><img src="${imageUrl}" alt="${safeWord}" class="ai-vocab-image" data-lesson-fallback="${safeFallback}" loading="lazy" onerror="if(this.dataset.lessonFallback){this.onerror=null;this.src=this.dataset.lessonFallback;this.alt='Illustration de la leçon';}else{this.parentElement.classList.add('image-error');this.remove();}" /></span>`;
+    const suppliedEmoji = typeof item.emoji === "string" && /\p{Extended_Pictographic}/u.test(item.emoji) ? item.emoji : "";
+    const alphabetGroup = ["A-G", "H-N", "O-T", "U-Z"].includes(item.emoji);
+    const numberGroup = ["1-3", "4-6", "7-8", "9-10"].includes(item.emoji);
+    const vocabularySymbol = [
+      [/schoolbag|backpack|cartable/, "🎒"], [/pencil|crayon/, "✏️"], [/pen|stylo/, "🖊️"],
+      [/ruler|règle/, "📏"], [/eraser|rubber|gomme/, "🧽"], [/book|livre|textbook/, "📘"],
+      [/desk|table|bureau/, "🪑"], [/chair|chaise/, "🪑"], [/clock|time|heure/, "🕒"],
+      [/hello|greet|bonjour|goodbye/, "👋"], [/apple|pomme/, "🍎"], [/banana|banane/, "🍌"],
+      [/cat|chat/, "🐱"], [/dog|chien/, "🐶"], [/bird|oiseau/, "🐦"], [/sun|soleil/, "☀️"],
+      [/red|rouge/, "🔴"], [/blue|bleu/, "🔵"], [/green|vert/, "🟢"], [/number|digit|nombre/, "🔢"],
+      [/alphabet|letter|lettre/, "🔤"]
+    ].find(([pattern]) => pattern.test(word.toLocaleLowerCase()))?.[1] || "🔎";
+    const fallbackSymbol = alphabetGroup ? "🔤" : numberGroup ? "🔢" : suppliedEmoji || vocabularySymbol;
+    const safeFallbackSymbol = fallbackSymbol.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    if (alphabetGroup || numberGroup) {
+      return `<span class="vocab-symbol-badge" style="display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:${size}px;height:${size}px;border:1px solid #dbe5f0;border-radius:12px;background:#f8fbff;font-size:${Math.round(size * 0.55)}px;" aria-label="${alphabetGroup ? "Alphabet" : "Numbers"}">${fallbackSymbol}</span>`;
+    }
+    const imageSrc = typeof item.img === "string" ? item.img.trim() : "";
+    if (imageSrc) {
+      const safeImageSrc = imageSrc.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      return `<span class="vocab-generated-frame" style="width:${size}px;height:${size}px;" data-fallback="${safeFallbackSymbol}"><img src="${safeImageSrc}" alt="${safeWord}" class="ai-vocab-image" loading="lazy" onerror="this.parentElement.classList.add('image-error');this.remove();" /></span>`;
+    }
+    if (suppliedEmoji) {
+      return `<span class="vocab-row-emoji" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.56)}px;" role="img" aria-label="${safeWord}">${safeFallbackSymbol}</span>`;
+    }
+    // Avoid repeated, unrelated generated classroom pictures. A clear symbol is
+    // more useful than an image that does not match the vocabulary word.
+    return `<span class="vocab-row-emoji" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.56)}px;" role="img" aria-label="${safeWord}">${safeFallbackSymbol}</span>`;
   }
 
   function setNextButtonState(enabled, customLabel) {
@@ -2739,22 +2804,26 @@
   }
 
   function persistLessonProgress() {
-    localStorage.setItem("funglish_unlocked", JSON.stringify([...state.unlockedLessons]));
-    localStorage.setItem("funglish_completed", JSON.stringify([...state.completedLessons]));
-    localStorage.setItem("funglish_level", String(state.activeLevelNum));
+    const user = state.currentUser;
+    localStorage.setItem(accountStorageKey("funglish_unlocked", user), JSON.stringify([...state.unlockedLessons]));
+    localStorage.setItem(accountStorageKey("funglish_completed", user), JSON.stringify([...state.completedLessons]));
+    localStorage.setItem(accountStorageKey("funglish_active_level", user), String(state.activeLevelNum));
   }
 
   function speak(text, slow = false) {
     if (!text || !state.audioEnabled) return;
+    stopFunMusic();
     if (state.currentAudio) {
       state.currentAudio.pause();
       state.currentAudio = null;
     }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     const charId = state.avatar && state.avatar.id === "boy_smile" ? "boy_smile" : "girl_pigtails";
     const ttsUrl = `${API_BASE}/api/ai/tts?text=${encodeURIComponent(text)}&character_id=${encodeURIComponent(charId)}&lang=en&slow=${slow}`;
     const audio = new Audio(ttsUrl);
     state.currentAudio = audio;
     audio.play().catch(() => {
+      if (state.currentAudio === audio) state.currentAudio = null;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -2764,6 +2833,122 @@
         window.speechSynthesis.speak(utter);
       }
     });
+    audio.addEventListener("ended", () => {
+      if (state.currentAudio === audio) state.currentAudio = null;
+      startFunMusic();
+    }, { once: true });
+  }
+
+  function getFunAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass || !state.audioEnabled) return null;
+    if (!state.funAudioContext || state.funAudioContext.state === "closed") state.funAudioContext = new AudioContextClass();
+    if (state.funAudioContext.state === "suspended") state.funAudioContext.resume().catch(() => {});
+    return state.funAudioContext;
+  }
+
+  function playUiSound(kind = "click") {
+    const context = getFunAudioContext();
+    if (!context) return;
+    const notes = kind === "leaf" ? [659, 784, 988] : kind === "unlock" ? [523, 659, 784, 1047] : [740];
+    const startAt = context.currentTime;
+    notes.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startAt + index * 0.085);
+      gain.gain.exponentialRampToValueAtTime(kind === "click" ? 0.035 : 0.11, startAt + index * 0.085 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + index * 0.085 + 0.20);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(startAt + index * 0.085);
+      oscillator.stop(startAt + index * 0.085 + 0.21);
+    });
+  }
+
+  function startFunMusic() {
+    if (!state.audioEnabled || state.funMusicTimer || state.mediaRecorder?.state === "recording") return;
+    const context = getFunAudioContext();
+    if (!context) return;
+    const fallbackNotes = [72, 76, 79, 84, 81, 79, 76, 74, 77, 81, 84, 79, 76, 72, 74, 79, 72, 76, 81, 84, 83, 79, 76, 72, 74, 77, 81, 86, 84, 79, 76, 72];
+    if (!state.funMusicNotes) {
+      state.funMusicNotes = fallbackNotes;
+      if (!state.funMusicRequest) {
+        state.funMusicRequest = fetch(`${API_BASE}/api/ai/music`)
+          .then((response) => response.ok ? response.json() : null)
+          .then((sequence) => {
+            if (Array.isArray(sequence?.notes) && sequence.notes.length === 32) {
+              state.funMusicNotes = sequence.notes.map((note) => Math.max(60, Math.min(84, Number(note) || 72)));
+              state.funMusicBpm = Math.max(110, Math.min(138, Number(sequence.bpm) || 124));
+            }
+          })
+          .catch(() => {})
+          .finally(() => { state.funMusicRequest = null; });
+      }
+    }
+    const midiToHz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
+    state.funMusicTimer = window.setInterval(() => {
+      if (!state.audioEnabled || state.mediaRecorder?.state === "recording" || state.currentAudio) return;
+      const when = context.currentTime;
+      const step = state.funMusicStep++ % state.funMusicNotes.length;
+      const midi = state.funMusicNotes[step];
+      const frequency = midiToHz(midi);
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(0.16, when + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.24);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(when);
+      oscillator.stop(when + 0.25);
+
+      if (step % 2 === 0) {
+        const bass = context.createOscillator();
+        const bassGain = context.createGain();
+        bass.type = "sine";
+        bass.frequency.value = frequency / 2;
+        bassGain.gain.setValueAtTime(0.11, when);
+        bassGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.30);
+        bass.connect(bassGain).connect(context.destination);
+        bass.start(when);
+        bass.stop(when + 0.31);
+      }
+
+      if (step % 4 === 0) {
+        const kick = context.createOscillator();
+        const kickGain = context.createGain();
+        kick.type = "sine";
+        kick.frequency.setValueAtTime(145, when);
+        kick.frequency.exponentialRampToValueAtTime(48, when + 0.12);
+        kickGain.gain.setValueAtTime(0.14, when);
+        kickGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.14);
+        kick.connect(kickGain).connect(context.destination);
+        kick.start(when);
+        kick.stop(when + 0.15);
+      } else if (step % 4 === 2) {
+        const length = Math.floor(context.sampleRate * 0.09);
+        const noiseBuffer = context.createBuffer(1, length, context.sampleRate);
+        const noise = noiseBuffer.getChannelData(0);
+        for (let sample = 0; sample < length; sample++) noise[sample] = Math.random() * 2 - 1;
+        const snare = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const snareGain = context.createGain();
+        snare.buffer = noiseBuffer;
+        filter.type = "highpass";
+        filter.frequency.value = 1400;
+        snareGain.gain.setValueAtTime(0.065, when);
+        snareGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.085);
+        snare.connect(filter).connect(snareGain).connect(context.destination);
+        snare.start(when);
+      }
+    }, 60000 / state.funMusicBpm / 2);
+  }
+
+  function stopFunMusic() {
+    if (state.funMusicTimer) window.clearInterval(state.funMusicTimer);
+    state.funMusicTimer = null;
   }
 
   // Mot ou phrase anglais souligné : au clic sur le mot, affiche la traduction dans la langue choisie
@@ -2885,63 +3070,123 @@
     const existing = document.getElementById("palace-challenge-modal");
     if (existing) existing.remove();
 
-    const pTitle = state.lang === "ar" ? cfg.title_ar : cfg.title_fr;
-    const pQuestion = state.lang === "ar" ? cfg.question_ar : cfg.question_fr;
+    const chapter = (CURRICULUM_BY_LEVEL[levelNumber] || CURRICULUM_BY_LEVEL[1]).find((item) => item.number === chapterNumber);
+    const chapterPhrases = (chapter ? chapter.lessons : []).flatMap((lesson) => LESSON_CONTENT[lesson.id]?.speaking || []).slice(0, 3);
+    const phrases = chapterPhrases.length >= 3 ? chapterPhrases : cfg.options.slice(0, 3).map((item) => ({ en: item.en, fr: item.fr, ar: item.ar }));
+    const storageKey = `funglish_palace_${encodeURIComponent(state.currentUser?.email || state.studentName || "guest")}_${levelNumber}_${chapterNumber}`;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch {}
+    if (saved.completed) { showPalaceCompletedModal(chapterNumber); return; }
 
     const overlay = document.createElement("div");
     overlay.id = "palace-challenge-modal";
     overlay.className = "modal-overlay";
-
-    const modalCard = document.createElement("div");
-    modalCard.className = "modal-card palace-modal-card";
-    modalCard.innerHTML = `
-      <div class="modal-header">
-        <div>
-          <div class="palace-modal-tag">${dict().chap_prefix} ${chapterNumber}</div>
-          <h3>${cfg.badge} — ${pTitle}</h3>
-        </div>
-        <button type="button" class="close-btn" id="close-palace-challenge">✕</button>
-      </div>
-      <p class="palace-question">${pQuestion}</p>
-      <div id="palace-options-box" class="palace-options"></div>
-      <div id="palace-feedback-box" class="hidden" style="margin-top:10px;"></div>
-    `;
-
-    overlay.appendChild(modalCard);
+    const card = document.createElement("section");
+    card.className = "modal-card palace-modal-card";
+    card.style.cssText = "width:min(680px,calc(100vw - 28px));max-width:680px;max-height:92vh;overflow:auto;padding:24px;";
+    overlay.appendChild(card);
     document.body.appendChild(overlay);
+    let index = Math.min(2, Math.max(0, Number(saved.resumeIndex) || 0));
+    const awarded = Array.from({ length: 3 }, (_, i) => Boolean(saved.awarded?.[i]));
+    let recorder = null, stream = null, recognition = null, recognitionDone = Promise.resolve(), transcript = "", timerId = null, recordingStarted = 0, closing = false;
+    const saveChallenge = (completed = false, resumeIndex = index) => { try { localStorage.setItem(storageKey, JSON.stringify({ completed, resumeIndex, awarded })); } catch {} };
+    const stopVoicePlayback = () => {
+      if (state.currentAudio) { state.currentAudio.pause(); state.currentAudio.currentTime = 0; state.currentAudio = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+    const close = () => {
+      closing = true;
+      if (timerId) clearInterval(timerId);
+      if (recorder?.state === "recording") recorder.stop();
+      stream?.getTracks().forEach((track) => track.stop());
+      try { recognition?.stop(); } catch {}
+      stopVoicePlayback(); overlay.remove();
+    };
+    const continuePhrase = () => {
+      if (index < 2) { index++; saveChallenge(false, index); renderPhrase(); }
+      else { saveChallenge(true, 3); close(); }
+    };
+    const renderPhrase = () => {
+      const phrase = phrases[index];
+      const translation = state.lang === "ar" ? (phrase.ar || phrase.fr || "") : state.lang === "en" ? "" : (phrase.fr || "");
+      const labels = state.lang === "en"
+        ? { title: "Speaking challenge", instruction: "Listen, then record the sentence. Green words match; red words need practice.", listen: "Listen", record: "Start recording", next: index === 2 ? "Finish challenge" : "Next phrase →", count: `Phrase ${index + 1} of 3` }
+        : state.lang === "ar"
+          ? { title: "تحدي التعبير الشفهي", instruction: "استمع ثم سجّل العبارة. الكلمات الصحيحة بالأخضر والخاطئة بالأحمر.", listen: "استمع", record: "ابدأ التسجيل", next: index === 2 ? "إنهاء التحدي" : "العبارة التالية ←", count: `العبارة ${index + 1} من 3` }
+          : { title: "Défi d’expression orale", instruction: "Écoute la phrase puis enregistre-toi. Les mots justes sont en vert, les erreurs en rouge.", listen: "Écouter", record: "Commencer l’enregistrement", next: index === 2 ? "Terminer le défi" : "Phrase suivante →", count: `Phrase ${index + 1} sur 3` };
+      card.innerHTML = `<div class="modal-header"><div><div class="palace-modal-tag">${dict().chap_prefix} ${chapterNumber} • 👑</div><h3>${labels.title}</h3></div><button type="button" class="close-btn" id="palace-close">✕</button></div><div style="display:flex;justify-content:space-between;font-weight:800;margin:12px 0 6px;"><span>${labels.count}</span><span>${awarded.filter(Boolean).length} 🍃</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.round((index + 1) / 3 * 100)}%"></div></div><p style="text-align:center;font-weight:700;color:#475569;">${labels.instruction}</p><div style="display:grid;gap:6px;text-align:center;padding:20px 12px;background:#f1f7ff;border:1px solid #bfdbfe;border-radius:16px;margin:12px 0;"><strong dir="ltr" style="font-size:clamp(1.25rem,3vw,1.75rem);">${escapeMarkup(phrase.en || "")}</strong><span>${escapeMarkup(translation)}</span></div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"><button type="button" class="fg-btn-outline" id="palace-listen">🔊 ${labels.listen}</button><button type="button" class="fg-btn-primary" id="palace-record">🎙️ ${labels.record}</button></div><p id="palace-timer" style="text-align:center;color:#dc2626;font-weight:800;"></p><div id="palace-result" aria-live="polite" style="text-align:center;margin:10px 0;"></div><button type="button" class="fg-btn-primary" id="palace-next" disabled style="width:100%;margin-top:8px;">${labels.next}</button>`;
+      card.querySelector("#palace-close").addEventListener("click", close);
+      card.querySelector("#palace-listen").addEventListener("click", () => speak(phrase.en));
+      card.querySelector("#palace-record").addEventListener("click", () => toggleRecording(phrase));
+      card.querySelector("#palace-next").addEventListener("click", continuePhrase);
+    };
+    const toggleRecording = async (phrase) => {
+      stopVoicePlayback();
+      stopFunMusic();
+      if (recorder?.state === "recording") { recorder.stop(); return; }
+      const recordButton = card.querySelector("#palace-record"), timer = card.querySelector("#palace-timer"), resultBox = card.querySelector("#palace-result"), next = card.querySelector("#palace-next");
+      resultBox.replaceChildren(); next.disabled = true; transcript = "";
+      try {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("microphone_unavailable");
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        const chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+        recorder.onstop = async () => {
+          if (timerId) clearInterval(timerId);
+          stream?.getTracks().forEach((track) => track.stop()); stream = null;
+          if (closing) return;
+          recordButton.disabled = true; recordButton.textContent = state.lang === "en" ? "Analyzing…" : state.lang === "ar" ? "جارٍ التحليل…" : "Analyse…";
+          try { recognition?.stop(); } catch {}
+          await Promise.race([recognitionDone, new Promise((resolve) => setTimeout(resolve, 1500))]);
+          const type = chunks.find((chunk) => chunk.type)?.type || recorder.mimeType || "audio/webm";
+          const extension = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+          const form = new FormData(); form.append("audio", new Blob(chunks, { type }), `palace-speaking.${extension}`); form.append("expected_sentence", phrase.en); form.append("language", state.lang); form.append("age", String(state.studentAge || 8));
+          try {
+            let result;
+            try { const response = await fetch(`${API_BASE}/api/ai/speak`, { method: "POST", body: form }); result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.detail || "speech_analysis_failed"); }
+            catch (error) { if (!transcript.trim()) throw error; result = alignBrowserTranscript(phrase.en, transcript); }
+            if (result.transcript) result = { ...result, ...alignBrowserTranscript(phrase.en, result.transcript) };
+            const expected = result.expected_alignment || [], spoken = result.word_alignment || [];
+            const perfect = expected.length > 0 && expected.every((word) => word.correct) && spoken.length > 0 && spoken.every((word) => word.correct) && !(result.missing_words || []).length;
+            const wordsHtml = (words) => words.map((word) => `<span style="display:inline-block;margin:2px 4px;color:${word.correct ? "#15803d" : "#dc2626"};text-decoration:underline;text-decoration-thickness:2px;font-weight:800;">${escapeMarkup(word.word)}</span>`).join("");
+            resultBox.innerHTML = `<p>${perfect ? (state.lang === "en" ? "Excellent! You earned a leaf 🍃" : state.lang === "ar" ? "أحسنت! ربحت ورقة 🍃" : "Bravo ! Tu as gagné une feuille 🍃") : (state.lang === "en" ? "Check the red words, try again, or continue." : state.lang === "ar" ? "راجع الكلمات الحمراء أو أعد المحاولة أو تابع." : "Regarde les mots rouges, réessaie ou continue.")}</p><small>${state.lang === "en" ? "What you said:" : state.lang === "ar" ? "ما قلته:" : "Tu as prononcé :"}</small><div>${wordsHtml(spoken) || `<span style="color:#dc2626">${escapeMarkup(result.transcript || "Aucun mot reconnu")}</span>`}</div><small>${state.lang === "en" ? "Expected phrase:" : state.lang === "ar" ? "العبارة المطلوبة:" : "Phrase attendue :"}</small><div>${wordsHtml(expected)}</div>${(result.missing_words || []).length ? `<small>${state.lang === "en" ? "Missing words: " : "Mots manquants : "}${escapeMarkup(result.missing_words.join(", "))}</small>` : ""}`;
+            recordButton.disabled = false; recordButton.textContent = state.lang === "en" ? "🎙️ Record again" : state.lang === "ar" ? "🎙️ أعد التسجيل" : "🎙️ Réenregistrer";
+            if (perfect && !awarded[index]) {
+              awarded[index] = true; saveChallenge(false, index); state.rewards += 1; updateHud(); saveProgressToServer(); next.disabled = true;
+              showPalaceLeafReward(() => { if (index === 2) saveChallenge(true, 3); continuePhrase(); });
+            } else next.disabled = false;
+          } catch {
+            resultBox.textContent = state.lang === "en" ? "I couldn't analyze this recording. Check the microphone and connection, then try again." : state.lang === "ar" ? "تعذر تحليل التسجيل. تحقق من الميكروفون والاتصال ثم حاول مرة أخرى." : "Je n’ai pas pu analyser l’enregistrement. Vérifie le micro et la connexion, puis réessaie.";
+            recordButton.disabled = false; recordButton.textContent = state.lang === "en" ? "🎙️ Try again" : state.lang === "ar" ? "🎙️ أعد المحاولة" : "🎙️ Réessayer";
+          }
+          window.setTimeout(startFunMusic, 450);
+        };
+        const RecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (RecognitionApi) { recognition = new RecognitionApi(); recognition.lang = "en-US"; recognition.continuous = false; recognition.interimResults = false; recognitionDone = new Promise((resolve) => { recognition.onend = resolve; recognition.onerror = resolve; }); recognition.onresult = (event) => { transcript = event.results?.[0]?.[0]?.transcript || ""; }; try { recognition.start(); } catch { recognition = null; } }
+        recordingStarted = Date.now(); recorder.start(); recordButton.textContent = state.lang === "en" ? "⏹️ Stop recording" : state.lang === "ar" ? "⏹️ أوقف التسجيل" : "⏹️ Arrêter l’enregistrement";
+        timerId = setInterval(() => { const elapsed = Math.floor((Date.now() - recordingStarted) / 1000); timer.textContent = `🔴 ${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`; if (elapsed >= 12 && recorder?.state === "recording") recorder.stop(); }, 250);
+      } catch { resultBox.textContent = state.lang === "en" ? "Microphone unavailable. Allow access and try again." : state.lang === "ar" ? "الميكروفون غير متاح. اسمح باستخدامه ثم حاول." : "Le micro est inaccessible. Autorise son utilisation, puis réessaie."; }
+    };
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
+    renderPhrase();
+  }
 
-    const close = () => overlay.remove();
-    document.getElementById("close-palace-challenge").addEventListener("click", close);
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) close();
-    });
+  function showPalaceCompletedModal(chapterNumber) {
+    const overlay = document.createElement("div"); overlay.id = "palace-challenge-modal"; overlay.className = "modal-overlay";
+    const name = escapeMarkup(state.studentName || state.avatar?.name || "");
+    const title = state.lang === "en" ? "Speaking challenge completed!" : state.lang === "ar" ? "أكملت تحدي التحدث!" : "Défi d’expression orale terminé !";
+    const message = state.lang === "en" ? `Well done, ${name}! You finished all three phrases. Keep up the great work! 🌟` : state.lang === "ar" ? `أحسنت يا ${name}! لقد أنهيت العبارات الثلاث. واصل التعلّم! 🌟` : `Bravo ${name} ! Tu as terminé les trois phrases. Continue comme ça, tu progresses très bien ! 🌟`;
+    overlay.innerHTML = `<section class="modal-card palace-modal-card" style="width:min(600px,calc(100vw - 28px));max-width:600px;text-align:center;padding:26px;" role="dialog" aria-modal="true"><div class="modal-header"><div><div class="palace-modal-tag">${dict().chap_prefix} ${chapterNumber} • 👑</div><h3>${title}</h3></div><button type="button" class="close-btn" aria-label="Fermer">✕</button></div><div style="margin:18px 0;padding:24px;border:1px solid #bbf7d0;border-radius:18px;background:linear-gradient(145deg,#f0fdf4,#eff6ff);"><div style="font-size:3rem;">🏆</div><p style="font-size:1.1rem;font-weight:800;line-height:1.5;color:#1e3a5f;">${message}</p></div><button type="button" class="fg-btn-primary" style="width:100%;">${state.lang === "en" ? "Continue learning" : state.lang === "ar" ? "تابع التعلّم" : "Continuer à apprendre"}</button></section>`;
+    document.body.appendChild(overlay); const close = () => overlay.remove();
+    overlay.querySelector(".close-btn").addEventListener("click", close); overlay.querySelector(".fg-btn-primary").addEventListener("click", close); overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
+  }
 
-    const optionsBox = document.getElementById("palace-options-box");
-    const feedbackBox = document.getElementById("palace-feedback-box");
-
-    renderFramedMcqExercise({
-      container: optionsBox,
-      optionsList: cfg.options,
-      correctAnswer: cfg.answer,
-      onValidated: (isCorrect) => {
-        feedbackBox.classList.remove("hidden");
-        if (isCorrect) {
-          awardStars(cfg.xp);
-          const leavesToCelebrate = state.pendingLeafGains;
-          state.pendingLeafGains = 0;
-          updateHud();
-          saveProgressToServer();
-          feedbackBox.className = "feedback-banner";
-          feedbackBox.textContent = dict().ui_bravo(state.studentName, cfg.xp);
-          if (leavesToCelebrate > 0) showRewardCelebration(leavesToCelebrate);
-        } else {
-          feedbackBox.className = "feedback-banner error";
-          feedbackBox.textContent = state.lang === "ar"
-            ? `الإجابة الصحيحة هي: ${cfg.answer}`
-            : `Bonne réponse : ${cfg.answer}`;
-        }
-      }
-    });
+  function showPalaceLeafReward(onContinue) {
+    playUiSound("leaf");
+    const overlay = document.createElement("div"); overlay.className = "modal-overlay celebration-overlay";
+    overlay.innerHTML = `<section class="celebration-card reward-celebration-card"><div class="celebration-ribbon">🎙️ Phrase parfaite = 🍃 1</div><img class="celebration-illustration reward-illustration" src="assets/reward-illustration.png" alt="Récompense" /><div class="celebration-copy"><h2>${state.lang === "ar" ? "أحسنت!" : state.lang === "en" ? "WELL DONE!" : "BRAVO !"}</h2><h3>${state.lang === "ar" ? "لقد ربحت ورقة جديدة!" : state.lang === "en" ? "You earned a leaf!" : "Tu as gagné une feuille !"}</h3><p>${state.lang === "ar" ? "كانت العبارة كاملة وصحيحة. واصل!" : state.lang === "en" ? "Your whole sentence was correct. Keep going!" : "Toute la phrase était correcte. Continue comme ça !"}</p><button type="button" class="fg-btn-primary celebration-continue">${state.lang === "en" ? "Continue ›" : state.lang === "ar" ? "متابعة ›" : "Continuer ›"}</button></div></section>`;
+    document.body.appendChild(overlay); overlay.querySelector(".celebration-continue").addEventListener("click", () => { overlay.remove(); onContinue(); });
   }
 
   let streakCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -3072,6 +3317,7 @@
   function showRewardCelebration(leavesEarned, onContinue = () => {}) {
     let remainingLeaves = leavesEarned;
     const showSingleLeaf = () => {
+      playUiSound("leaf");
       const overlay = document.createElement("div");
       overlay.className = "modal-overlay celebration-overlay";
       overlay.setAttribute("role", "dialog");
@@ -3123,6 +3369,7 @@
   }
 
   function showChapterCelebration(chapter, nextStep, onContinue) {
+    playUiSound("unlock");
     const chapters = getActiveChaptersList();
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay celebration-overlay";
@@ -3201,7 +3448,9 @@
         return `
           <article class="chapter-card ${isOpen ? "is-open" : ""}" data-chap-num="${ch.number}" style="${isOpen ? "" : "opacity:0.78;"}">
             <div class="card-illustration-zone">
-              ${CHAPTER_ILLUSTRATIONS[ch.artKey]}
+              ${CHAPTER_BANNER_IMAGES[`${state.activeLevelNum}-${ch.number}`]
+                ? `<img src="${CHAPTER_BANNER_IMAGES[`${state.activeLevelNum}-${ch.number}`]}" alt="${ch.title}" loading="lazy" />`
+                : CHAPTER_ILLUSTRATIONS[ch.artKey]}
               ${isOpen ? "" : PADLOCK_SVG}
             </div>
             <div class="card-info-zone">
@@ -3314,7 +3563,24 @@
       }
     });
 
-    document.getElementById("city-avatar-pin").style.cssText = currentAvatarPos;
+    const avatarPin = document.getElementById("city-avatar-pin");
+    avatarPin.style.cssText = currentAvatarPos;
+    avatarPin.innerHTML = state.avatar.img;
+    if (state.pendingAvatarWalk?.chapterNumber === chapterNumber && chapter.lessons.length >= 2) {
+      const walk = state.pendingAvatarWalk;
+      const pathByStart = {
+        0: [["72%", "72%"], ["69%", "77%"], ["62%", "82%"], ["53%", "82%"], ["44%", "78%"], ["36%", "79%"], ["28%", "78%"]],
+        1: [["28%", "78%"], ["32%", "69%"], ["39%", "63%"], ["48%", "64%"], ["56%", "70%"], ["62%", "63%"], ["67%", "44%"]]
+      };
+      const path = pathByStart[walk.fromIndex];
+      if (path && typeof avatarPin.animate === "function") {
+        const keyframes = path.map(([left, top], index) => ({ left, top, offset: index / (path.length - 1) }));
+        avatarPin.classList.add("is-walking");
+        const animation = avatarPin.animate(keyframes, { duration: 2300, easing: "ease-in-out", fill: "forwards" });
+        animation.onfinish = () => { avatarPin.classList.remove("is-walking"); avatarPin.style.cssText = currentAvatarPos; };
+      }
+      state.pendingAvatarWalk = null;
+    }
     showScreen("screen-city");
   }
 
@@ -3730,10 +3996,29 @@
 
   function alignBrowserTranscript(expectedSentence, transcript) {
     const rawExpected = String(expectedSentence || "").trim().split(/\s+/).filter(Boolean);
-    const rawSpoken = String(transcript || "").trim().split(/\s+/).filter(Boolean);
+    const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    const spokenTokens = String(transcript || "").trim().split(/\s+/).filter(Boolean).flatMap((token) => {
+      const clean = token.toLocaleLowerCase().replace(/[^a-z0-9']/g, "");
+      if (/^(?:[0-9]){2,}$/.test(clean)) return [...clean].map((digit) => numberWords[Number(digit)] || digit);
+      if (/^(?:10|[0-9])$/.test(clean)) return [numberWords[Number(clean)] || clean];
+      return [token];
+    });
     const normalize = (word) => word.toLocaleLowerCase().replace(/[^a-z0-9']/g, "");
+    const compounds = new Set(["school bag", "good bye", "ice cream"]);
+    const rawSpoken = [];
+    const b = [];
+    for (let index = 0; index < spokenTokens.length; index++) {
+      const pair = `${normalize(spokenTokens[index])} ${normalize(spokenTokens[index + 1] || "")}`;
+      if (compounds.has(pair)) {
+        rawSpoken.push(`${spokenTokens[index]} ${spokenTokens[index + 1]}`);
+        b.push(normalize(pair.replace(/\s/g, "")));
+        index++;
+      } else {
+        rawSpoken.push(spokenTokens[index]);
+        b.push(normalize(spokenTokens[index]));
+      }
+    }
     const a = rawExpected.map(normalize);
-    const b = rawSpoken.map(normalize);
     const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
     for (let i = 0; i <= a.length; i++) dp[i][0] = i;
     for (let j = 0; j <= b.length; j++) dp[0][j] = j;
@@ -3778,13 +4063,42 @@
       .some((item) => item.id === exercise.id);
     if (!alreadyQueued) {
       state.lessonQueue.push({ ...exercise, isRetry: true });
+      persistLessonResume();
     }
+  }
+
+  function lessonResumeStorageKey(lessonId = state.activeLesson?.id) {
+    const student = state.currentUser?.email || state.studentName || "guest";
+    return `funglish_lesson_resume_${encodeURIComponent(student)}_${lessonId || "unknown"}`;
+  }
+
+  function persistLessonResume() {
+    if (!Array.isArray(state.lessonQueue) || !state.lessonQueue.length || !state.activeLesson?.id) return;
+    try {
+      localStorage.setItem(lessonResumeStorageKey(), JSON.stringify({
+        lessonId: state.activeLesson.id,
+        queue: state.lessonQueue,
+        cursor: state.queueCursor,
+        remediationMode: Boolean(state.remediationMode)
+      }));
+    } catch { /* Keep the lesson usable when browser storage is unavailable. */ }
+  }
+
+  function loadLessonResume(lessonId) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(lessonResumeStorageKey(lessonId)) || "null");
+      if (!saved || saved.lessonId !== lessonId || !Array.isArray(saved.queue) || !saved.queue.length) return null;
+      const cursor = Number(saved.cursor);
+      if (!Number.isInteger(cursor) || cursor < 0 || cursor >= saved.queue.length) return null;
+      return saved;
+    } catch { return null; }
   }
 
   function renderSlide() {
     hideUnwantedLessonBars();
     const currentExercise = state.lessonQueue[state.queueCursor];
     if (!currentExercise) return;
+    persistLessonResume();
 
     const d = dict();
     const totalSteps = state.lessonQueue.length;
@@ -4472,6 +4786,12 @@
           state.mediaRecorder.stop();
           return;
         }
+        if (state.currentAudio) {
+          state.currentAudio.pause();
+          state.currentAudio.currentTime = 0;
+          state.currentAudio = null;
+        }
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         fb.classList.add("hidden");
         alignRow.replaceChildren();
         resultText.className = "speech-result-text";
@@ -4535,6 +4855,11 @@
               transcriptLabel.className = "speech-transcript-label";
               transcriptLabel.textContent = state.lang === "ar" ? "ما قلته:" : state.lang === "en" ? "What you said:" : "Tu as prononcé :";
               alignRow.appendChild(transcriptLabel);
+              const recognizedTranscript = String(data.transcript || fallbackTranscript || "").trim();
+              if (recognizedTranscript) {
+                const localAlignment = alignBrowserTranscript(currentExercise.phraseEn, recognizedTranscript);
+                data = { ...data, ...localAlignment, feedback: data.feedback, explanation: data.explanation };
+              }
               if (Array.isArray(data.word_alignment) && data.word_alignment.length) {
                 data.word_alignment.forEach((word) => {
                   const chip = document.createElement("span");
@@ -4600,6 +4925,7 @@
                   ? "تعذر تحليل التسجيل. تحقق من الاتصال والميكروفون ثم حاول مرة أخرى."
                   : "Je n’ai pas pu analyser cet enregistrement. Vérifie la connexion et le micro, puis réessaie.";
             }
+            window.setTimeout(startFunMusic, 450);
           };
 
           let fallbackTranscript = "";
@@ -4624,6 +4950,7 @@
           }
 
           recorder.start();
+          stopFunMusic();
           micBtn.classList.add("recording");
           micBtn.textContent = d.ui_speak_stop;
         } catch (error) {
@@ -4642,6 +4969,14 @@
 
   async function startSlides() {
     showScreen("screen-lesson");
+    const saved = loadLessonResume(state.activeLesson.id);
+    if (saved) {
+      state.lessonQueue = saved.queue;
+      state.queueCursor = saved.cursor;
+      state.remediationMode = Boolean(saved.remediationMode);
+      renderSlide();
+      return;
+    }
     const stage = document.getElementById("slide-stage-card");
     stage.innerHTML = `<div style="text-align:center;padding:42px 16px;font-weight:800;color:#1d4ed8;">${
       state.lang === "ar"
@@ -4654,11 +4989,13 @@
     state.lessonQueue = buildLessonExercises(state.activeLesson, aiPack);
     state.queueCursor = 0;
     state.remediationMode = false;
+    persistLessonResume();
     renderSlide();
   }
 
   function advanceToNextLessonOrChapter() {
     const currentLessonId = state.activeLesson.id;
+    try { localStorage.removeItem(lessonResumeStorageKey(currentLessonId)); } catch {}
     state.completedLessons.add(currentLessonId);
 
     const chapters = getActiveChaptersList();
@@ -4669,6 +5006,7 @@
     if (currentIdx >= 0 && currentIdx + 1 < currentChapter.lessons.length) {
       const nextLesson = currentChapter.lessons[currentIdx + 1];
       state.unlockedLessons.add(nextLesson.id);
+      state.pendingAvatarWalk = { chapterNumber: currentChapter.number, fromIndex: currentIdx };
       nextStep = { type: "city", chapterNumber: currentChapter.number };
     } else {
       const nextChapter = chapters.find((c) => c.number === currentChapter.number + 1);
@@ -4973,18 +5311,20 @@ function enterStudentDashboard(user) {
   state.currentUser = user;
   localStorage.setItem("funglish_user", JSON.stringify(user));
 
+  // Restore chapter progress and current level from this account's own storage.
+  state.unlockedLessons = new Set([...getAccountArray("funglish_unlocked", ["1.1", "4.1", "7.1"], user), "1.1", "4.1", "7.1"]);
+  state.completedLessons = new Set(getAccountArray("funglish_completed", [], user));
+  const accountLevel = Number(localStorage.getItem(accountStorageKey("funglish_active_level", user)));
+  const placementLevel = Number(user.placement_level || user.levelNumber);
+  state.activeLevelNum = [accountLevel, placementLevel].find((value) => value >= 1 && value <= 3) || 1;
+  localStorage.setItem(accountStorageKey("funglish_active_level", user), String(state.activeLevelNum));
+
   // Le test de positionnement s'affiche une seule fois après validation du profil e-mail.
   if (!hasCompletedPlacementTest(user)) {
     const testUrl = `test_niveau.html?lang=${encodeURIComponent(state.lang || "fr")}`;
     window.location.assign(testUrl);
     return;
   }
-  const savedPlacementLevel = Number(user.placement_level || user.levelNumber || localStorage.getItem("funglish_level"));
-  if (savedPlacementLevel >= 1 && savedPlacementLevel <= 3) {
-    state.activeLevelNum = savedPlacementLevel;
-    localStorage.setItem("funglish_level", String(savedPlacementLevel));
-  }
-
   // Alignement avec format_user() de backend/main.py
   if (user.full_name || user.name) state.studentName = user.full_name || user.name;
   const avatarStorageKey = `funglish_avatar_${String(user.email || "guest").toLowerCase()}`;
@@ -5025,6 +5365,7 @@ function saveAndEnterUser(user) {
 }
 
 function logoutStudent() {
+  if (state.currentUser?.email) persistLessonProgress();
   state.currentUser = null;
   localStorage.removeItem("funglish_user");
   syncNavbarAuthUI();
@@ -5378,6 +5719,7 @@ function initDashboardEvents() {
     state.audioEnabled = event.target.checked;
     localStorage.setItem("funglish_audio_enabled", String(state.audioEnabled));
     if (!state.audioEnabled) {
+      stopFunMusic();
       if (state.currentAudio) {
         state.currentAudio.pause();
         state.currentAudio = null;
@@ -5635,6 +5977,15 @@ function initContactForm() {
     queued.forEach((item) => window.onGoogleCredentialReceived(item));
   }
 
+document.addEventListener("click", (event) => {
+  const control = event.target.closest("button, a, [role='button']");
+  if (!control) return;
+  if (control.id === "btn-mic-record" || control.id === "palace-record") { playUiSound("click"); stopFunMusic(); return; }
+  if (control.id === "btn-listen-speak" || control.id === "palace-listen" || control.id === "btn-audio-hint") return;
+  playUiSound("click");
+  startFunMusic();
+});
+
 document.addEventListener("DOMContentLoaded", () => {
   const safeRun = (fn, name) => {
     try {
@@ -5664,6 +6015,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     safeRun(() => {
     syncNavbarAuthUI();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("test_done") === "1" && state.currentUser && hasCompletedPlacementTest(state.currentUser)) {
+      enterStudentDashboard(state.currentUser);
+      return;
+    }
     showPublicShell("page-home");
   }, "initPublicHome");
 

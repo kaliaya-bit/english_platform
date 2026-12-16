@@ -19,6 +19,7 @@ LLM_MODEL = "gpt-4o-mini"
 TRANSCRIBE_MODEL = "gpt-4o-transcribe"
 
 VOICE_CACHE: dict[str, bytes] = {}
+MUSIC_SEQUENCE_CACHE: dict | None = None
 
 CARTOON_VOICES = {
     "girl_pigtails": {
@@ -76,14 +77,38 @@ def _apply_hint_penalty(score_delta: int, used_hint: bool) -> int:
 
 def _normalize_words(text: str) -> list[str]:
     cleaned = re.sub(r"[^\w\s']", "", text.lower())
-    return [w for w in cleaned.split() if w]
+    number_words = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+    raw_words = [w for w in cleaned.split() if w]
+    expanded = []
+    for word in raw_words:
+        if word.isdigit() and 0 <= int(word) <= 10:
+            expanded.append(number_words[int(word)])
+        elif len(word) > 1 and word.isdigit() and all(int(digit) <= 9 for digit in word):
+            expanded.extend(number_words[int(digit)] for digit in word)
+        else:
+            expanded.append(word)
+
+    compounds = {("school", "bag"): "schoolbag", ("good", "bye"): "goodbye", ("ice", "cream"): "icecream"}
+    normalized = []
+    index = 0
+    while index < len(expanded):
+        pair = tuple(expanded[index:index + 2])
+        if pair in compounds:
+            normalized.append(compounds[pair])
+            index += 2
+        else:
+            normalized.append(expanded[index])
+            index += 1
+    return normalized
 
 
 def compute_word_alignment(expected_sentence: str, spoken_transcript: str) -> dict:
-    expected_raw = expected_sentence.strip().split()
-    spoken_raw = spoken_transcript.strip().split()
     expected_norm = _normalize_words(expected_sentence)
     spoken_norm = _normalize_words(spoken_transcript)
+    # Use the same canonical tokenization for display so merged compounds and
+    # digit-to-word recognition keep their green/red markers on the right word.
+    expected_raw = expected_norm[:]
+    spoken_raw = spoken_norm[:]
 
     matcher = SequenceMatcher(None, expected_norm, spoken_norm)
     matched_expected_indices = set()
@@ -135,6 +160,7 @@ def transcribe_and_align_speech(
     audio_file = io.BytesIO(audio_bytes)
     audio_file.name = filename or "speaking.webm"
 
+    first_model = TRANSCRIBE_MODEL
     try:
         transcription = client.audio.transcriptions.create(
             model=TRANSCRIBE_MODEL,
@@ -143,6 +169,7 @@ def transcribe_and_align_speech(
             prompt=f"Child English learning pronunciation check: {expected_sentence}",
         )
     except Exception:
+        first_model = "whisper-1"
         audio_file.seek(0)
         transcription = client.audio.transcriptions.create(
             model="whisper-1",
@@ -152,6 +179,20 @@ def transcribe_and_align_speech(
 
     spoken_text = (transcription.text or "").strip()
     alignment = compute_word_alignment(expected_sentence, spoken_text)
+
+    # A child may speak clearly while a recognizer still misses a word. Ask the
+    # independent fallback recognizer only when the first transcript scores low.
+    if alignment["accuracy_percent"] < 85 and first_model != "whisper-1":
+        try:
+            retry_file = io.BytesIO(audio_bytes)
+            retry_file.name = filename or "speaking.webm"
+            retry = client.audio.transcriptions.create(model="whisper-1", file=retry_file, language="en")
+            retry_text = (retry.text or "").strip()
+            retry_alignment = compute_word_alignment(expected_sentence, retry_text)
+            if retry_alignment["accuracy_percent"] > alignment["accuracy_percent"]:
+                spoken_text, alignment = retry_text, retry_alignment
+        except Exception:
+            pass
 
     if alignment["is_correct"]:
         alignment["feedback"] = (
@@ -255,6 +296,35 @@ def synthesize_cartoon_voice(
 
     VOICE_CACHE[cache_key] = audio_bytes
     return audio_bytes
+
+
+def generate_funglish_music_sequence() -> dict:
+    """Ask the configured language model to compose a short instrumental motif."""
+    global MUSIC_SEQUENCE_CACHE
+    if MUSIC_SEQUENCE_CACHE:
+        return MUSIC_SEQUENCE_CACHE
+
+    result = client.chat.completions.create(
+        model=LLM_MODEL,
+        response_format={"type": "json_object"},
+        temperature=0.95,
+        max_tokens=350,
+        messages=[
+            {"role": "system", "content": "Compose original instrumental melodies for a cheerful primary-school English learning app. Return only JSON with integer bpm (110-138) and notes (exactly 32 MIDI note integers from 60 to 84). Use a bright major-key tune with a catchy, varied rhythm; no lyrics and no existing song melody."},
+            {"role": "user", "content": "Compose a lively, clear, playful, child-friendly 8-second loop for Funglish. Make it energetic and warm, like a tiny classroom celebration."},
+        ],
+    )
+    data = json.loads(result.choices[0].message.content or "{}")
+    notes = data.get("notes")
+    bpm = int(data.get("bpm", 124))
+    if not isinstance(notes, list) or len(notes) < 8 or len(notes) > 64:
+        raise ValueError("music_model_returned_invalid_melody")
+    notes = [max(60, min(84, int(note))) for note in notes]
+    while len(notes) < 32:
+        notes.extend(notes)
+    notes = notes[:32]
+    MUSIC_SEQUENCE_CACHE = {"bpm": max(110, min(138, bpm)), "notes": notes}
+    return MUSIC_SEQUENCE_CACHE
 
 
 def evaluate_text_answer(
